@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Renkler Compose tarafında Tema.kt'den geliyor; buradaki tema yalnızca
+         uygulama açılırken görünen ilk kareyi ve sistem çubuklarını ayarlar. -->
+    <style name="Theme.Zikir" parent="android:Theme.Material.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@android:color/background_light</item>
+    </style>
+</resources>

@@ -1,0 +1,385 @@
+package com.ozden.zikir.veri
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.ozden.zikir.haptik.Haptik
+import com.ozden.zikir.model.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** Bir artırmanın ardından ne olduğunu bildirir; titreşimi ekran buna göre seçer. */
+sealed interface VurusSonucu {
+    data object Normal : VurusSonucu
+    data class Doruk(val kacinci: Int) : VurusSonucu
+    data object Hedef : VurusSonucu
+}
+
+/** Diskteki biçim. */
+@Serializable
+private data class DiskVerisi(
+    val surum: Int = 1,
+    val ayarlar: Ayarlar = Ayarlar(),
+    val kullaniciZikirleri: List<Zikir> = emptyList(),
+    val sayaclar: Map<String, Int> = emptyMap(),
+    /** "yyyy-MM-dd" → (zikirID → adet) */
+    val gunlukler: Map<String, Map<String, Int>> = emptyMap(),
+    val oturumlar: List<Oturum> = emptyList(),
+    val gunVirdleri: List<GunVirdi> = emptyList(),
+    val favoriler: List<String> = emptyList(),
+    val seciliZikirID: String = "temel-subhanallah",
+    val ozelHedefler: Map<String, Int> = emptyMap()
+)
+
+class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        prettyPrint = true
+    }
+
+    private val dosya = File(uygulama.filesDir, "zikir_verisi.json")
+
+    /** assets/zikirler.json — iOS kaynaklarından üretilen ortak içerik. */
+    val icerik: Icerik = runCatching {
+        uygulama.assets.open("zikirler.json").bufferedReader().use { it.readText() }
+            .let { json.decodeFromString<Icerik>(it) }
+    }.getOrElse { Icerik() }
+
+    val haptik = Haptik(uygulama)
+
+    // ---------------------------------------------------------------- durum
+
+    var ayarlar by mutableStateOf(Ayarlar()); private set
+    var kullaniciZikirleri by mutableStateOf(emptyList<Zikir>()); private set
+    var sayaclar by mutableStateOf(emptyMap<String, Int>()); private set
+    var gunlukler by mutableStateOf(emptyMap<String, Map<String, Int>>()); private set
+    var oturumlar by mutableStateOf(emptyList<Oturum>()); private set
+    var gunVirdleri by mutableStateOf(icerik.gunler); private set
+    var favoriler by mutableStateOf(emptySet<String>()); private set
+    var seciliZikirID by mutableStateOf("temel-subhanallah"); private set
+    var ozelHedefler by mutableStateOf(emptyMap<String, Int>()); private set
+
+    private val oturumBaslangici = mutableMapOf<String, Long>()
+    private var kaydetIsi: Job? = null
+
+    init { yukle() }
+
+    // ---------------------------------------------------------------- liste
+
+    /** Yerleşik + kullanıcı zikirleri, kullanıcının hedef düzenlemeleri uygulanmış hâlde. */
+    val tumZikirler: List<Zikir>
+        get() = (icerik.hepsi + kullaniciZikirleri).map { z ->
+            ozelHedefler[z.id]?.let { z.copy(hedef = it) } ?: z
+        }
+
+    fun zikir(id: String): Zikir? = tumZikirler.firstOrNull { it.id == id }
+
+    val seciliZikir: Zikir
+        get() = zikir(seciliZikirID) ?: tumZikirler.firstOrNull()
+            ?: Zikir(id = "bos", okunus = "Zikir yok")
+
+    fun zikirler(kategori: ZikirKategori) = tumZikirler.filter { it.kategori == kategori }
+
+    val favoriZikirler: List<Zikir> get() = tumZikirler.filter { it.id in favoriler }
+
+    fun ara(metin: String): List<Zikir> {
+        val sorgu = metin.trim().lowercase()
+        if (sorgu.isEmpty()) return tumZikirler
+        return tumZikirler.filter {
+            it.okunus.lowercase().contains(sorgu) ||
+                it.anlam.lowercase().contains(sorgu) ||
+                it.arapca.contains(sorgu) ||
+                it.ebced.toString().contains(sorgu)
+        }
+    }
+
+    fun seciliyiDegistir(id: String) {
+        acikOturumlariKapat()
+        seciliZikirID = id
+        kaydetGecikmeli()
+    }
+
+    // ---------------------------------------------------------------- sayaç
+
+    fun sayac(id: String): Int = sayaclar[id] ?: 0
+
+    fun artir(z: Zikir): VurusSonucu {
+        oturumBaslangici.getOrPut(z.id) { System.currentTimeMillis() }
+
+        val yeni = sayac(z.id) + 1
+        sayaclar = sayaclar + (z.id to yeni)
+        gunlugeEkle(z.id, 1)
+        kaydetGecikmeli()
+
+        if (z.hedef > 0 && yeni == z.hedef) {
+            oturumuKapat(z)
+            if (ayarlar.hedefteOtomatikSifirla) sayaclar = sayaclar + (z.id to 0)
+            return VurusSonucu.Hedef
+        }
+        val aralik = ayarlar.dorukAraligi
+        if (aralik > 0 && yeni % aralik == 0) return VurusSonucu.Doruk(yeni / aralik)
+        return VurusSonucu.Normal
+    }
+
+    fun azalt(z: Zikir): Boolean {
+        val mevcut = sayac(z.id)
+        if (mevcut <= 0) return false
+        sayaclar = sayaclar + (z.id to mevcut - 1)
+        gunlugeEkle(z.id, -1)
+        kaydetGecikmeli()
+        return true
+    }
+
+    fun sifirla(z: Zikir) {
+        oturumuKapat(z)
+        sayaclar = sayaclar + (z.id to 0)
+        kaydetGecikmeli()
+    }
+
+    fun tumSayaclariSifirla() {
+        tumZikirler.filter { sayac(it.id) > 0 }.forEach { oturumuKapat(it) }
+        sayaclar = emptyMap()
+        kaydetHemen()
+    }
+
+    private fun oturumuKapat(z: Zikir) {
+        val adet = sayac(z.id)
+        if (adet <= 0) { oturumBaslangici.remove(z.id); return }
+        val simdi = System.currentTimeMillis()
+        oturumlar = (listOf(
+            Oturum(
+                zikirID = z.id, zikirAdi = z.okunus, adet = adet, hedef = z.hedef,
+                baslangic = oturumBaslangici[z.id] ?: simdi, bitis = simdi
+            )
+        ) + oturumlar).take(300)
+        oturumBaslangici.remove(z.id)
+    }
+
+    fun acikOturumlariKapat() {
+        oturumBaslangici.keys.toList().forEach { id -> zikir(id)?.let { oturumuKapat(it) } }
+        kaydetHemen()
+    }
+
+    // ---------------------------------------------------------------- hedef
+
+    fun hedefBelirle(z: Zikir, hedef: Int) {
+        val temiz = hedef.coerceAtLeast(0)
+        if (z.kullaniciZikri) {
+            kullaniciZikirleri = kullaniciZikirleri.map { if (it.id == z.id) it.copy(hedef = temiz) else it }
+        } else {
+            ozelHedefler = ozelHedefler + (z.id to temiz)
+        }
+        kaydetGecikmeli()
+    }
+
+    fun hedefiVarsayilanaDondur(z: Zikir) {
+        ozelHedefler = ozelHedefler - z.id
+        kaydetGecikmeli()
+    }
+
+    // ---------------------------------------------------------------- kullanıcı zikirleri
+
+    fun ekle(z: Zikir) { kullaniciZikirleri = kullaniciZikirleri + z; kaydetGecikmeli() }
+
+    fun guncelle(z: Zikir) {
+        kullaniciZikirleri = kullaniciZikirleri.map { if (it.id == z.id) z else it }
+        kaydetGecikmeli()
+    }
+
+    fun sil(z: Zikir) {
+        kullaniciZikirleri = kullaniciZikirleri.filterNot { it.id == z.id }
+        sayaclar = sayaclar - z.id
+        favoriler = favoriler - z.id
+        gunVirdleri = gunVirdleri.map { it.copy(zikirIDleri = it.zikirIDleri.filterNot { x -> x == z.id }) }
+        if (seciliZikirID == z.id) seciliZikirID = icerik.temel.firstOrNull()?.id ?: seciliZikirID
+        kaydetHemen()
+    }
+
+    fun favoriDegistir(z: Zikir) {
+        favoriler = if (z.id in favoriler) favoriler - z.id else favoriler + z.id
+        kaydetGecikmeli()
+    }
+
+    // ---------------------------------------------------------------- gün virdi
+
+    fun virt(gun: Int): GunVirdi = gunVirdleri.firstOrNull { it.gun == gun } ?: GunVirdi(gun)
+
+    fun bugunkuGun(): Int {
+        // java.time: Pazartesi=1 … Pazar=7. Uygulama Pazar=1 kullanıyor.
+        val gun = LocalDate.now().dayOfWeek.value
+        return if (gun == 7) 1 else gun + 1
+    }
+
+    fun virdeEkle(gun: Int, zikirID: String) {
+        gunVirdleri = gunVirdleri.map {
+            if (it.gun == gun && zikirID !in it.zikirIDleri) it.copy(zikirIDleri = it.zikirIDleri + zikirID) else it
+        }
+        kaydetGecikmeli()
+    }
+
+    fun virttenCikar(gun: Int, zikirID: String) {
+        gunVirdleri = gunVirdleri.map {
+            if (it.gun == gun) it.copy(zikirIDleri = it.zikirIDleri.filterNot { x -> x == zikirID }) else it
+        }
+        kaydetGecikmeli()
+    }
+
+    fun virdiVarsayilanaDondur() { gunVirdleri = icerik.gunler; kaydetHemen() }
+
+    // ---------------------------------------------------------------- istatistik
+
+    private val gunBicimi: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+
+    private fun anahtar(tarih: LocalDate = LocalDate.now()): String = tarih.format(gunBicimi)
+
+    private fun gunlugeEkle(zikirID: String, adet: Int) {
+        val a = anahtar()
+        val gun = gunlukler[a] ?: emptyMap()
+        val yeni = ((gun[zikirID] ?: 0) + adet).coerceAtLeast(0)
+        gunlukler = gunlukler + (a to (gun + (zikirID to yeni)))
+    }
+
+    fun gunToplami(tarih: LocalDate): Int = (gunlukler[anahtar(tarih)] ?: emptyMap()).values.sum()
+
+    val bugunToplami: Int get() = gunToplami(LocalDate.now())
+
+    /** Bugün, tek bir zikir için çekilen adet. */
+    fun bugunToplami(zikirID: String): Int = (gunlukler[anahtar()] ?: emptyMap())[zikirID] ?: 0
+
+    val genelToplam: Int get() = gunlukler.values.sumOf { it.values.sum() }
+
+    /** Son `gunSayisi` gün için (tarih, adet) — eskiden yeniye. */
+    fun sonGunler(gunSayisi: Int): List<Pair<LocalDate, Int>> {
+        val bugun = LocalDate.now()
+        return (gunSayisi - 1 downTo 0).map { geri ->
+            val t = bugun.minusDays(geri.toLong())
+            t to gunToplami(t)
+        }
+    }
+
+    fun araToplam(gunSayisi: Int): Int = sonGunler(gunSayisi).sumOf { it.second }
+
+    /** Kesintisiz zikir çekilen gün sayısı (bugün boşsa dünden geriye bakar). */
+    val seri: Int
+        get() {
+            var gun = LocalDate.now()
+            if (gunToplami(gun) == 0) gun = gun.minusDays(1)
+            var sayi = 0
+            while (gunToplami(gun) > 0) { sayi++; gun = gun.minusDays(1) }
+            return sayi
+        }
+
+    val enUzunSeri: Int
+        get() {
+            val gunler = gunlukler.filterValues { it.values.sum() > 0 }.keys
+                .mapNotNull { runCatching { LocalDate.parse(it, gunBicimi) }.getOrNull() }
+                .sorted()
+            if (gunler.isEmpty()) return 0
+            var enUzun = 1
+            var mevcut = 1
+            for (i in 1 until gunler.size) {
+                val fark = java.time.temporal.ChronoUnit.DAYS.between(gunler[i - 1], gunler[i])
+                if (fark == 1L) {
+                    mevcut++
+                    enUzun = maxOf(enUzun, mevcut)
+                } else if (fark > 1L) {
+                    mevcut = 1
+                }
+            }
+            return enUzun
+        }
+
+    /** Zikir bazında toplam dağılım — çoktan aza. */
+    fun dagilim(sonGunSayisi: Int? = null): List<Pair<Zikir, Int>> {
+        val anahtarlar = sonGunSayisi?.let { sonGunler(it).map { p -> anahtar(p.first) } } ?: gunlukler.keys.toList()
+        val toplamlar = mutableMapOf<String, Int>()
+        anahtarlar.forEach { a ->
+            (gunlukler[a] ?: emptyMap()).forEach { (id, adet) -> toplamlar[id] = (toplamlar[id] ?: 0) + adet }
+        }
+        return toplamlar.mapNotNull { (id, adet) ->
+            if (adet <= 0) null else zikir(id)?.let { it to adet }
+        }.sortedByDescending { it.second }
+    }
+
+    fun istatistikleriSil() {
+        gunlukler = emptyMap(); oturumlar = emptyList(); sayaclar = emptyMap()
+        kaydetHemen()
+    }
+
+    // ---------------------------------------------------------------- ayarlar
+
+    fun ayarlariGuncelle(donustur: (Ayarlar) -> Ayarlar) {
+        ayarlar = donustur(ayarlar)
+        kaydetGecikmeli()
+    }
+
+    // ---------------------------------------------------------------- kalıcılık
+
+    private fun yukle() {
+        val disk = runCatching {
+            if (!dosya.exists()) return@runCatching null
+            json.decodeFromString<DiskVerisi>(dosya.readText())
+        }.getOrNull() ?: return
+
+        ayarlar = disk.ayarlar
+        kullaniciZikirleri = disk.kullaniciZikirleri
+        sayaclar = disk.sayaclar
+        gunlukler = disk.gunlukler
+        oturumlar = disk.oturumlar
+        gunVirdleri = disk.gunVirdleri.ifEmpty { icerik.gunler }
+        favoriler = disk.favoriler.toSet()
+        seciliZikirID = disk.seciliZikirID
+        ozelHedefler = disk.ozelHedefler
+    }
+
+    private fun anlikGoruntu() = DiskVerisi(
+        ayarlar = ayarlar,
+        kullaniciZikirleri = kullaniciZikirleri,
+        sayaclar = sayaclar,
+        gunlukler = gunlukler,
+        oturumlar = oturumlar,
+        gunVirdleri = gunVirdleri,
+        favoriler = favoriler.toList(),
+        seciliZikirID = seciliZikirID,
+        ozelHedefler = ozelHedefler
+    )
+
+    /** Her vuruşta diske yazmamak için ~1,2 saniyelik gecikmeli kayıt. */
+    private fun kaydetGecikmeli() {
+        kaydetIsi?.cancel()
+        val veri = anlikGoruntu()
+        kaydetIsi = viewModelScope.launch {
+            delay(1200)
+            diskeYaz(veri)
+        }
+    }
+
+    /** Uygulama arka plana geçerken / ekrandan çıkarken. */
+    fun kaydetHemen() {
+        kaydetIsi?.cancel()
+        val veri = anlikGoruntu()
+        viewModelScope.launch { diskeYaz(veri) }
+    }
+
+    private suspend fun diskeYaz(veri: DiskVerisi) = withContext(Dispatchers.IO) {
+        runCatching {
+            val gecici = File(dosya.parentFile, "${dosya.name}.tmp")
+            gecici.writeText(json.encodeToString(DiskVerisi.serializer(), veri))
+            gecici.renameTo(dosya)
+        }
+    }
+}
