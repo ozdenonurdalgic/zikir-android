@@ -69,6 +69,9 @@ fun ZikirListesiGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { nav.navigate("ebced") }) {
+                        Icon(Icons.Filled.Numbers, "Ebced hesabı", tint = palet.ikincilMetin)
+                    }
                     IconButton(onClick = { yeniAcik = true }) {
                         Icon(Icons.Filled.Add, "Yeni zikir", tint = palet.vurgu)
                     }

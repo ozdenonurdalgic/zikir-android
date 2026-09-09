@@ -43,6 +43,7 @@ private data class DiskVerisi(
     val favoriler: List<String> = emptyList(),
     val seciliZikirID: String = "temel-subhanallah",
     val ozelHedefler: Map<String, Int> = emptyMap(),
+    val hedefKlasorleri: List<HedefKlasoru> = emptyList(),
     /** Yalnızca dışa aktarılan yedeklerde dolu: "bu yedek ne zaman alınmış". */
     val yedekTarihi: String? = null
 )
@@ -53,7 +54,8 @@ data class YedekOzeti(
     val genelToplam: Int,
     val gunSayisi: Int,
     val favoriSayisi: Int,
-    val kendiZikirSayisi: Int
+    val kendiZikirSayisi: Int,
+    val hedefSayisi: Int
 )
 
 class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
@@ -85,6 +87,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     var favoriler by mutableStateOf(emptySet<String>()); private set
     var seciliZikirID by mutableStateOf("temel-subhanallah"); private set
     var ozelHedefler by mutableStateOf(emptyMap<String, Int>()); private set
+    var hedefKlasorleri by mutableStateOf(emptyList<HedefKlasoru>()); private set
 
     private val oturumBaslangici = mutableMapOf<String, Long>()
     private var kaydetIsi: Job? = null
@@ -202,6 +205,62 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     fun hedefiVarsayilanaDondur(z: Zikir) {
         ozelHedefler = ozelHedefler - z.id
         kaydetGecikmeli()
+    }
+
+    // ---------------------------------------------------------------- hedeflerim
+
+    /**
+     * Bir hedefin dönem sınırları içindeki toplamı. Ayrı bir sayaç tutulmuyor —
+     * zaten kaydedilen [gunlukler]'den o dönem için toplanıyor. Böylece zikri
+     * nereden çekersen çek (sayaç, gün virdi, ileride vird/zen/otomatik),
+     * hedefe işliyor. Hafta ISO-8601'e göre (Pazartesi başlangıçlı).
+     */
+    fun donemToplami(zikirID: String, duzen: HedefDuzeni): Int {
+        val bugun = LocalDate.now()
+        val alan = java.time.temporal.WeekFields.ISO
+        return gunlukler.entries.sumOf { (tarihMetni, gun) ->
+            val tarih = runCatching { LocalDate.parse(tarihMetni, gunBicimi) }.getOrNull()
+                ?: return@sumOf 0
+            val icinde = when (duzen) {
+                HedefDuzeni.GUN -> tarih == bugun
+                HedefDuzeni.HAFTA ->
+                    tarih.get(alan.weekBasedYear()) == bugun.get(alan.weekBasedYear()) &&
+                        tarih.get(alan.weekOfWeekBasedYear()) == bugun.get(alan.weekOfWeekBasedYear())
+                HedefDuzeni.AY -> tarih.year == bugun.year && tarih.monthValue == bugun.monthValue
+                HedefDuzeni.YIL -> tarih.year == bugun.year
+            }
+            if (icinde) gun[zikirID] ?: 0 else 0
+        }
+    }
+
+    fun klasorEkle(ad: String, simge: String) {
+        hedefKlasorleri = hedefKlasorleri + HedefKlasoru(ad = ad, simge = simge)
+        kaydetHemen()
+    }
+
+    fun klasorSil(klasorID: String) {
+        hedefKlasorleri = hedefKlasorleri.filterNot { it.id == klasorID }
+        kaydetHemen()
+    }
+
+    fun klasorAdiDegistir(klasorID: String, yeniAd: String) {
+        hedefKlasorleri = hedefKlasorleri.map { if (it.id == klasorID) it.copy(ad = yeniAd) else it }
+        kaydetGecikmeli()
+    }
+
+    fun hedefEkle(klasorID: String, zikirID: String, adet: Int, duzen: HedefDuzeni) {
+        hedefKlasorleri = hedefKlasorleri.map {
+            if (it.id == klasorID) it.copy(hedefler = it.hedefler + Hedef(zikirID = zikirID, adet = adet, duzen = duzen))
+            else it
+        }
+        kaydetHemen()
+    }
+
+    fun hedefSil(klasorID: String, hedefID: String) {
+        hedefKlasorleri = hedefKlasorleri.map {
+            if (it.id == klasorID) it.copy(hedefler = it.hedefler.filterNot { h -> h.id == hedefID }) else it
+        }
+        kaydetHemen()
     }
 
     // ---------------------------------------------------------------- kullanıcı zikirleri
@@ -367,6 +426,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         favoriler = disk.favoriler.toSet()
         seciliZikirID = disk.seciliZikirID
         ozelHedefler = disk.ozelHedefler
+        hedefKlasorleri = disk.hedefKlasorleri
     }
 
     private fun anlikGoruntu() = DiskVerisi(
@@ -378,7 +438,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         gunVirdleri = gunVirdleri,
         favoriler = favoriler.toList(),
         seciliZikirID = seciliZikirID,
-        ozelHedefler = ozelHedefler
+        ozelHedefler = ozelHedefler,
+        hedefKlasorleri = hedefKlasorleri
     )
 
     /** Her vuruşta diske yazmamak için ~1,2 saniyelik gecikmeli kayıt. */
@@ -424,7 +485,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             genelToplam = disk.gunlukler.values.sumOf { g -> g.values.sum() },
             gunSayisi = disk.gunlukler.size,
             favoriSayisi = disk.favoriler.size,
-            kendiZikirSayisi = disk.kullaniciZikirleri.size
+            kendiZikirSayisi = disk.kullaniciZikirleri.size,
+            hedefSayisi = disk.hedefKlasorleri.sumOf { it.hedefler.size }
         )
     }.getOrNull()
 
@@ -474,5 +536,16 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             val gelen = disk.gunVirdleri.firstOrNull { it.gun == yerel.gun } ?: return@map yerel
             yerel.copy(zikirIDleri = (yerel.zikirIDleri + gelen.zikirIDleri).distinct())
         }
+
+        // Hedef klasörleri: kimliği eşleşen klasörlerin hedefleri birleştirilir
+        // (hedef kimliğine göre tekilleştirilir), eşleşmeyen klasörler olduğu
+        // gibi eklenir.
+        val mevcutKlasorIDleri = hedefKlasorleri.map { it.id }.toSet()
+        val guncellenmisKlasorler = hedefKlasorleri.map { yerel ->
+            val gelen = disk.hedefKlasorleri.firstOrNull { it.id == yerel.id } ?: return@map yerel
+            val mevcutHedefIDleri = yerel.hedefler.map { it.id }.toSet()
+            yerel.copy(hedefler = yerel.hedefler + gelen.hedefler.filter { it.id !in mevcutHedefIDleri })
+        }
+        hedefKlasorleri = guncellenmisKlasorler + disk.hedefKlasorleri.filter { it.id !in mevcutKlasorIDleri }
     }
 }

@@ -4,7 +4,7 @@ Bu dosya Android portunun yol haritasıdır. `zikir-uygulamasi/YAPILACAKLAR.md`'
 Android karşılığı — oraya bakmadan bu dosyayı okuyan biri de yeterli bağlamı
 bulsun diye bazı şeyler kasıtlı tekrar ediliyor.
 
-Güncelleme: 8 Eylül 2026.
+Güncelleme: 9 Eylül 2026.
 
 ---
 
@@ -12,20 +12,19 @@ Güncelleme: 8 Eylül 2026.
 
 Android sürümü, iOS uygulamasının **tek commit'lik, erken bir hâlinin**
 Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
-çok şey eklendi; Android şu an eski hâlde:
+çok şey eklendi; sırayla kapatılıyor:
 
 | Var (Android'de de bitti) | Yok (iOS'ta var, Android'de yok) |
 |---|---|
 | Sayaç (dokunma / sürükleme) | Vird programları (tesbihat, sabah–akşam ezkârı) — adım adım, otomatik ilerleyen |
-| Ebced (kebîr + sagîr) | Zen modu (dalga, uzun basışla çıkış) |
+| Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | Zen modu (dalga, uzun basışla çıkış) |
 | 7 tema | Tesbih sesi (sentezlenen tık sesi) |
 | Titreşim (3 kademeli yetenek tespiti, bkz. README) | Otomatik zikir (metronom) |
-| Günün virdi (gün bazlı, bağımsız zikir listesi) | Hedeflerim sekmesi |
-| İstatistik | Hatırlatıcılar (bildirim) |
-| | Esmâ detay sayfaları (Kur'ân'da geçtiği yer) |
-| | Yedekleme (dışa aktarma / içe aktarma) |
-| | Hakkında sayfası |
-| | İsim: Zikirmatik → **Tesbih** (bu turda yapıldı) |
+| Günün virdi (gün bazlı, bağımsız zikir listesi) | Hatırlatıcılar (bildirim) |
+| İstatistik | Esmâ detay sayfaları (Kur'ân'da geçtiği yer) |
+| İsim: Zikirmatik → **Tesbih** | Hakkında sayfası |
+| Yedekleme (dışa aktarma / içe aktarma) | |
+| Hedeflerim sekmesi | |
 
 **Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
 iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
@@ -115,12 +114,29 @@ content:// URI üretip `Intent.ACTION_SEND` paylaşım sayfasını açıyor — 
 
 Yol üstünde `yukle()`'ye kurtarma ağı da eklendi — bkz. Tuzaklar.
 
-### 3. Hedeflerim sekmesi
+### 3. Hedeflerim sekmesi — bitti (9 Eylül 2026)
 
-`Model/Hedef.swift` + `Gorunum/HedeflerGorunum.swift`'in Kotlin karşılığı.
-Ayrı sayaç yok — iOS'taki gibi dönem sınırları içinde günlük toplamlardan
-hesaplanacak. Yeni içerik bağımlılığı yok, sadece model + ekran + depoya
-CRUD.
+`model/Hedef.kt` (`HedefDuzeni`, `Hedef`, `HedefKlasoru`) +
+`gorunum/HedeflerGorunum.kt`. Ayrı sayaç yok — iOS'taki gibi
+`ZikirDepo.donemToplami(zikirID, duzen)` mevcut `gunlukler`'den dönem
+sınırları içinde topluyor; hafta ISO-8601'e göre (Pazartesi başlangıçlı,
+`java.time.temporal.WeekFields.ISO`). Klasör + hedef CRUD'u
+`ZikirDepo.kt`'ye eklendi (`klasorEkle/klasorSil/klasorAdiDegistir/
+hedefEkle/hedefSil`), yedekleme sistemine de bağlandı (DiskVerisi alanı,
+uygula/anlikGoruntu/birlestirilen — bkz. madde 2).
+
+Ekranda: klasör kartları, her hedefte ilerleme çubuğu + "X / Y · dönem"
+metni, hedefe dokununca o zikri seçip sayaç sekmesine atlıyor (GunGorunum'un
+"Çek" düğmesiyle aynı desen), klasör başına "+" ile hedef ekleme sayfası
+(zikir seçici + dönem segmentli seçim + adet stepper/hazır değerler),
+üstteki "+" menüsünden hem yeni klasör hem de hızlı "yeni zikir" erişimi
+(mevcut `YeniZikirSayfasi` doğrudan kullanıldı).
+
+**Yol üstünde Ebced sekmeden çıkarıldı**, iOS'taki gerekçenin aynısı: alt
+çubuk beşi geçmesin diye. `Sekme` enum'undan kaldırıldı, "ebced" rotası
+NavHost'ta kayıtlı kalıyor, Zikirler ekranının araç çubuğuna bir simge
+eklendi. `EbcedGorunum`'a geri oku eklendi (artık kök sekme değil, üstüne
+itilen bir ekran).
 
 ### 4. Esmâ detay sayfaları
 

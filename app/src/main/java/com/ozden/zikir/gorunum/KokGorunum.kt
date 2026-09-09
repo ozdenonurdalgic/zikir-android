@@ -6,7 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Circle
-import androidx.compose.material.icons.filled.Numbers
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,9 +25,12 @@ enum class Sekme(val rota: String, val baslik: String, val simge: ImageVector) {
     SAYAC("sayac", "Tesbih", Icons.Filled.Circle),
     ZIKIRLER("zikirler", "Zikirler", Icons.AutoMirrored.Filled.List),
     GUN("gun", "Günün Virdi", Icons.Filled.CalendarMonth),
-    EBCED("ebced", "Ebced", Icons.Filled.Numbers),
+    HEDEFLER("hedefler", "Hedeflerim", Icons.Filled.TrackChanges),
     ISTATISTIK("istatistik", "İstatistik", Icons.Filled.BarChart)
 }
+// Ebced sekmeden çıkarıldı (bkz. ANDROID-YAPILACAKLAR.md madde 3): alt çubuk
+// beşi geçmesin diye, iOS'takiyle aynı gerekçeyle. "ebced" rotası NavHost'ta
+// hâlâ kayıtlı — Zikirler ekranının araç çubuğundan ulaşılıyor.
 
 @Composable
 fun KokGorunum(depo: ZikirDepo) {
@@ -79,8 +82,9 @@ fun KokGorunum(depo: ZikirDepo) {
             composable(Sekme.SAYAC.rota) { SayacGorunum(depo, nav) }
             composable(Sekme.ZIKIRLER.rota) { ZikirListesiGorunum(depo, nav) }
             composable(Sekme.GUN.rota) { GunGorunum(depo, nav) }
-            composable(Sekme.EBCED.rota) { EbcedGorunum(depo, nav) }
+            composable(Sekme.HEDEFLER.rota) { HedeflerGorunum(depo, nav) }
             composable(Sekme.ISTATISTIK.rota) { IstatistikGorunum(depo) }
+            composable("ebced") { EbcedGorunum(depo, nav) }
             composable("ayarlar") { AyarlarGorunum(depo, nav) }
             composable("detay/{id}") { girdi ->
                 ZikirDetayGorunum(depo, nav, girdi.arguments?.getString("id").orEmpty())

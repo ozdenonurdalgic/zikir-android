@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -52,6 +53,11 @@ fun EbcedGorunum(depo: ZikirDepo, nav: NavHostController) {
             TopAppBar(
                 title = { Text("Ebced Hesabı", color = palet.metin) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.listeZemini),
+                navigationIcon = {
+                    IconButton(onClick = { nav.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = palet.metin)
+                    }
+                },
                 actions = {
                     IconButton(onClick = { klavyeAcik = !klavyeAcik; depo.haptik.secim() }) {
                         Icon(Icons.Filled.Keyboard, "Klavye",
