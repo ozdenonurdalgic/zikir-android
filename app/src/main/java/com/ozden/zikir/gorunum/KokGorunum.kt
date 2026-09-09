@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.*
@@ -24,7 +24,7 @@ import com.ozden.zikir.veri.ZikirDepo
 enum class Sekme(val rota: String, val baslik: String, val simge: ImageVector) {
     SAYAC("sayac", "Tesbih", Icons.Filled.Circle),
     ZIKIRLER("zikirler", "Zikirler", Icons.AutoMirrored.Filled.List),
-    GUN("gun", "Günün Virdi", Icons.Filled.CalendarMonth),
+    GUN("gun", "Vird", Icons.Filled.FormatListNumbered),
     HEDEFLER("hedefler", "Hedeflerim", Icons.Filled.TrackChanges),
     ISTATISTIK("istatistik", "İstatistik", Icons.Filled.BarChart)
 }
@@ -81,7 +81,9 @@ fun KokGorunum(depo: ZikirDepo) {
         ) {
             composable(Sekme.SAYAC.rota) { SayacGorunum(depo, nav) }
             composable(Sekme.ZIKIRLER.rota) { ZikirListesiGorunum(depo, nav) }
-            composable(Sekme.GUN.rota) { GunGorunum(depo, nav) }
+            composable(Sekme.GUN.rota) { VirdlerGorunum(depo, nav) }
+            composable("gunun-virdi") { GunGorunum(depo, nav) }
+            composable("vird") { VirdGorunum(depo, nav) }
             composable(Sekme.HEDEFLER.rota) { HedeflerGorunum(depo, nav) }
             composable(Sekme.ISTATISTIK.rota) { IstatistikGorunum(depo) }
             composable("ebced") { EbcedGorunum(depo, nav) }

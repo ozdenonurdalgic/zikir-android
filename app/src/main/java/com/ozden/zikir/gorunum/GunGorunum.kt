@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MenuBook
@@ -46,7 +47,12 @@ fun GunGorunum(depo: ZikirDepo, nav: NavHostController) {
         topBar = {
             TopAppBar(
                 title = { Text("Günün Virdi", color = palet.metin) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.listeZemini)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.listeZemini),
+                navigationIcon = {
+                    IconButton(onClick = { nav.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = palet.metin)
+                    }
+                }
             )
         }
     ) { icBosluk ->

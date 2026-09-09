@@ -120,9 +120,13 @@ data class Icerik(
     val gunler: List<GunVirdi> = emptyList(),
     val gunGenelNot: String = "",
     /** Esmâ sırasına göre Kur'ân'daki geçiş bilgisi — bkz. model/EsmaBilgi.kt. */
-    val esmaBilgi: List<EsmaBilgisi> = emptyList()
+    val esmaBilgi: List<EsmaBilgisi> = emptyList(),
+    /** Virdlerde geçen, zikir listesinde başka karşılığı olmayan isimler — bkz. model/Vird.kt. */
+    val virdZikirleri: List<Zikir> = emptyList(),
+    /** Yerleşik vird programları (tesbihat, sabah/akşam ezkârı, vb.). */
+    val virdler: List<Vird> = emptyList()
 ) {
-    val hepsi: List<Zikir> get() = temel + esma + vakit
+    val hepsi: List<Zikir> get() = temel + esma + vakit + virdZikirleri
 
     fun esmaBilgisi(sira: Int): EsmaBilgisi? = esmaBilgi.firstOrNull { it.sira == sira }
 }

@@ -45,6 +45,9 @@ private data class DiskVerisi(
     val ozelHedefler: Map<String, Int> = emptyMap(),
     val hedefKlasorleri: List<HedefKlasoru> = emptyList(),
     val hatirlaticilar: List<Hatirlatici> = emptyList(),
+    val virdDurumu: VirdDurumu = VirdDurumu(),
+    /** "virdID|yyyy-MM-dd" biçiminde, tamamlanan (vird, gün) anahtarları. */
+    val virdTamamlananGunler: List<String> = emptyList(),
     /** Yalnızca dışa aktarılan yedeklerde dolu: "bu yedek ne zaman alınmış". */
     val yedekTarihi: String? = null
 )
@@ -57,7 +60,8 @@ data class YedekOzeti(
     val favoriSayisi: Int,
     val kendiZikirSayisi: Int,
     val hedefSayisi: Int,
-    val hatirlaticiSayisi: Int
+    val hatirlaticiSayisi: Int,
+    val virdGunSayisi: Int
 )
 
 class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
@@ -91,6 +95,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     var ozelHedefler by mutableStateOf(emptyMap<String, Int>()); private set
     var hedefKlasorleri by mutableStateOf(emptyList<HedefKlasoru>()); private set
     var hatirlaticilar by mutableStateOf(emptyList<Hatirlatici>()); private set
+    var virdDurumu by mutableStateOf(VirdDurumu()); private set
+    var virdTamamlananGunler by mutableStateOf(emptySet<String>()); private set
 
     private val oturumBaslangici = mutableMapOf<String, Long>()
     private var kaydetIsi: Job? = null
@@ -334,6 +340,152 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
 
     fun virdiVarsayilanaDondur() { gunVirdleri = icerik.gunler; kaydetHemen() }
 
+    // ---------------------------------------------------------------- vird
+
+    /** Şu an takip edilen vird. */
+    val aktifVird: Vird
+        get() = icerik.virdler.firstOrNull { it.id == virdDurumu.virdID }
+            ?: icerik.virdler.firstOrNull()
+            ?: Vird(id = "yok", baslik = "Vird yok")
+
+    /** Seçilebilecek bütün virdler. */
+    val virdListesi: List<Vird> get() = icerik.virdler
+
+    private fun virdGunAnahtari(virdID: String, tarih: LocalDate = LocalDate.now()): String =
+        "$virdID|${anahtar(tarih)}"
+
+    /**
+     * Farklı bir virde geçer; o virdin bugünkü ilerlemesi sıfırdan başlar
+     * (daha önce bugün tamamlanmışsa tamamlandı ekranı gösterilir).
+     */
+    fun virdSec(id: String) {
+        if (id == virdDurumu.virdID || icerik.virdler.none { it.id == id }) return
+        val bugun = anahtar()
+        virdDurumu = VirdDurumu(
+            virdID = id, gun = bugun, adimIndeksi = 0, adimSayaci = 0,
+            tamamlandi = virdGunAnahtari(id) in virdTamamlananGunler
+        )
+        kaydetHemen()
+    }
+
+    /** Gün değiştiyse ilerlemeyi başa alır. Vird ekranı açılırken çağrılır. */
+    fun virdiHazirla() {
+        val bugun = anahtar()
+        if (virdDurumu.gun == bugun) return
+        virdDurumu = VirdDurumu(
+            virdID = virdDurumu.virdID, gun = bugun, adimIndeksi = 0, adimSayaci = 0, tamamlandi = false
+        )
+        kaydetGecikmeli()
+    }
+
+    /** Üzerinde bulunulan adım. */
+    val virdAdimi: VirdAdimi? get() = aktifVird.adim(virdDurumu.adimIndeksi)
+
+    val virdBugunTamam: Boolean get() = virdGunAnahtari(virdDurumu.virdID) in virdTamamlananGunler
+
+    /** Verilen vird bugün tamamlandı mı — vird listesinde her satır için. */
+    fun virdTamamMi(virdID: String): Boolean = virdGunAnahtari(virdID) in virdTamamlananGunler
+
+    /** Bugün virdde okunan toplam adet (tamamlanan adımlar + o anki sayaç). */
+    val virdOkunanToplam: Int
+        get() = aktifVird.adimOncesiToplam(virdDurumu.adimIndeksi) + virdDurumu.adimSayaci
+
+    val virdIlerlemeOrani: Float
+        get() {
+            val toplam = aktifVird.toplamAdet
+            if (toplam <= 0) return 0f
+            return (virdOkunanToplam.toFloat() / toplam).coerceIn(0f, 1f)
+        }
+
+    /**
+     * Vird adımını bir artırır. Sayım, adımın bağlı olduğu zikirin günlük
+     * toplamına da işlenir; böylece vird dışında tutulanlarla aynı yerde birikir.
+     */
+    fun virdArtir(): VurusSonucu {
+        val adim = virdAdimi ?: return VurusSonucu.Normal
+        val yeni = virdDurumu.adimSayaci + 1
+        virdDurumu = virdDurumu.copy(adimSayaci = yeni)
+        adim.zikirID?.let { gunlugeEkle(it, 1) }
+        kaydetGecikmeli()
+
+        if (yeni >= adim.adet) return VurusSonucu.Hedef
+        val aralik = ayarlar.dorukAraligi
+        if (aralik > 0 && yeni % aralik == 0) return VurusSonucu.Doruk(yeni / aralik)
+        return VurusSonucu.Normal
+    }
+
+    fun virdAzalt(): Boolean {
+        val adim = virdAdimi ?: return false
+        if (virdDurumu.adimSayaci <= 0) return false
+        virdDurumu = virdDurumu.copy(adimSayaci = virdDurumu.adimSayaci - 1)
+        adim.zikirID?.let { gunlugeEkle(it, -1) }
+        kaydetGecikmeli()
+        return true
+    }
+
+    /** Sonraki adıma geçer. Son adımdaysa virdi tamamlar. */
+    fun virdSonraki() {
+        val sonIndeks = aktifVird.adimSayisi - 1
+        if (virdDurumu.adimIndeksi >= sonIndeks) {
+            virdTamamla()
+        } else {
+            virdDurumu = virdDurumu.copy(adimIndeksi = virdDurumu.adimIndeksi + 1, adimSayaci = 0)
+            kaydetGecikmeli()
+        }
+    }
+
+    fun virdOnceki() {
+        if (virdDurumu.adimIndeksi <= 0) return
+        virdDurumu = virdDurumu.copy(
+            adimIndeksi = virdDurumu.adimIndeksi - 1, adimSayaci = 0, tamamlandi = false
+        )
+        kaydetGecikmeli()
+    }
+
+    fun virdAdimaGit(indeks: Int) {
+        if (indeks < 0 || indeks >= aktifVird.adimSayisi) return
+        virdDurumu = virdDurumu.copy(adimIndeksi = indeks, adimSayaci = 0)
+        kaydetGecikmeli()
+    }
+
+    private fun virdTamamla() {
+        virdDurumu = virdDurumu.copy(tamamlandi = true)
+        virdTamamlananGunler = virdTamamlananGunler + virdGunAnahtari(virdDurumu.virdID)
+        kaydetHemen()
+    }
+
+    /** Bugünkü ilerlemeyi başa alır (tamamlanan günler silinmez). */
+    fun virdSifirla() {
+        virdDurumu = VirdDurumu(
+            virdID = virdDurumu.virdID, gun = anahtar(), adimIndeksi = 0, adimSayaci = 0, tamamlandi = false
+        )
+        kaydetHemen()
+    }
+
+    /**
+     * Virdin kesintisiz tamamlandığı gün sayısı. Metnin kendi vurgusu: semere
+     * adette değil devamdadır.
+     */
+    val virdSerisi: Int
+        get() {
+            var gun = LocalDate.now()
+            if (virdGunAnahtari(virdDurumu.virdID, gun) !in virdTamamlananGunler) gun = gun.minusDays(1)
+            var sayi = 0
+            while (virdGunAnahtari(virdDurumu.virdID, gun) in virdTamamlananGunler) {
+                sayi++; gun = gun.minusDays(1)
+            }
+            return sayi
+        }
+
+    /** Son `gunSayisi` günün hangilerinde vird tamamlandı — küçük şerit için. */
+    fun virdSonGunler(gunSayisi: Int = 30): List<Pair<LocalDate, Boolean>> {
+        val bugun = LocalDate.now()
+        return (gunSayisi - 1 downTo 0).map { geri ->
+            val t = bugun.minusDays(geri.toLong())
+            t to (virdGunAnahtari(virdDurumu.virdID, t) in virdTamamlananGunler)
+        }
+    }
+
     // ---------------------------------------------------------------- istatistik
 
     private val gunBicimi: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -450,6 +602,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         ozelHedefler = disk.ozelHedefler
         hedefKlasorleri = disk.hedefKlasorleri
         hatirlaticilar = disk.hatirlaticilar
+        virdDurumu = disk.virdDurumu
+        virdTamamlananGunler = disk.virdTamamlananGunler.toSet()
     }
 
     private fun anlikGoruntu() = DiskVerisi(
@@ -463,7 +617,9 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         seciliZikirID = seciliZikirID,
         ozelHedefler = ozelHedefler,
         hedefKlasorleri = hedefKlasorleri,
-        hatirlaticilar = hatirlaticilar
+        hatirlaticilar = hatirlaticilar,
+        virdDurumu = virdDurumu,
+        virdTamamlananGunler = virdTamamlananGunler.toList()
     )
 
     /** Her vuruşta diske yazmamak için ~1,2 saniyelik gecikmeli kayıt. */
@@ -511,7 +667,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             favoriSayisi = disk.favoriler.size,
             kendiZikirSayisi = disk.kullaniciZikirleri.size,
             hedefSayisi = disk.hedefKlasorleri.sumOf { it.hedefler.size },
-            hatirlaticiSayisi = disk.hatirlaticilar.size
+            hatirlaticiSayisi = disk.hatirlaticilar.size,
+            virdGunSayisi = disk.virdTamamlananGunler.size
         )
     }.getOrNull()
 
@@ -579,5 +736,10 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         val mevcutHatirlaticiIDleri = hatirlaticilar.map { it.id }.toSet()
         hatirlaticilar = (hatirlaticilar + disk.hatirlaticilar.filter { it.id !in mevcutHatirlaticiIDleri })
             .sortedWith(hatirlaticiSirasi)
+
+        // virdDurumu (bugünkü ilerleme) bilerek dokunulmuyor — cihazdaki kalır, aynı
+        // gerekçeyle: birleştirme geçmişi kurtarmak içindir, o anki ilerlemenin üzerine
+        // yazmak için değil. Tamamlanan günler ise yalnızca birikir, hiçbiri silinmez.
+        virdTamamlananGunler = virdTamamlananGunler + disk.virdTamamlananGunler
     }
 }

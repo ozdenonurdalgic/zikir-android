@@ -16,17 +16,18 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 
 | Var (Android'de de bitti) | Yok (iOS'ta var, Android'de yok) |
 |---|---|
-| Sayaç (dokunma / sürükleme) | Vird programları (tesbihat, sabah–akşam ezkârı) — adım adım, otomatik ilerleyen |
-| Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | Zen modu (dalga, uzun basışla çıkış) |
-| 7 tema | Tesbih sesi (sentezlenen tık sesi) |
-| Titreşim (3 kademeli yetenek tespiti, bkz. README) | Otomatik zikir (metronom) |
-| Günün virdi (gün bazlı, bağımsız zikir listesi) | Hakkında sayfası |
+| Sayaç (dokunma / sürükleme) | Zen modu (dalga, uzun basışla çıkış) |
+| Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | Tesbih sesi (sentezlenen tık sesi) |
+| 7 tema | Otomatik zikir (metronom) |
+| Titreşim (3 kademeli yetenek tespiti, bkz. README) | Hakkında sayfası |
+| Günün virdi (gün bazlı, bağımsız zikir listesi) | |
 | İstatistik | |
 | İsim: Zikirmatik → **Tesbih** | |
 | Yedekleme (dışa aktarma / içe aktarma) | |
 | Hedeflerim sekmesi | |
 | Esmâ detay sayfaları (Kur'ân'da geçtiği yer) | |
 | Hatırlatıcılar (bildirim) | |
+| Vird programları (tesbihat, sabah–akşam ezkârı) — adım adım, otomatik ilerleyen | |
 
 **Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
 iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
@@ -195,16 +196,42 @@ API 33+'te `POST_NOTIFICATIONS` runtime izni gerekiyor — bu, uygulamanın
 *ilk* gerçek izin isteği; `RECEIVE_BOOT_COMPLETED` de eklendi (normal izin,
 sessizce verilir). README'deki "tek izni VIBRATE" satırı güncellendi.
 
-### 6. Vird sistemi (yeniden yapılanma)
+### 6. Vird sistemi (yeniden yapılanma) — bitti (9 Eylül 2026)
 
-En büyük yapısal iş. `Model/Vird.swift` (`VirdAdimi`, `VirdDurumu`,
-`Vird`), `Veri/Virdler.swift` (tesbihat + sabah/akşam ezkârı — Arapça
-metinleri `HazirZikirler`'den referans alıyor, elle yazılmıyor),
-`Gorunum/VirdGorunum.swift` (adım adım sayan, dokunma/sürükleme seçicili
-ekran) ve `Gorunum/VirdlerGorunum.swift` (program listesi, `GunGorunum`
-altına nested) Kotlin'e taşınmalı. `icerik_uret.py` genişletilip vird
-programlarını da JSON'a almalı. Mevcut `GunGorunum.kt` (gün bazlı bağımsız
-liste) korunabilir — iOS'ta da "günün virdi" alt bölüm olarak duruyor.
+`arac/icerik_uret.py`'ye `virdler_uret()` eklendi. `Veri/Virdler.swift`
+3 seviye iç içe (`Vird` → `VirdBolumu` → `VirdAdimi`), önceki maddelerin
+tırnak-sınırlı regex'i bunu ayrıştıramıyordu; bunun yerine derinlik
+gözetmeyen, tırnak/kaçış farkında genel bir dengeli-parantez tarayıcısı
+yazıldı (`_dengeyi_bul`/`_cagrilari_bul`). Çalıştırılıp doğrulandı: 5 vird
+(tesbihat, sabah ezkârı, akşam ezkârı, üç kapı, sade ikili), 8 vird-özel
+zikir, çapraz kontroller (zikirID referansları, bölüm/adım sayıları) geçti.
+
+`model/Vird.kt` (`VirdAdimi`, `VirdBolumu`, `Vird`, `VirdDurumu`) iOS'la
+birebir aynı alan/hesaplanan-özellik kümesiyle eklendi. `ZikirDepo.kt`'ye
+tam vird bölümü taşındı — `aktifVird`, `virdListesi`, `virdSec`,
+`virdiHazirla`, `virdArtir`/`virdAzalt` (aynı `VurusSonucu` deseni sayaç
+ekranındaki gibi), `virdSonraki`/`virdOnceki`/`virdAdimaGit`, `virdSerisi`
+(üst üste gün sayısı), `virdSonGunler` (30 günlük şerit). Yedekleme
+sistemine de bağlandı: `virdDurumu` (bugünkü ilerleme) birleştirmede
+**dokunulmadan** cihazdakiyle kalıyor, `virdTamamlananGunler` (tarihsel
+seri kaydı) `formUnion` mantığıyla birleştiriliyor — iOS'un
+`ZikirDepo.swift`'teki `birlestirilen(_:)`'i satır satır izlendi.
+
+**Navigasyon yeniden yapılandırıldı** iOS'un gerçek hiyerarşisini yansıtacak
+şekilde: `Sekme.GUN` artık `VirdlerGorunum` (program listesi + "Günün
+Virdi" satırı) açıyor; eski `GunGorunum` sekme kökü olmaktan çıkıp
+`"gunun-virdi"` rotasına taşındı (artık üstüne itilen bir ekran olduğu için
+`EbcedGorunum`'daki gibi bir geri oku eklendi); adım-sayma ekranı
+`VirdGorunum` yeni `"vird"` rotasında. Sekme etiketi "Günün Virdi" → "Vird",
+simge `Icons.Filled.FormatListNumbered` (Hatırlatıcılar'daki VIRD türüyle
+aynı simge, tutarlılık için).
+
+`VirdGorunum.kt`'nin sayma bölgesi `SayacGorunum.kt`'deki dokunma/sürükleme
+jestini, doruk titreşim desenini ve nabız/halka animasyonunu neredeyse
+birebir yeniden kullanıyor — `depo.artir/azalt` yerine `depo.virdArtir/
+virdAzalt`'a bağlanıyor. Metronom ve zen modu düğmeleri **bilerek eklenmedi**
+— madde 7/8 bunları getirecek (iOS'ta da bu sırayla yapıldı, ikisi de aynı
+ses+titreşim boru hattını tetikliyor); dosyada bunu açıklayan bir yorum var.
 
 ### 7. Tesbih sesi motoru
 
