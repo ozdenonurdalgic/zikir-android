@@ -17,8 +17,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Bir artırmanın ardından ne olduğunu bildirir; titreşimi ekran buna göre seçer. */
 sealed interface VurusSonucu {
@@ -40,7 +42,18 @@ private data class DiskVerisi(
     val gunVirdleri: List<GunVirdi> = emptyList(),
     val favoriler: List<String> = emptyList(),
     val seciliZikirID: String = "temel-subhanallah",
-    val ozelHedefler: Map<String, Int> = emptyMap()
+    val ozelHedefler: Map<String, Int> = emptyMap(),
+    /** Yalnızca dışa aktarılan yedeklerde dolu: "bu yedek ne zaman alınmış". */
+    val yedekTarihi: String? = null
+)
+
+/** Ayarlar ekranında geri yükleme öncesi kullanıcıya gösterilen özet. */
+data class YedekOzeti(
+    val alinmaTarihi: String?,
+    val genelToplam: Int,
+    val gunSayisi: Int,
+    val favoriSayisi: Int,
+    val kendiZikirSayisi: Int
 )
 
 class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
@@ -330,11 +343,21 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     // ---------------------------------------------------------------- kalıcılık
 
     private fun yukle() {
-        val disk = runCatching {
-            if (!dosya.exists()) return@runCatching null
-            json.decodeFromString<DiskVerisi>(dosya.readText())
-        }.getOrNull() ?: return
+        if (!dosya.exists()) return
+        val metin = runCatching { dosya.readText() }.getOrNull() ?: return
+        val disk = runCatching { json.decodeFromString<DiskVerisi>(metin) }.getOrElse {
+            // Kayıt bozulmuş: üzerine yazılmadan önce bir kenara alınır. Varsayılanlarla
+            // devam edilir ama veri sessizce kaybolmaz — bir sonraki "Yedekten geri yükle"
+            // ile elle kurtarılabilir.
+            runCatching { File(dosya.parentFile, "zikir_verisi-kurtarma.json").writeText(metin) }
+            return
+        }
 
+        uygula(disk)
+    }
+
+    /** `yukle()` ve "üzerine yaz" geri yüklemesi ortak bu işlevi kullanır. */
+    private fun uygula(disk: DiskVerisi) {
         ayarlar = disk.ayarlar
         kullaniciZikirleri = disk.kullaniciZikirleri
         sayaclar = disk.sayaclar
@@ -380,6 +403,76 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             val gecici = File(dosya.parentFile, "${dosya.name}.tmp")
             gecici.writeText(json.encodeToString(DiskVerisi.serializer(), veri))
             gecici.renameTo(dosya)
+        }
+    }
+
+    // ---------------------------------------------------------------- yedekleme
+
+    private val yedekTarihiBicimi = DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale("tr"))
+
+    /** Dışa aktarma ekranının paylaşacağı JSON metni. */
+    fun yedekJsonUret(): String {
+        val veri = anlikGoruntu().copy(yedekTarihi = LocalDateTime.now().format(yedekTarihiBicimi))
+        return json.encodeToString(DiskVerisi.serializer(), veri)
+    }
+
+    /** Geri yükleme onay ekranı için: uygulamadan önce özet çıkarır. Geçersiz JSON'da null döner. */
+    fun yedekOzetiCikar(icerikJson: String): YedekOzeti? = runCatching {
+        val disk = json.decodeFromString<DiskVerisi>(icerikJson)
+        YedekOzeti(
+            alinmaTarihi = disk.yedekTarihi,
+            genelToplam = disk.gunlukler.values.sumOf { g -> g.values.sum() },
+            gunSayisi = disk.gunlukler.size,
+            favoriSayisi = disk.favoriler.size,
+            kendiZikirSayisi = disk.kullaniciZikirleri.size
+        )
+    }.getOrNull()
+
+    /**
+     * Yedeği uygular. `birlestir = false` ise cihazdaki her şeyin yerini yedekteki
+     * alır. `birlestir = true` ise hiçbir şey silinmez — bkz. [birlestirilen].
+     * Geçersiz JSON'da `false` döner, hiçbir şey değişmez.
+     */
+    fun yedegiUygula(icerikJson: String, birlestir: Boolean): Boolean {
+        val disk = runCatching { json.decodeFromString<DiskVerisi>(icerikJson) }.getOrNull() ?: return false
+        acikOturumlariKapat()
+        if (birlestir) birlestirilen(disk) else uygula(disk)
+        kaydetHemen()
+        return true
+    }
+
+    /**
+     * Birleştirirken hiçbir şey silinmez: sayaç ve gün kayıtlarında aynı anahtarda
+     * *büyük olan* alınır (aynı yedeği iki kez yüklemek sayıyı şişirmesin diye),
+     * oturumlar kimliğe göre tekilleştirilir, favoriler ve kendi zikirlerin
+     * birleştirilir, gün virdi atamaları toplanır (çıkarılan bir zikir geri
+     * gelmez, yalnızca eklenir). Ayarlar, seçili zikir ve özel hedefler bu
+     * cihazınki kalır — birleştirme geçmişi kurtarmak içindir, tercihleri
+     * devralmak için değil.
+     */
+    private fun birlestirilen(disk: DiskVerisi) {
+        sayaclar = (sayaclar.keys + disk.sayaclar.keys).associateWith { id ->
+            maxOf(sayaclar[id] ?: 0, disk.sayaclar[id] ?: 0)
+        }
+
+        gunlukler = (gunlukler.keys + disk.gunlukler.keys).associateWith { gun ->
+            val yerel = gunlukler[gun] ?: emptyMap()
+            val gelen = disk.gunlukler[gun] ?: emptyMap()
+            (yerel.keys + gelen.keys).associateWith { id -> maxOf(yerel[id] ?: 0, gelen[id] ?: 0) }
+        }
+
+        val mevcutOturumIDleri = oturumlar.map { it.id }.toSet()
+        oturumlar = (oturumlar + disk.oturumlar.filter { it.id !in mevcutOturumIDleri })
+            .sortedByDescending { it.bitis }.take(300)
+
+        favoriler = favoriler + disk.favoriler
+
+        val mevcutZikirIDleri = kullaniciZikirleri.map { it.id }.toSet()
+        kullaniciZikirleri = kullaniciZikirleri + disk.kullaniciZikirleri.filter { it.id !in mevcutZikirIDleri }
+
+        gunVirdleri = gunVirdleri.map { yerel ->
+            val gelen = disk.gunVirdleri.firstOrNull { it.gun == yerel.gun } ?: return@map yerel
+            yerel.copy(zikirIDleri = (yerel.zikirIDleri + gelen.zikirIDleri).distinct())
         }
     }
 }

@@ -74,6 +74,16 @@ listesi) baştan yazılmalı. Bkz. madde 6 aşağıda.
   karşılığı `AudioTrack` (ham PCM buffer yazma) olacak — API'ler farklı ama
   DSP mantığı (Kip/rotating-decaying oscillator, RBJ band-pass, sekme) aynen
   taşınabilir.
+- **iOS'taki "hoşgörülü çözümleyici" kuralı burada elle tekrarlanmıyor —
+  kotlinx.serialization zaten güvenli.** `DiskVerisi`'teki her alanın bir
+  varsayılanı var ve `Json { ignoreUnknownKeys = true }` kurulu; bu ikisi
+  birlikte olduğu sürece JSON'da eksik ya da fazla bir alan sessizce
+  varsayılana düşer, `Ayarlar.init(from:)` gibi elle yazılan bir şey
+  gerekmez. Tek kural: **yeni alan eklerken mutlaka bir varsayılan ver**
+  (`val yeniAlan: Tip = varsayilan`); vermezsen eski kayıtlar decode
+  hatasıyla düşer. `yukle()`'ye ayrıca bir kurtarma ağı eklendi: decode
+  başarısız olursa dosya üzerine yazılmadan önce `zikir_verisi-kurtarma.json`
+  olarak bir kenara alınıyor (bkz. madde 2 — yedekleme).
 
 ---
 
@@ -85,13 +95,25 @@ listesi) baştan yazılmalı. Bkz. madde 6 aşağıda.
 "Zikirmatikte aç" metni Tesbih'e çevrildi. "Günün Virdi" etiketi bilerek
 değiştirilmedi — madde 6'daki restructure'a kadar hâlâ doğru açıklama.
 
-### 2. Yedekleme (dışa aktarma / içe aktarma)
+### 2. Yedekleme (dışa aktarma / içe aktarma) — bitti (9 Eylül 2026)
 
-iOS'taki gibi: bütün veriyi tarih damgalı tek JSON'a yazıp Android'in kendi
-paylaşım sayfasıyla (`Intent.ACTION_SEND`) göndermek; geri yüklemede
-`ActivityResultContracts.OpenDocument` ile dosya seçip özet + onay + birleştir/
-üzerine yaz seçeneği. `ZikirDepo.kt`'nin zaten JSON kalıcılığı var, üstüne
-kurulabilir. Kendi başına, başka hiçbir yeni alt sisteme bağımlı değil.
+`ZikirDepo.kt`: `yedekJsonUret()` (tarih damgalı JSON), `yedekOzetiCikar()`
+(geri yükleme onayı için özet — kaç zikir, kaç gün, favori, kendi zikir),
+`yedegiUygula(json, birlestir)`. Birleştirmede hiçbir şey silinmez: sayaç ve
+gün kayıtlarında büyük olan alınır, oturumlar kimliğe göre tekilleştirilir,
+favoriler ve kendi zikirler birleştirilir, gün virdi atamaları toplanır.
+Ayarlar/seçili zikir/özel hedefler cihazınki kalır (iOS'taki gerekçenin
+aynısı: birleştirme geçmişi kurtarmak içindir, tercihleri devralmak için
+değil).
+
+Ayarlar → Veri'ye iki düğme eklendi: **Yedeği dışa aktar** (`FileProvider` ile
+content:// URI üretip `Intent.ACTION_SEND` paylaşım sayfasını açıyor — yeni
+`<provider>` kaydı `AndroidManifest.xml`'de, yol tanımı
+`res/xml/dosya_yollari.xml`'de) ve **Yedekten geri yükle**
+(`ActivityResultContracts.OpenDocument` ile dosya seçici → özet + birleştir/
+üzerine yaz seçimi içeren onay diyaloğu). Yeni izin gerekmedi.
+
+Yol üstünde `yukle()`'ye kurtarma ağı da eklendi — bkz. Tuzaklar.
 
 ### 3. Hedeflerim sekmesi
 

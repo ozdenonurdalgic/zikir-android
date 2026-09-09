@@ -1,5 +1,8 @@
 package com.ozden.zikir.gorunum
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,13 +23,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
 import com.ozden.zikir.haptik.Haptik
 import com.ozden.zikir.model.*
+import com.ozden.zikir.veri.YedekOzeti
 import com.ozden.zikir.veri.ZikirDepo
+import java.io.File
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,8 +42,40 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
     val palet = LocalPalet.current
     val ayarlar = depo.ayarlar
     val sistemKoyu = isSystemInDarkTheme()
+    val baglam = LocalContext.current
     var sifirlaSorusu by remember { mutableStateOf(false) }
     var istatistikSorusu by remember { mutableStateOf(false) }
+
+    // ---------------------------------------------------------------- yedekleme
+    var geriYuklemeJson by remember { mutableStateOf<String?>(null) }
+    var geriYuklemeOzeti by remember { mutableStateOf<YedekOzeti?>(null) }
+    var geriYuklemeHata by remember { mutableStateOf(false) }
+    val geriYukleSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val metin = runCatching {
+            baglam.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }.getOrNull()
+        val ozet = metin?.let { depo.yedekOzetiCikar(it) }
+        if (metin == null || ozet == null) {
+            geriYuklemeHata = true
+        } else {
+            geriYuklemeJson = metin
+            geriYuklemeOzeti = ozet
+        }
+    }
+
+    fun yedegiPaylas() {
+        val klasor = File(baglam.cacheDir, "yedekler").apply { mkdirs() }
+        val dosya = File(klasor, "Tesbih-yedek-${LocalDate.now()}.json")
+        dosya.writeText(depo.yedekJsonUret())
+        val uri = FileProvider.getUriForFile(baglam, "${baglam.packageName}.fileprovider", dosya)
+        val gonder = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        baglam.startActivity(Intent.createChooser(gonder, "Yedeği paylaş"))
+    }
 
     Scaffold(
         containerColor = palet.listeZemini,
@@ -254,6 +294,19 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
 
             // -------------------------------------------------------------- veri
             Bolum("Veri") {
+                DugmeSatiri("Yedeği dışa aktar", Icons.Filled.Upload) {
+                    yedegiPaylas(); depo.haptik.secim()
+                }
+                DugmeSatiri("Yedekten geri yükle", Icons.Filled.Download) {
+                    geriYukleSecici.launch(arrayOf("application/json", "application/octet-stream", "text/*", "*/*"))
+                }
+                Text(
+                    "Yedek, sayaçları, istatistikleri, favorileri ve kendi zikirlerini tek bir dosyaya yazar. " +
+                        "Geri yüklerken birleştirmek (hiçbir şey silinmez) ya da cihazdakinin üzerine yazmak arasında seçim yaparsın.",
+                    fontSize = 11.sp, color = palet.ucuncuMetin,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+                HorizontalDivider(color = palet.dolgu)
                 DugmeSatiri("Bütün sayaçları sıfırla", Icons.Filled.Refresh) { sifirlaSorusu = true }
                 DugmeSatiri("Gün virdlerini varsayılana döndür", Icons.Filled.CalendarMonth) {
                     depo.virdiVarsayilanaDondur(); depo.haptik.secim()
@@ -303,6 +356,63 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                 }) { Text("Sil") }
             },
             dismissButton = { TextButton(onClick = { istatistikSorusu = false }) { Text("Vazgeç") } }
+        )
+    }
+
+    geriYuklemeOzeti?.let { ozet ->
+        var birlestir by remember { mutableStateOf(true) }
+        AlertDialog(
+            onDismissRequest = { geriYuklemeJson = null; geriYuklemeOzeti = null },
+            title = { Text("Yedeği geri yükle") },
+            text = {
+                Column {
+                    Text(
+                        (ozet.alinmaTarihi?.let { "Bu yedek $it tarihinde alınmış.\n\n" } ?: "") +
+                            "${ozet.genelToplam} zikir, ${ozet.gunSayisi} gün kaydı, " +
+                            "${ozet.favoriSayisi} favori, ${ozet.kendiZikirSayisi} kendi zikrin var."
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { birlestir = true }
+                    ) {
+                        RadioButton(selected = birlestir, onClick = { birlestir = true })
+                        Column(Modifier.padding(start = 4.dp)) {
+                            Text("Birleştir")
+                            Text("Hiçbir şey silinmez, veriler toplanır.", fontSize = 12.sp, color = palet.ikincilMetin)
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { birlestir = false }
+                    ) {
+                        RadioButton(selected = !birlestir, onClick = { birlestir = false })
+                        Column(Modifier.padding(start = 4.dp)) {
+                            Text("Üzerine yaz")
+                            Text("Cihazdaki her şey yedekteki hâliyle değişir.", fontSize = 12.sp, color = palet.ikincilMetin)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    geriYuklemeJson?.let { depo.yedegiUygula(it, birlestir) }
+                    depo.haptik.secim()
+                    geriYuklemeJson = null; geriYuklemeOzeti = null
+                }) { Text("Geri yükle") }
+            },
+            dismissButton = {
+                TextButton(onClick = { geriYuklemeJson = null; geriYuklemeOzeti = null }) { Text("Vazgeç") }
+            }
+        )
+    }
+
+    if (geriYuklemeHata) {
+        AlertDialog(
+            onDismissRequest = { geriYuklemeHata = false },
+            title = { Text("Yedek okunamadı") },
+            text = { Text("Seçilen dosya geçerli bir Tesbih yedeği değil.") },
+            confirmButton = { TextButton(onClick = { geriYuklemeHata = false }) { Text("Tamam") } }
         )
     }
 }

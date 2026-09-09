@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- "Yedeği dışa aktar" bu klasöre yazıp FileProvider ile paylaşıyor. -->
+    <cache-path name="yedekler" path="yedekler/" />
+</paths>
