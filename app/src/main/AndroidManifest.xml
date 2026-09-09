@@ -3,6 +3,10 @@
 
     <!-- Zikir çekerken dokunsal geri bildirim için tek izin. Ağ izni yok. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Hatırlatıcılar bildirim gösterebilsin diye (API 33+ çalışma zamanı izni ister). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Cihaz yeniden başladığında hatırlatıcı alarmlarını yeniden kurabilmek için. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -37,5 +41,21 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/dosya_yollari" />
         </provider>
+
+        <!-- Hatırlatıcı alarmı çaldığında sistemin çağırdığı alıcı. Dışarıdan
+             tetiklenemesin diye exported=false; PendingIntent zaten uygulama
+             içinden kuruluyor. -->
+        <receiver
+            android:name=".bildirim.HatirlaticiAlici"
+            android:exported="false" />
+
+        <!-- Cihaz yeniden başladığında bütün alarmları yeniden kurar. -->
+        <receiver
+            android:name=".bildirim.OnyukleyiciAlici"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

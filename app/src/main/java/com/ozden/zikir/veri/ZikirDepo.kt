@@ -44,6 +44,7 @@ private data class DiskVerisi(
     val seciliZikirID: String = "temel-subhanallah",
     val ozelHedefler: Map<String, Int> = emptyMap(),
     val hedefKlasorleri: List<HedefKlasoru> = emptyList(),
+    val hatirlaticilar: List<Hatirlatici> = emptyList(),
     /** Yalnızca dışa aktarılan yedeklerde dolu: "bu yedek ne zaman alınmış". */
     val yedekTarihi: String? = null
 )
@@ -55,7 +56,8 @@ data class YedekOzeti(
     val gunSayisi: Int,
     val favoriSayisi: Int,
     val kendiZikirSayisi: Int,
-    val hedefSayisi: Int
+    val hedefSayisi: Int,
+    val hatirlaticiSayisi: Int
 )
 
 class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
@@ -88,6 +90,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     var seciliZikirID by mutableStateOf("temel-subhanallah"); private set
     var ozelHedefler by mutableStateOf(emptyMap<String, Int>()); private set
     var hedefKlasorleri by mutableStateOf(emptyList<HedefKlasoru>()); private set
+    var hatirlaticilar by mutableStateOf(emptyList<Hatirlatici>()); private set
 
     private val oturumBaslangici = mutableMapOf<String, Long>()
     private var kaydetIsi: Job? = null
@@ -263,6 +266,25 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         kaydetHemen()
     }
 
+    // ---------------------------------------------------------------- hatırlatıcılar
+
+    private val hatirlaticiSirasi = compareBy<Hatirlatici>({ it.saat }, { it.dakika })
+
+    fun hatirlaticiEkle(h: Hatirlatici) {
+        hatirlaticilar = (hatirlaticilar + h).sortedWith(hatirlaticiSirasi)
+        kaydetHemen()
+    }
+
+    fun hatirlaticiGuncelle(h: Hatirlatici) {
+        hatirlaticilar = hatirlaticilar.map { if (it.id == h.id) h else it }.sortedWith(hatirlaticiSirasi)
+        kaydetHemen()
+    }
+
+    fun hatirlaticiSil(h: Hatirlatici) {
+        hatirlaticilar = hatirlaticilar.filterNot { it.id == h.id }
+        kaydetHemen()
+    }
+
     // ---------------------------------------------------------------- kullanıcı zikirleri
 
     fun ekle(z: Zikir) { kullaniciZikirleri = kullaniciZikirleri + z; kaydetGecikmeli() }
@@ -427,6 +449,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         seciliZikirID = disk.seciliZikirID
         ozelHedefler = disk.ozelHedefler
         hedefKlasorleri = disk.hedefKlasorleri
+        hatirlaticilar = disk.hatirlaticilar
     }
 
     private fun anlikGoruntu() = DiskVerisi(
@@ -439,7 +462,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         favoriler = favoriler.toList(),
         seciliZikirID = seciliZikirID,
         ozelHedefler = ozelHedefler,
-        hedefKlasorleri = hedefKlasorleri
+        hedefKlasorleri = hedefKlasorleri,
+        hatirlaticilar = hatirlaticilar
     )
 
     /** Her vuruşta diske yazmamak için ~1,2 saniyelik gecikmeli kayıt. */
@@ -486,7 +510,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             gunSayisi = disk.gunlukler.size,
             favoriSayisi = disk.favoriler.size,
             kendiZikirSayisi = disk.kullaniciZikirleri.size,
-            hedefSayisi = disk.hedefKlasorleri.sumOf { it.hedefler.size }
+            hedefSayisi = disk.hedefKlasorleri.sumOf { it.hedefler.size },
+            hatirlaticiSayisi = disk.hatirlaticilar.size
         )
     }.getOrNull()
 
@@ -547,5 +572,12 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             yerel.copy(hedefler = yerel.hedefler + gelen.hedefler.filter { it.id !in mevcutHedefIDleri })
         }
         hedefKlasorleri = guncellenmisKlasorler + disk.hedefKlasorleri.filter { it.id !in mevcutKlasorIDleri }
+
+        // Hatırlatıcılar: kimliği eşleşen bu cihazdaki hâliyle kalır (birleştirme
+        // geçmişi kurtarmak içindir, cihazdaki hatırlatma ayarlarının üzerine
+        // yazmak için değil) — yalnızca yedekte olup burada olmayanlar eklenir.
+        val mevcutHatirlaticiIDleri = hatirlaticilar.map { it.id }.toSet()
+        hatirlaticilar = (hatirlaticilar + disk.hatirlaticilar.filter { it.id !in mevcutHatirlaticiIDleri })
+            .sortedWith(hatirlaticiSirasi)
     }
 }

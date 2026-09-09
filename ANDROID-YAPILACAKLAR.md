@@ -20,12 +20,13 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 | Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | Zen modu (dalga, uzun basışla çıkış) |
 | 7 tema | Tesbih sesi (sentezlenen tık sesi) |
 | Titreşim (3 kademeli yetenek tespiti, bkz. README) | Otomatik zikir (metronom) |
-| Günün virdi (gün bazlı, bağımsız zikir listesi) | Hatırlatıcılar (bildirim) |
-| İstatistik | Hakkında sayfası |
+| Günün virdi (gün bazlı, bağımsız zikir listesi) | Hakkında sayfası |
+| İstatistik | |
 | İsim: Zikirmatik → **Tesbih** | |
 | Yedekleme (dışa aktarma / içe aktarma) | |
 | Hedeflerim sekmesi | |
 | Esmâ detay sayfaları (Kur'ân'da geçtiği yer) | |
+| Hatırlatıcılar (bildirim) | |
 
 **Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
 iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
@@ -159,17 +160,40 @@ bağlandı. `ZikirDetayGorunum`'a (`gorunum/ZikirListesiGorunum.kt`)
 sayısı + örnek âyetler + meal, 0 ise "bu kalıpla geçmez" notu) ve **Gün**
 (hangi gün virdinde — sabit değil, `depo.gunVirdleri`'nden okunuyor).
 
-### 5. Hatırlatıcılar
+### 5. Hatırlatıcılar — bitti (9 Eylül 2026)
 
 `Model/Hatirlatici.swift` + `Depo/Hatirlatmalar.swift` +
-`Gorunum/HatirlaticilarGorunum.swift`'in Android karşılığı. Android'de yerel
-bildirim `AlarmManager` (`setExactAndAllowWhileIdle` + `BroadcastReceiver`)
-ya da `WorkManager`'ın periyodik işiyle kurulabilir — tekrarlayan takvim
-tetikleyicisi (`UNCalendarNotificationTrigger`) birebir karşılığı yok,
-`AlarmManager.setRepeating` yaklaşık kesinlikte tekrarlıyor ya da her tetikte
-bir sonraki alarmı kurmak gerekiyor. API 33+'te `POST_NOTIFICATIONS` runtime
-izni gerekiyor — bu, uygulamanın *ilk* gerçek izin isteği olacak (README'de
-"tek izni VIBRATE" yazıyor, bu satır o zaman güncellenmeli).
+`Gorunum/HatirlaticilarGorunum.swift`'in Android karşılığı. `model/Hatirlatici.kt`
+iOS'la birebir aynı alanlarla taşındı. Bildirim tarafı iOS'takinden mimari
+olarak farklı — `bildirim/Hatirlatmalar.kt`:
+
+- **Kendini yeniden kuran alarm zinciri.** `AlarmManager`'ın
+  `UNCalendarNotificationTrigger` karşılığı yok (`setRepeating` artık kesin
+  değil, tek bir alarm kimliğiyle "bu tetiği iptal et" de kurulamıyor). Bunun
+  yerine her (hatırlatıcı, gün) çifti kendi alarmını kurar; `HatirlaticiAlici`
+  çaldığında diskten güncel durumu okur, hatırlatıcı hâlâ açık ve bu alarmın
+  günü hâlâ geçerliyse bildirimi gösterip **kendini bir sonraki tetiğe
+  yeniden kurar** (`sonrakiTetik` "şimdi"den hesapladığı için bu otomatik
+  +1 gün/+7 gün olur). Silinen/değiştirilen bir hatırlatıcının eski alarmı
+  böylece kendiliğinden söner — Android'de "bekleyen alarmların hepsini
+  iptal et" gibi bir API yok, bu yüzden iptal API'sine ihtiyaç duymayan bir
+  tasarım seçildi.
+- **İnexact alarm bilerek seçildi** (`setAndAllowWhileIdle`,
+  `setExactAndAllowWhileIdle` değil): ikincisi API 31+'te
+  `SCHEDULE_EXACT_ALARM` özel iznini (ayrı bir Ayarlar akışı) ister, bu da
+  uygulamanın "neredeyse hiç izin istemez" felsefesine aykırı düşerdi.
+- **`BroadcastReceiver`'ın `ZikirDepo`'ya erişimi yok** — `hatirlaticilariOku`/
+  `zikirAdiBul` `zikir_verisi.json`'u (ve gerekirse `assets/zikirler.json`'u)
+  bağımsız, küçük bir okumayla parçalıyor.
+- `OnyukleyiciAlici` `BOOT_COMPLETED`'te her şeyi baştan kurar (alarmlar
+  yeniden başlatmayı atlatmaz); `AnaEtkinlik.onResume()` da her ön plana
+  gelişte tazeler (iOS'un `scenePhase == .active` dalıyla aynı gerekçe:
+  bildirim izni değişmiş ya da uygulama hiç açılmadan geçen sürede eskimiş
+  bir alarm kalmış olabilir).
+
+API 33+'te `POST_NOTIFICATIONS` runtime izni gerekiyor — bu, uygulamanın
+*ilk* gerçek izin isteği; `RECEIVE_BOOT_COMPLETED` de eklendi (normal izin,
+sessizce verilir). README'deki "tek izni VIBRATE" satırı güncellendi.
 
 ### 6. Vird sistemi (yeniden yapılanma)
 

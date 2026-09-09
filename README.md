@@ -1,7 +1,9 @@
 # Zikir — Android
 
-iOS sürümünün Kotlin + Jetpack Compose çevirisi. Çevrimdışı çalışır, ağ izni yoktur,
-tek izni `VIBRATE`'tir.
+iOS sürümünün Kotlin + Jetpack Compose çevirisi. Çevrimdışı çalışır, ağ izni yoktur.
+İzinleri: titreşim için `VIBRATE`, hatırlatıcı bildirimleri için `POST_NOTIFICATIONS`
+(API 33+'te çalışma zamanı izni ister, kurulmazsa hiç sorulmaz) ve cihaz yeniden
+başladığında hatırlatıcı alarmlarını kurabilmek için `RECEIVE_BOOT_COMPLETED`.
 
 ## Açmak ve APK almak
 

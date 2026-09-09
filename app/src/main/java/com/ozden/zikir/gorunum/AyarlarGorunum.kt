@@ -292,6 +292,30 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                 )
             }
 
+            // --------------------------------------------------------- hatırlatmalar
+            Bolum("Hatırlatmalar") {
+                Row(
+                    Modifier.fillMaxWidth().clickable { nav.navigate("hatirlaticilar") }
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(Icons.Filled.Notifications, null, tint = palet.vurgu, modifier = Modifier.size(20.dp))
+                    Text("Hatırlatmalar", color = palet.metin, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    val acikSayisi = depo.hatirlaticilar.count { it.acik }
+                    if (acikSayisi > 0) {
+                        Text("$acikSayisi", fontSize = 13.sp, color = palet.ikincilMetin)
+                    }
+                    Icon(Icons.Filled.ChevronRight, null, tint = palet.ucuncuMetin, modifier = Modifier.size(18.dp))
+                }
+                Text(
+                    "Kendi seçtiğin saatlerde vird ya da zikir hatırlatması. Uygulamanın istediği tek " +
+                        "çalışma zamanı izni budur; kurmazsan hiç sorulmaz.",
+                    fontSize = 11.sp, color = palet.ucuncuMetin,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+            }
+
             // -------------------------------------------------------------- veri
             Bolum("Veri") {
                 DugmeSatiri("Yedeği dışa aktar", Icons.Filled.Upload) {
