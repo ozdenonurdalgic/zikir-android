@@ -1,6 +1,8 @@
 package com.ozden.zikir.gorunum
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,13 +12,24 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ozden.zikir.R
@@ -189,3 +202,90 @@ fun HarfKutusu(harf: Ebced.HarfDegeri, modifier: Modifier = Modifier) {
         Text("${harf.deger}", fontSize = 11.sp, color = palet.ikincilMetin)
     }
 }
+
+// ------------------------------------------------------------------ XY pad
+
+/**
+ * İki boyutlu sürüklenebilir pad — `Bilesenler.swift`'teki `XYPed`'in
+ * karşılığı. Ayarlar ekranındaki ses önizlemesi (perde × tokluk) için.
+ * `x`/`y` 0…1 aralığında normalize; sol-alt köşe (0,0), sağ-üst (1,1).
+ */
+@Composable
+fun XYPed(
+    x: Float,
+    y: Float,
+    xEtiketleri: Pair<String, String> = "" to "",
+    yEtiketleri: Pair<String, String> = "" to "",
+    renk: Color? = null,
+    onDegis: (x: Float, y: Float) -> Unit
+) {
+    val palet = LocalPalet.current
+    var boyut by remember { mutableStateOf(IntSize.Zero) }
+
+    fun oranaCevir(deger: Float): Float = deger.coerceIn(0f, 1f)
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(yEtiketleri.second, fontSize = 10.sp, color = palet.ucuncuMetin)
+        }
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(170.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(palet.dolgu)
+                .onSizeChanged { boyut = it }
+                .pointerInput(Unit) {
+                    fun bildir(konum: Offset) {
+                        val genislik = boyut.width.toFloat().coerceAtLeast(1f)
+                        val yukseklik = boyut.height.toFloat().coerceAtLeast(1f)
+                        onDegis(oranaCevir(konum.x / genislik), oranaCevir(1f - konum.y / yukseklik))
+                    }
+                    detectDragGestures(
+                        onDragStart = { konum -> bildir(konum) }
+                    ) { degisim, _ -> bildir(degisim.position) }
+                }
+        ) {
+            Canvas(Modifier.matchParentSize()) {
+                drawLine(
+                    color = Color(0x4DB0B0B0),
+                    start = Offset(size.width / 2, 0f),
+                    end = Offset(size.width / 2, size.height),
+                    strokeWidth = 1.dp.toPx()
+                )
+                drawLine(
+                    color = Color(0x4DB0B0B0),
+                    start = Offset(0f, size.height / 2),
+                    end = Offset(size.width, size.height / 2),
+                    strokeWidth = 1.dp.toPx()
+                )
+                val nokta = Offset(
+                    x = oranaCevir(x) * size.width,
+                    y = (1f - oranaCevir(y)) * size.height
+                )
+                drawCircle(
+                    color = (renk ?: palet.vurgu).copy(alpha = 0.18f),
+                    radius = 20.dp.toPx(),
+                    center = nokta
+                )
+                drawCircle(color = renk ?: palet.vurgu, radius = 13.dp.toPx(), center = nokta)
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.35f),
+                    radius = 13.dp.toPx(),
+                    center = nokta,
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            }
+        }
+
+        Row(Modifier.fillMaxWidth()) {
+            Text(yEtiketleri.first, fontSize = 10.sp, color = palet.ucuncuMetin)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(xEtiketleri.first, fontSize = 10.sp, color = palet.ucuncuMetin)
+            Text(xEtiketleri.second, fontSize = 10.sp, color = palet.ucuncuMetin)
+        }
+    }
+}
+

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ozden.zikir.model.*
+import com.ozden.zikir.ses.TespihSesi
 import com.ozden.zikir.veri.VurusSonucu
 import com.ozden.zikir.veri.ZikirDepo
 import kotlinx.coroutines.launch
@@ -60,6 +61,10 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
         onDispose { gorunum.keepScreenOn = false }
     }
 
+    // Ses açıksa tamponu hazırda tut — ilk vuruşta gecikme olmasın diye.
+    // Ayarlar ekranından ses parametreleri değişirse de burada yakalanır.
+    LaunchedEffect(ayarlar) { TespihSesi.gerekirseHazirla(ayarlar) }
+
     val hedefTamam = zikir.hedef > 0 && sayi >= zikir.hedef
     val ilerleme = if (zikir.hedef > 0) (sayi.toFloat() / zikir.hedef).coerceIn(0f, 1f) else 0f
     val ilerlemeCanli by animateFloatAsState(ilerleme, tween(180), label = "ilerleme")
@@ -78,12 +83,14 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                 if (ayarlar.hedefteTitresim) depo.haptik.hedefTamamlandi()
                 else depo.haptik.doruk(ayarlar.dorukDeseni)
         }
+        if (ayarlar.sesAcik) TespihSesi.cal()
         nabizAt()
     }
 
     fun geri() {
         if (!depo.azalt(zikir)) return
         if (ayarlar.geriSayimTitresimi) depo.haptik.geriVurus(ayarlar.vurusTitresimi)
+        if (ayarlar.sesAcik) TespihSesi.cal()
         nabizAt(kucult = true)
     }
 

@@ -120,5 +120,21 @@ data class Ayarlar(
     val hedefteOtomatikSifirla: Boolean = false,
     val arapcaGoster: Boolean = true,
     val anlamGoster: Boolean = true,
-    val ebcedGoster: Boolean = true
+    val ebcedGoster: Boolean = true,
+
+    // Ses (bkz. ses/TespihSesi.kt) — titreşimden bağımsız, sentezlenmiş "tık" sesi
+    /** Her vuruşta sentezlenmiş bir tık sesi çalınsın mı. */
+    val sesAcik: Boolean = false,
+    /** Genel ses seviyesi (0…1). */
+    val sesSeviyesi: Float = 0.75f,
+    /** 0 pes … 1 tiz. */
+    val sesPerde: Float = 0.55f,
+    /** 0 kuru/tık … 1 dolgun/çınlayan — gövdenin miktarı. */
+    val sesTokluk: Float = 0.40f,
+    /** 0 sıcak/ahşap … 1 parlak/metalik — gövdenin rengi. */
+    val sesTon: Float = 0.5f,
+    /** 0 tek nota … 1 geniş, kümelenmiş kipler — gövdenin dokusu. */
+    val sesDoku: Float = 0.6f,
+    /** 0 çok kısa … 1 uzun çınlama. */
+    val sesUzunluk: Float = 0.18f
 )

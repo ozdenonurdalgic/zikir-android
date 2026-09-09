@@ -25,12 +25,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
 import com.ozden.zikir.haptik.Haptik
 import com.ozden.zikir.model.*
+import com.ozden.zikir.ses.SesOnAyari
+import com.ozden.zikir.ses.SesParametreleri
+import com.ozden.zikir.ses.TespihSesi
 import com.ozden.zikir.veri.YedekOzeti
 import com.ozden.zikir.veri.ZikirDepo
 import java.io.File
@@ -45,6 +49,17 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
     val baglam = LocalContext.current
     var sifirlaSorusu by remember { mutableStateOf(false) }
     var istatistikSorusu by remember { mutableStateOf(false) }
+    var sonSesOnizleme by remember { mutableLongStateOf(0L) }
+
+    /** Pad sürüklenirken veya kaydırıcı bırakıldığında anlık önizleme çalar.
+     *  `zorla` verilmezse art arda gelen çağrılar kısılır (aksi hâlde pad
+     *  sürüklenirken saniyede onlarca ses üst üste biner). */
+    fun sesOnizlemesiTetikle(zorla: Boolean = false) {
+        val simdi = System.currentTimeMillis()
+        if (!zorla && simdi - sonSesOnizleme < 130) return
+        sonSesOnizleme = simdi
+        TespihSesi.onizle(SesParametreleri(ayarlar))
+    }
 
     // ---------------------------------------------------------------- yedekleme
     var geriYuklemeJson by remember { mutableStateOf<String?>(null) }
@@ -287,6 +302,137 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                     "Şiddet arttıkça vuruş sertleşmez, ağırlaşır: üst kademelerde keskin ilkeller yerine " +
                         "tok THUD/LOW_TICK ilkellerine geçilir. Hiç titreşim gelmiyorsa cihazın " +
                         "Ayarlar → Ses ve titreşim → Titreşim ve dokunsal geri bildirim bölümünü kontrol et.",
+                    fontSize = 11.sp, color = palet.ucuncuMetin,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+            }
+
+            // -------------------------------------------------------------- ses
+            Bolum("Ses") {
+                AnahtarSatiri("Sesli tespih", ayarlar.sesAcik) { acik ->
+                    depo.ayarlariGuncelle { it.copy(sesAcik = acik) }
+                    if (acik) sesOnizlemesiTetikle(zorla = true)
+                }
+
+                if (ayarlar.sesAcik) {
+                    HorizontalDivider(color = palet.dolgu)
+
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        XYPed(
+                            x = ayarlar.sesPerde,
+                            y = ayarlar.sesTokluk,
+                            xEtiketleri = "pes" to "tiz",
+                            yEtiketleri = "kuru / tık" to "dolgun / çınlayan"
+                        ) { yeniX, yeniY ->
+                            depo.ayarlariGuncelle { it.copy(sesPerde = yeniX, sesTokluk = yeniY) }
+                            sesOnizlemesiTetikle()
+                        }
+                    }
+
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Ses seviyesi", color = palet.metin, fontSize = 15.sp)
+                            Text("%${(ayarlar.sesSeviyesi * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
+                        }
+                        Slider(
+                            value = ayarlar.sesSeviyesi,
+                            onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesSeviyesi = v) } },
+                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
+                            valueRange = 0f..1f
+                        )
+                    }
+
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Uzunluk", color = palet.metin, fontSize = 15.sp)
+                            Text("%${(ayarlar.sesUzunluk * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
+                        }
+                        Slider(
+                            value = ayarlar.sesUzunluk,
+                            onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesUzunluk = v) } },
+                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
+                            valueRange = 0f..1f
+                        )
+                    }
+
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Ton", color = palet.metin, fontSize = 15.sp)
+                            Text("%${(ayarlar.sesTon * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
+                        }
+                        Slider(
+                            value = ayarlar.sesTon,
+                            onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesTon = v) } },
+                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
+                            valueRange = 0f..1f
+                        )
+                        Text(
+                            "Düşükte sıcak/ahşap, yüksekte parlak/metalik bir karaktere kayar.",
+                            fontSize = 11.sp, color = palet.ucuncuMetin
+                        )
+                    }
+
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Doku", color = palet.metin, fontSize = 15.sp)
+                            Text("%${(ayarlar.sesDoku * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
+                        }
+                        Slider(
+                            value = ayarlar.sesDoku,
+                            onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesDoku = v) } },
+                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
+                            valueRange = 0f..1f
+                        )
+                        Text(
+                            "Sıfırda tek nota. Arttıkça sesin içinde birbirine yakın birkaç kip birden " +
+                                "titreşir; tane tek perdeli olmaktan çıkar, dolgunlaşır ve genişler.",
+                            fontSize = 11.sp, color = palet.ucuncuMetin
+                        )
+                    }
+
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Hazır sesler", color = palet.metin, fontSize = 15.sp)
+                        Row(
+                            Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SesOnAyari.hepsi.forEach { onAyar ->
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.width(64.dp).clickable {
+                                        depo.ayarlariGuncelle {
+                                            it.copy(
+                                                sesPerde = onAyar.perde, sesTokluk = onAyar.tokluk,
+                                                sesTon = onAyar.ton, sesDoku = onAyar.doku, sesUzunluk = onAyar.uzunluk
+                                            )
+                                        }
+                                        sesOnizlemesiTetikle(zorla = true)
+                                        depo.haptik.secim()
+                                    }
+                                ) {
+                                    Box(
+                                        Modifier.size(44.dp).clip(CircleShape).background(palet.dolgu),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(onAyar.simge, null, tint = palet.vurgu, modifier = Modifier.size(20.dp))
+                                    }
+                                    Text(
+                                        onAyar.isim, fontSize = 10.sp, color = palet.ikincilMetin,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = palet.dolgu)
+                    DugmeSatiri("Sesi dene", Icons.Filled.VolumeUp) {
+                        sesOnizlemesiTetikle(zorla = true)
+                    }
+                }
+                Text(
+                    "Titreşimden bağımsızdır; ikisi birlikte açık kalabilir.",
                     fontSize = 11.sp, color = palet.ucuncuMetin,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                 )

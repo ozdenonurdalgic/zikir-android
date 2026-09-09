@@ -17,9 +17,9 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 | Var (Android'de de bitti) | Yok (iOS'ta var, Android'de yok) |
 |---|---|
 | Sayaç (dokunma / sürükleme) | Zen modu (dalga, uzun basışla çıkış) |
-| Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | Tesbih sesi (sentezlenen tık sesi) |
-| 7 tema | Otomatik zikir (metronom) |
-| Titreşim (3 kademeli yetenek tespiti, bkz. README) | Hakkında sayfası |
+| Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | Otomatik zikir (metronom) |
+| 7 tema | Hakkında sayfası |
+| Titreşim (3 kademeli yetenek tespiti, bkz. README) | |
 | Günün virdi (gün bazlı, bağımsız zikir listesi) | |
 | İstatistik | |
 | İsim: Zikirmatik → **Tesbih** | |
@@ -28,6 +28,7 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 | Esmâ detay sayfaları (Kur'ân'da geçtiği yer) | |
 | Hatırlatıcılar (bildirim) | |
 | Vird programları (tesbihat, sabah–akşam ezkârı) — adım adım, otomatik ilerleyen | |
+| Tesbih sesi (sentezlenen tık sesi, `AudioTrack` tabanlı) | |
 
 **Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
 iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
@@ -233,13 +234,54 @@ virdAzalt`'a bağlanıyor. Metronom ve zen modu düğmeleri **bilerek eklenmedi*
 — madde 7/8 bunları getirecek (iOS'ta da bu sırayla yapıldı, ikisi de aynı
 ses+titreşim boru hattını tetikliyor); dosyada bunu açıklayan bir yorum var.
 
-### 7. Tesbih sesi motoru
+### 7. Tesbih sesi motoru — bitti (9 Eylül 2026)
 
-`Depo/TespihSesi.swift`'in Android karşılığı: `AudioTrack` ile ham PCM
-üretimi. DSP mantığı (kip/rotating-decaying oscillator, RBJ band-pass,
-sekme/yankı, stereo detuning, normalize + kapanış rampası) aynen taşınır;
-API farklı (`AVAudioPCMBuffer` yerine `ShortArray`/`FloatArray` +
-`AudioTrack.write`). 2D pad + kaydırıcılar Ayarlar ekranına eklenmeli.
+`ses/TespihSesi.kt`: `Depo/TespihSesi.swift`'in DSP algoritması (kip
+kümeleri + uydu kipleri + vuruş gürültüsü (RBJ band-pass × 2) + sekme/oda
+yansımaları + tepe normalizasyonu + `tanh` doygunlaşma + kapanış rampası)
+satır satır taşındı — sayısal rezonatör (karmaşık düzlemde dönen/sönen
+durum) dahil. Dahili hesap iOS'taki gibi `Double`; çıktı `AudioTrack`'in
+beklediği interleaved stereo `FloatArray`'e son adımda çevriliyor.
+
+**Mimari fark (`AVAudioEngine` yerine `AudioTrack`):** iOS tek bir tampon
+üretip sekiz `AVAudioPlayerNode`'a aynı tamponu çaldırıyor (üst üste binen
+vuruşlar için). `AudioTrack`'in `MODE_STATIC`'i tampon boyutunu inşa anında
+istediğinden (bizim tamponumuz uzunluk parametresine göre ~256 örnekten
+~132K'ya değişiyor), sekiz `AudioTrack`'in hepsi parametre değiştikçe yeni
+tamponla yeniden kuruluyor; `cal()` yalnızca `stop()+reloadStaticData()+play()`
+ile sıradaki düğümü tetikliyor — ucuz, veri yeniden yazılmıyor. Üretim
+sıralaması da iOS'taki "sadece en son istek" mantığıyla aynı: parametre
+hızla değişirken (pad sürüklenirken) her değişim bir sürüm numarası alır,
+arka plandaki üretim periyodik olarak sürümünü yoklar, eskidiyse `null`
+dönüp bırakır — coroutine `cancel()`'a güvenmek yerine (tamamlanma bloğunun
+her koşulda çalışmasını garantilemek için) elle sürüm karşılaştırması
+tercih edildi.
+
+iOS'un `.ambient` ses oturumu kategorisinin birebir karşılığı yok — Android'de
+donanım sessiz anahtarı yalnızca zil/bildirim akışını kısar, medya akışını
+değil. En yakın anlamsal eşleşme olarak `USAGE_ASSISTANCE_SONIFICATION` +
+`CONTENT_TYPE_SONIFICATION` seçildi (dokunuşa karşılık çalınan arayüz
+sesleri için resmî kullanım amacı budur); OEM'e göre DND/sessiz profillerinde
+kısılabilir ama iOS'taki garanti yok.
+
+`model/Ayarlar.kt`'ye `sesAcik/sesSeviyesi/sesPerde/sesTokluk/sesTon/
+sesDoku/sesUzunluk` eklendi (hepsinin varsayılanı var, eski kayıtlar
+etkilenmez). `gorunum/Bilesenler.kt`'ye `XYPed` (2D sürüklenebilir pad,
+`Bilesenler.swift`'teki aynı adlı bileşenin Compose karşılığı — Canvas
+üzerine çizilmiş nokta + `pointerInput`/`detectDragGestures`) eklendi.
+`AyarlarGorunum.kt`'ye Titreşim'den sonra bir **Ses** bölümü eklendi: açma
+anahtarı, perde×tokluk pad'i, seviye/uzunluk/ton/doku kaydırıcıları, altı
+hazır ses (Zippo çakmağı, iki taş, ahşap tespih, cam bilye, deri, metal
+halka — iOS'la aynı isim ve parametreler), "Sesi dene" düğmesi. Önizleme
+iOS'taki gibi 130 ms'de bir kısılıyor (pad sürüklenirken saniyede onlarca
+ses üst üste binmesin diye).
+
+`SayacGorunum.kt` ve `VirdGorunum.kt`'nin `ileri()`/`geri()`'sine, titreşimden
+bağımsız olarak `if (ayarlar.sesAcik) TespihSesi.cal()` eklendi; her iki
+ekrana da `LaunchedEffect(ayarlar) { TespihSesi.gerekirseHazirla(ayarlar) }`
+eklendi — iOS'taki `onAppear` + `onChange(of: depo.ayarlar)` çiftinin tek
+bir Compose effect'e sadeleşmiş hâli (anahtar olarak bütün `ayarlar`
+kullanılınca hem ilk açılışta hem her ayar değişiminde tetikleniyor).
 
 ### 8. Zen modu + Otomatik zikir (metronom)
 

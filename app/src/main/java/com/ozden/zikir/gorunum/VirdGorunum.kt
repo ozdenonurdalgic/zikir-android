@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ozden.zikir.model.*
+import com.ozden.zikir.ses.TespihSesi
 import com.ozden.zikir.veri.VurusSonucu
 import com.ozden.zikir.veri.ZikirDepo
 import kotlinx.coroutines.delay
@@ -83,6 +84,10 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
     LaunchedEffect(Unit) { depo.virdiHazirla() }
     DisposableEffect(Unit) { onDispose { depo.kaydetHemen() } }
 
+    // Ses açıksa tamponu hazırda tut — ilk vuruşta gecikme olmasın diye.
+    // Ayarlar ekranından ses parametreleri değişirse de burada yakalanır.
+    LaunchedEffect(ayarlar) { TespihSesi.gerekirseHazirla(ayarlar) }
+
     fun nabizAt(kucult: Boolean = false) {
         nabizHedef = if (kucult) 0.975f else 1.03f
         kapsam.launch { delay(90); nabizHedef = 1f }
@@ -98,12 +103,14 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                 if (ayarlar.hedefteTitresim) depo.haptik.hedefTamamlandi()
                 else depo.haptik.doruk(ayarlar.dorukDeseni)
         }
+        if (ayarlar.sesAcik) TespihSesi.cal()
         nabizAt()
     }
 
     fun geri() {
         if (!depo.virdAzalt()) return
         if (ayarlar.geriSayimTitresimi) depo.haptik.geriVurus(ayarlar.vurusTitresimi)
+        if (ayarlar.sesAcik) TespihSesi.cal()
         nabizAt(kucult = true)
     }
 
