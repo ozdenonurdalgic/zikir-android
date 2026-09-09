@@ -311,7 +311,7 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
             ) {
                 Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Zikirmatikte aç")
+                Text("Tesbihte aç")
             }
 
             if (zikir.kullaniciZikri) {

@@ -99,7 +99,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
         containerColor = palet.zemin,
         topBar = {
             TopAppBar(
-                title = { Text("Zikirmatik", color = palet.metin) },
+                title = { Text("Tesbih", color = palet.metin) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.zemin),
                 navigationIcon = {
                     IconButton(onClick = { depo.favoriDegistir(zikir); depo.haptik.secim() }) {

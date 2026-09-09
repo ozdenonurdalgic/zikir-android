@@ -22,7 +22,7 @@ import com.ozden.zikir.veri.ZikirDepo
 
 /** Alt çubuktaki üst düzey sekmeler. */
 enum class Sekme(val rota: String, val baslik: String, val simge: ImageVector) {
-    SAYAC("sayac", "Zikirmatik", Icons.Filled.Circle),
+    SAYAC("sayac", "Tesbih", Icons.Filled.Circle),
     ZIKIRLER("zikirler", "Zikirler", Icons.AutoMirrored.Filled.List),
     GUN("gun", "Günün Virdi", Icons.Filled.CalendarMonth),
     EBCED("ebced", "Ebced", Icons.Filled.Numbers),

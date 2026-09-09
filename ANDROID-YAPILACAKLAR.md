@@ -1,0 +1,166 @@
+# Yapılacaklar — Android sürümü
+
+Bu dosya Android portunun yol haritasıdır. `zikir-uygulamasi/YAPILACAKLAR.md`'nin
+Android karşılığı — oraya bakmadan bu dosyayı okuyan biri de yeterli bağlamı
+bulsun diye bazı şeyler kasıtlı tekrar ediliyor.
+
+Güncelleme: 8 Eylül 2026.
+
+---
+
+## Durum
+
+Android sürümü, iOS uygulamasının **tek commit'lik, erken bir hâlinin**
+Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
+çok şey eklendi; Android şu an eski hâlde:
+
+| Var (Android'de de bitti) | Yok (iOS'ta var, Android'de yok) |
+|---|---|
+| Sayaç (dokunma / sürükleme) | Vird programları (tesbihat, sabah–akşam ezkârı) — adım adım, otomatik ilerleyen |
+| Ebced (kebîr + sagîr) | Zen modu (dalga, uzun basışla çıkış) |
+| 7 tema | Tesbih sesi (sentezlenen tık sesi) |
+| Titreşim (3 kademeli yetenek tespiti, bkz. README) | Otomatik zikir (metronom) |
+| Günün virdi (gün bazlı, bağımsız zikir listesi) | Hedeflerim sekmesi |
+| İstatistik | Hatırlatıcılar (bildirim) |
+| | Esmâ detay sayfaları (Kur'ân'da geçtiği yer) |
+| | Yedekleme (dışa aktarma / içe aktarma) |
+| | Hakkında sayfası |
+| | İsim: Zikirmatik → **Tesbih** (bu turda yapıldı) |
+
+**Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
+iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
+listesi, "Çek" deyince sayaç sekmesine atlıyor. iOS'taki yeni **Vird**
+kavramı (`Vird.swift`: adımlı, adedi kendinde, otomatik ilerleyen program —
+tesbihat, sabah/akşam ezkârı gibi) Android'de **hiç yok**. Bu yüzden "vird
+sekmesi yeniden yapılanması" küçük bir ekleme değil, yeni bir alt sistem:
+`VirdAdimi`/`VirdDurumu` modelleri, `Virdler.kt` (sabit programlar),
+`VirdGorunum.kt` (adım adım sayan ekran), `VirdlerGorunum.kt` (program
+listesi) baştan yazılmalı. Bkz. madde 6 aşağıda.
+
+---
+
+## Çalışma kuralları (iOS'takiyle aynı + Android'e özgü olanlar)
+
+1. **Bu ortamda da derleyici yok.** Android SDK indirilemiyor (ağ izin
+   listesinde Maven/Google depoları kapalı). Değişiklikler elle
+   doğrulanıyor: ayraç/söz dizimi taraması + `depo.*`/`palet.*` gibi
+   çağrıların tanımlı olduğunun çapraz kontrolü. İlk derlemede küçük bir
+   hata çıkarsa şaşırma, hatayı yapıştır düzeltirim.
+2. **İçerik iOS'tan üretiliyor, elle yazılmıyor.** `arac/icerik_uret.py`
+   `../zikir-uygulamasi/Zikir/Veri/*.swift` dosyalarını okuyup
+   `app/src/main/assets/zikirler.json` üretiyor. Yeni içerik eklerken
+   (esmâ âyetleri, vird programları gibi) betik genişletilmeli, JSON elle
+   düzenlenmemeli.
+3. **Titreşimde iOS'la birebir eşleşme yok**, kasıtlı: Android'de tek bir
+   Taptic Engine garantisi olmadığından yetenek tespitiyle üç kademeli bir
+   yola düşülüyor (bkz. `README.md` → "Titreşim — iOS'tan farkı"). Ağırlık
+   ilkesi aynı: güç değil keskinlik düşürülerek elde ediliyor.
+4. Dil ve üslup Türkçe; adlandırma mevcut düzeni izler (`gorunum`, `veri`,
+   `model`, `haptik`).
+5. Yeni bir ekran/dosya eklerken Gradle'ın kendi paket taraması (Xcode'un
+   `project.pbxproj`'unun aksine) otomatik — dosya `app/src/main/java/...`
+   altına doğru pakete konulduğu sürece elle bir kayıt gerekmiyor.
+
+## Tuzaklar
+
+- Android Studio proje açılışında Gradle/AGP yükseltmesi önerebilir (README
+  bunu öngörüyor) — kabul etmek güvenli, proje yapısını etkilemiyor. Bu tur
+  bir tanesi geldi ve commit'lendi (`b05b7ef`).
+- Bildirim (hatırlatıcılar) API 33+'te çalışma zamanı izni ister
+  (`POST_NOTIFICATIONS`) — iOS'un aksine izin ekranı Android'de ayrı bir
+  runtime-permission akışı gerektirir, sadece `UNUserNotificationCenter`
+  isteği yetmiyor.
+- Ses motoru iOS'ta `AVAudioEngine`/`AVAudioPlayerNode` kullanıyor; Android
+  karşılığı `AudioTrack` (ham PCM buffer yazma) olacak — API'ler farklı ama
+  DSP mantığı (Kip/rotating-decaying oscillator, RBJ band-pass, sekme) aynen
+  taşınabilir.
+
+---
+
+## Sıradaki işler (kolaydan zora)
+
+### 1. İsim: Zikirmatik → Tesbih — bitti (8 Eylül 2026)
+
+`app_name` (strings.xml), sayaç sekmesi etiketi, sayaç ekranı başlığı,
+"Zikirmatikte aç" metni Tesbih'e çevrildi. "Günün Virdi" etiketi bilerek
+değiştirilmedi — madde 6'daki restructure'a kadar hâlâ doğru açıklama.
+
+### 2. Yedekleme (dışa aktarma / içe aktarma)
+
+iOS'taki gibi: bütün veriyi tarih damgalı tek JSON'a yazıp Android'in kendi
+paylaşım sayfasıyla (`Intent.ACTION_SEND`) göndermek; geri yüklemede
+`ActivityResultContracts.OpenDocument` ile dosya seçip özet + onay + birleştir/
+üzerine yaz seçeneği. `ZikirDepo.kt`'nin zaten JSON kalıcılığı var, üstüne
+kurulabilir. Kendi başına, başka hiçbir yeni alt sisteme bağımlı değil.
+
+### 3. Hedeflerim sekmesi
+
+`Model/Hedef.swift` + `Gorunum/HedeflerGorunum.swift`'in Kotlin karşılığı.
+Ayrı sayaç yok — iOS'taki gibi dönem sınırları içinde günlük toplamlardan
+hesaplanacak. Yeni içerik bağımlılığı yok, sadece model + ekran + depoya
+CRUD.
+
+### 4. Esmâ detay sayfaları
+
+`Veri/EsmaBilgi.swift`'teki âyet verisi Android'e de taşınmalı.
+`arac/icerik_uret.py` şu an yalnızca esmâ/temel/vakit zikirlerini ve gün
+virdlerini üretiyor — âyet listesini (99 ismin geçtiği yerler, meal)
+**üretmiyor**. Betik genişletilip `EsmaBilgi.swift`'teki `gecisSayisi` ve
+`ayetler` sözlükleri de JSON'a alınmalı; Kotlin tarafında
+`ZikirDetayGorunum` benzeri bir yerde gösterilecek.
+
+### 5. Hatırlatıcılar
+
+`Model/Hatirlatici.swift` + `Depo/Hatirlatmalar.swift` +
+`Gorunum/HatirlaticilarGorunum.swift`'in Android karşılığı. Android'de yerel
+bildirim `AlarmManager` (`setExactAndAllowWhileIdle` + `BroadcastReceiver`)
+ya da `WorkManager`'ın periyodik işiyle kurulabilir — tekrarlayan takvim
+tetikleyicisi (`UNCalendarNotificationTrigger`) birebir karşılığı yok,
+`AlarmManager.setRepeating` yaklaşık kesinlikte tekrarlıyor ya da her tetikte
+bir sonraki alarmı kurmak gerekiyor. API 33+'te `POST_NOTIFICATIONS` runtime
+izni gerekiyor — bu, uygulamanın *ilk* gerçek izin isteği olacak (README'de
+"tek izni VIBRATE" yazıyor, bu satır o zaman güncellenmeli).
+
+### 6. Vird sistemi (yeniden yapılanma)
+
+En büyük yapısal iş. `Model/Vird.swift` (`VirdAdimi`, `VirdDurumu`,
+`Vird`), `Veri/Virdler.swift` (tesbihat + sabah/akşam ezkârı — Arapça
+metinleri `HazirZikirler`'den referans alıyor, elle yazılmıyor),
+`Gorunum/VirdGorunum.swift` (adım adım sayan, dokunma/sürükleme seçicili
+ekran) ve `Gorunum/VirdlerGorunum.swift` (program listesi, `GunGorunum`
+altına nested) Kotlin'e taşınmalı. `icerik_uret.py` genişletilip vird
+programlarını da JSON'a almalı. Mevcut `GunGorunum.kt` (gün bazlı bağımsız
+liste) korunabilir — iOS'ta da "günün virdi" alt bölüm olarak duruyor.
+
+### 7. Tesbih sesi motoru
+
+`Depo/TespihSesi.swift`'in Android karşılığı: `AudioTrack` ile ham PCM
+üretimi. DSP mantığı (kip/rotating-decaying oscillator, RBJ band-pass,
+sekme/yankı, stereo detuning, normalize + kapanış rampası) aynen taşınır;
+API farklı (`AVAudioPCMBuffer` yerine `ShortArray`/`FloatArray` +
+`AudioTrack.write`). 2D pad + kaydırıcılar Ayarlar ekranına eklenmeli.
+
+### 8. Zen modu + Otomatik zikir (metronom)
+
+İkisi de `Depo/Ritim.swift` (sürükleme yerine `Handler`/coroutine ile
+zamanlama, kaymayı önlemek için her vuruşun bir öncekine eklenmesi) ve ortak
+dalga motoruna (`Gorunum/DalgaAlani.swift` → Compose `Canvas`, yansımalar
+yansıma-görüntüsü yöntemiyle) bağımlı. Tesbih sesinden sonra yapılmalı
+çünkü ikisi de ses+titreşimi aynı anda tetikliyor. Sürekli titreşim
+(zen dalgalarına bağlı) Android'de `VibrationEffect.compose` ile amplitude
+kademeleri üzerinden taklit edilebilir; iOS'taki `hapticIntensityControl`
+gibi ânlık parametre sürme yok, bu yüzden kısa aralıklarla yeni
+`VibrationEffect` göndermek gerekecek.
+
+### 9. Hakkında sayfası
+
+İçerik iOS'takiyle birebir aynı olmalı (bkz. `zikir-uygulamasi/Zikir/Gorunum/HakkindaGorunum.swift`)
+— metin zaten yazıldı, sadece Compose'a taşınıyor. En kolay iş, ama madde
+1-8 bitmeden acele yok; en sona bırakıldı çünkü metin sabit ve bekleyebilir.
+
+---
+
+## Şimdilik yapılmayacaklar
+
+iOS'takiyle aynı gerekçeyle: namaz vakti ve kıble yok. Ayrıntı için
+`zikir-uygulamasi/YAPILACAKLAR.md` → "Şimdilik yapılmayacaklar".
