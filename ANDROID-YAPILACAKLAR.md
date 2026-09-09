@@ -16,7 +16,7 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 
 | Var (Android'de de bitti) | Yok (iOS'ta var, Android'de yok) |
 |---|---|
-| Sayaç (dokunma / sürükleme) | Hakkında sayfası |
+| Sayaç (dokunma / sürükleme) | (roadmap tamamlandı — aşağıya bakın) |
 | Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | |
 | 7 tema | |
 | Titreşim (3 kademeli yetenek tespiti, bkz. README) | |
@@ -31,6 +31,7 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 | Tesbih sesi (sentezlenen tık sesi, `AudioTrack` tabanlı) | |
 | Zen modu (dalga, uzun basışla çıkış) | |
 | Otomatik zikir (metronom) | |
+| Hakkında sayfası | |
 
 **Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
 iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
@@ -335,11 +336,19 @@ sürmeli sürekli çalar" API'si olmadığından (iOS CoreHaptics'in aksine), 40
 aralıklarla yeniden tetiklenen kısa `VibrationEffect.createOneShot` darbeleri
 ile taklit ediliyor — bu, ZenGorunum'un kendi çektiği bir döngüde yapılıyor.
 
-### 9. Hakkında sayfası
+### 9. Hakkında sayfası — bitti (9 Eylül 2026)
 
-İçerik iOS'takiyle birebir aynı olmalı (bkz. `zikir-uygulamasi/Zikir/Gorunum/HakkindaGorunum.swift`)
-— metin zaten yazıldı, sadece Compose'a taşınıyor. En kolay iş, ama madde
-1-8 bitmeden acele yok; en sona bırakıldı çünkü metin sabit ve bekleyebilir.
+`gorunum/HakkindaGorunum.kt`: `Gorunum/HakkindaGorunum.swift`'in içerik
+olarak birebir çevirisi — selam, "Ücretsiz", "Bağış yok", "Açık kaynak"
+(kaynak adresi boş olduğu sürece "yakında" yazısı — iOS'takiyle aynı
+`kaynakKoduAdresi` boş-string tuzağı), "Teşekkür", "İletişim" (mailto
+niyeti) ve kapanış âyeti. Geliştiricinin adı iOS'ta olduğu gibi bilerek
+yazılmadı. `AyarlarGorunum.kt`'nin "Hakkında" bölümüne, iOS'taki
+`NavigationLink { HakkindaGorunum() }` karşılığı olarak en üste "Tesbih
+hakkında" satırı eklendi; `KokGorunum.kt`'ye `hakkinda` rotası kaydedildi.
+
+Roadmap'teki dokuz maddenin tamamı bitti — Android sürümü artık iOS'un
+7.1'lik sürümüyle özellik bazında eşit (bkz. `Durum` tablosu).
 
 ---
 

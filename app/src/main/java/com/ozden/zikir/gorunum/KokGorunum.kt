@@ -93,6 +93,7 @@ fun KokGorunum(depo: ZikirDepo) {
             composable("ebced") { EbcedGorunum(depo, nav) }
             composable("hatirlaticilar") { HatirlaticilarGorunum(depo, nav) }
             composable("ayarlar") { AyarlarGorunum(depo, nav) }
+            composable("hakkinda") { HakkindaGorunum(nav) }
             composable("detay/{id}") { girdi ->
                 ZikirDetayGorunum(depo, nav, girdi.arguments?.getString("id").orEmpty())
             }

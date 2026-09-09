@@ -487,6 +487,8 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
             }
 
             Bolum("Hakkında") {
+                DugmeSatiri("Tesbih hakkında", Icons.Filled.Info) { nav.navigate("hakkinda") }
+                HorizontalDivider(color = palet.dolgu)
                 BilgiSatiri("Zikir sayısı", "${depo.tumZikirler.size}")
                 BilgiSatiri("Esmâü'l-Hüsnâ", "${depo.icerik.esma.size}")
                 BilgiSatiri("Kendi zikirlerin", "${depo.zikirler(ZikirKategori.KENDI).size}")
