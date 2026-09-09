@@ -21,10 +21,11 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 | 7 tema | Tesbih sesi (sentezlenen tık sesi) |
 | Titreşim (3 kademeli yetenek tespiti, bkz. README) | Otomatik zikir (metronom) |
 | Günün virdi (gün bazlı, bağımsız zikir listesi) | Hatırlatıcılar (bildirim) |
-| İstatistik | Esmâ detay sayfaları (Kur'ân'da geçtiği yer) |
-| İsim: Zikirmatik → **Tesbih** | Hakkında sayfası |
+| İstatistik | Hakkında sayfası |
+| İsim: Zikirmatik → **Tesbih** | |
 | Yedekleme (dışa aktarma / içe aktarma) | |
 | Hedeflerim sekmesi | |
+| Esmâ detay sayfaları (Kur'ân'da geçtiği yer) | |
 
 **Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
 iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
@@ -138,14 +139,25 @@ NavHost'ta kayıtlı kalıyor, Zikirler ekranının araç çubuğuna bir simge
 eklendi. `EbcedGorunum`'a geri oku eklendi (artık kök sekme değil, üstüne
 itilen bir ekran).
 
-### 4. Esmâ detay sayfaları
+### 4. Esmâ detay sayfaları — bitti (9 Eylül 2026)
 
-`Veri/EsmaBilgi.swift`'teki âyet verisi Android'e de taşınmalı.
-`arac/icerik_uret.py` şu an yalnızca esmâ/temel/vakit zikirlerini ve gün
-virdlerini üretiyor — âyet listesini (99 ismin geçtiği yerler, meal)
-**üretmiyor**. Betik genişletilip `EsmaBilgi.swift`'teki `gecisSayisi` ve
-`ayetler` sözlükleri de JSON'a alınmalı; Kotlin tarafında
-`ZikirDetayGorunum` benzeri bir yerde gösterilecek.
+`arac/icerik_uret.py`'ye `esma_bilgi_uret()` eklendi:
+`Veri/EsmaBilgi.swift`'teki `gecisSayisi` ve `ayetler` sözlüklerini
+ayrıştırıp `zikirler.json`'a `esmaBilgi` (99 kayıt: `sira`, `gecisSayisi`,
+`ayetler[]`) olarak yazıyor. Ayrıştırma regex ile ama Swift'i çalıştırmadan:
+sınırlar tırnak karakterlerine göre çiziliyor, parantez sayarak değil —
+meal metinlerinin içindeki kaçışlı tırnaklar (`\"..\"`) ve literal
+parantezler ("(size nikahlıyabilirim!)" gibi) doğru ayrıştırılıyor. Betik
+kendi içinde çapraz kontrol yapıyor (Er-Rahmân #1→57, El-Kayyûm #63→3,
+Es-Sabûr #99→0) ve tutmazsa durur. Bu ortamda çalıştırılıp doğrulandı:
+99 esmâ, 162 âyet kaydı üretti, bütün kontroller geçti.
+
+`model/EsmaBilgi.kt` (`EsmaAyetiVeri`, `EsmaBilgisi`) eklendi,
+`Icerik.esmaBilgi` + `Icerik.esmaBilgisi(sira)` yardımcı fonksiyonuyla
+bağlandı. `ZikirDetayGorunum`'a (`gorunum/ZikirListesiGorunum.kt`)
+`zikir.esmaSirasi` doluysa görünen iki bölüm eklendi: **Kur'ân'da** (geçiş
+sayısı + örnek âyetler + meal, 0 ise "bu kalıpla geçmez" notu) ve **Gün**
+(hangi gün virdinde — sabit değil, `depo.gunVirdleri`'nden okunuyor).
 
 ### 5. Hatırlatıcılar
 

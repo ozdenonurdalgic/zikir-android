@@ -118,7 +118,11 @@ data class Icerik(
     val temel: List<Zikir> = emptyList(),
     val vakit: List<Zikir> = emptyList(),
     val gunler: List<GunVirdi> = emptyList(),
-    val gunGenelNot: String = ""
+    val gunGenelNot: String = "",
+    /** Esmâ sırasına göre Kur'ân'daki geçiş bilgisi — bkz. model/EsmaBilgi.kt. */
+    val esmaBilgi: List<EsmaBilgisi> = emptyList()
 ) {
     val hepsi: List<Zikir> get() = temel + esma + vakit
+
+    fun esmaBilgisi(sira: Int): EsmaBilgisi? = esmaBilgi.firstOrNull { it.sira == sira }
 }

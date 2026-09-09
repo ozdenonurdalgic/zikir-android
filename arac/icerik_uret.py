@@ -56,6 +56,64 @@ def zikir_alanlari(blok):
     return d
 
 
+AYET_DESENI = re.compile(
+    r'EsmaAyeti\(sure:\s*(\d+),\s*ayet:\s*(\d+),\s*sureAdi:\s*"((?:[^"\\]|\\.)*)",'
+    r'\s*meal:\s*"((?:[^"\\]|\\.)*)"\s*\)'
+)
+
+
+def _swift_cozul(metin):
+    return metin.replace('\\"', '"').replace('\\\\', '\\')
+
+
+def esma_bilgi_uret():
+    """`EsmaBilgi.swift`'teki `gecisSayisi` ve `ayetler` sözlüklerini ayrıştırır.
+
+    Regex ile ayrıştırma bilerek tercih edildi (Swift'i çalıştırmadan): metin
+    içindeki kaçışlı tırnaklar (`\\"`) ve parantezler (mesela meal metninin
+    içinde geçen "(...)") göz önünde bulunduruluyor — sınırlar tırnak
+    karakterlerine göre çiziliyor, parantez sayarak değil.
+    """
+    txt = oku("Veri/EsmaBilgi.swift")
+
+    m = re.search(r'static let gecisSayisi: \[Int: Int\] = \[(.*?)\n    \]', txt, re.S)
+    if not m:
+        sys.exit("EsmaBilgi.swift: gecisSayisi bulunamadı")
+    sayilar = {int(k): int(v) for k, v in re.findall(r'(\d+):\s*(\d+)', m.group(1))}
+
+    m2 = re.search(r'static let ayetler: \[Int: \[EsmaAyeti\]\] = \[(.*?)\n    \]', txt, re.S)
+    if not m2:
+        sys.exit("EsmaBilgi.swift: ayetler bulunamadı")
+    govde = m2.group(1)
+
+    baslangiclar = [(int(mm.group(1)), mm.start(), mm.end())
+                    for mm in re.finditer(r'(?<!\d)(\d+):\s*\[', govde)]
+
+    ayetler = {}
+    for i, (sira, _bas, basSonu) in enumerate(baslangiclar):
+        bitis = baslangiclar[i + 1][1] if i + 1 < len(baslangiclar) else len(govde)
+        parca = govde[basSonu:bitis]
+        ayetler[sira] = [
+            {"sure": int(sure), "ayet": int(ayet), "sureAdi": _swift_cozul(sureAdi),
+             "meal": _swift_cozul(meal)}
+            for sure, ayet, sureAdi, meal in AYET_DESENI.findall(parca)
+        ]
+
+    if len(sayilar) != 99:
+        sys.exit(f"gecisSayisi 99 isim içermeli, {len(sayilar)} bulundu")
+
+    esma_bilgi = [
+        {"sira": sira, "gecisSayisi": sayilar[sira], "ayetler": ayetler.get(sira, [])}
+        for sira in sorted(sayilar)
+    ]
+
+    toplam_ayet = sum(len(e["ayetler"]) for e in esma_bilgi)
+    if toplam_ayet == 0:
+        sys.exit("EsmaBilgi.swift ayrıştırıldı ama hiç âyet bulunamadı — regex bozulmuş olabilir")
+
+    return esma_bilgi
+
+
 def main():
     esma_ham = re.findall(r'^\s*\("([^"]+)",\s*"([^"]+)",\s*"([^"]*)"\)',
                           oku("Veri/EsmaulHusna.swift"), re.M)
@@ -79,6 +137,8 @@ def main():
     genel = re.search(r'static let genelNot = """\n(.*?)\n\s*"""', gun_src, re.S).group(1)
     genel = re.sub(r'\\\n\s*', ' ', genel).strip()
 
+    esma_bilgi = esma_bilgi_uret()
+
     cikti = {
         "surum": 1,
         "uretildi": "iOS Swift kaynaklarindan otomatik uretildi — elle duzenleme",
@@ -92,6 +152,7 @@ def main():
         "vakit": vakit,
         "gunler": gunler,
         "gunGenelNot": genel,
+        "esmaBilgi": esma_bilgi,
     }
 
     # gün virdlerindeki kimlikler gerçekten var mı?
@@ -105,10 +166,19 @@ def main():
     with io.open(HEDEF, "w", encoding="utf-8") as f:
         json.dump(cikti, f, ensure_ascii=False, indent=1)
 
-    print(f"{HEDEF}\n  esmâ={len(cikti['esma'])} temel={len(temel)} vakit={len(vakit)} gün={len(gunler)}")
+    toplam_ayet = sum(len(e["ayetler"]) for e in esma_bilgi)
+    print(f"{HEDEF}\n  esmâ={len(cikti['esma'])} temel={len(temel)} vakit={len(vakit)} gün={len(gunler)} "
+          f"esmâ-âyet={toplam_ayet}")
     for ad, bek in [("Er-Rahmân", 298), ("El-Fettâh", 489), ("Zü'l-Celâli ve'l-İkrâm", 1100)]:
         v = next(e["hedef"] for e in cikti["esma"] if e["okunus"] == ad)
         print(f"  {'OK ' if v == bek else '!! '}{ad}: {v} (beklenen {bek})")
+
+    # EsmaBilgi.swift'teki dokümantasyonda anılan klasik sayılarla çapraz kontrol.
+    esma_sayi = {e["sira"]: e["gecisSayisi"] for e in esma_bilgi}
+    for sira, isim, bek in [(1, "Er-Rahmân", 57), (63, "El-Kayyûm", 3),
+                             (99, "Es-Sabûr", 0)]:
+        v = esma_sayi.get(sira)
+        print(f"  {'OK ' if v == bek else '!! '}{isim} (#{sira}) geçiş sayısı: {v} (beklenen {bek})")
 
 
 if __name__ == "__main__":

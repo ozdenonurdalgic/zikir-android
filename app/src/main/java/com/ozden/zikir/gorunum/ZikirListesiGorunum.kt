@@ -305,6 +305,11 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
                 if (zikir.kaynak.isNotBlank()) DetaySatiri("Kaynak", zikir.kaynak)
             }
 
+            zikir.esmaSirasi?.let { sira ->
+                KuranBolumu(depo, sira)
+                GunBolumu(depo, zikir.id)
+            }
+
             Button(
                 onClick = {
                     depo.seciliyiDegistir(zikir.id); depo.haptik.secim()
@@ -380,5 +385,53 @@ private fun DetaySatiri(baslik: String, deger: String) {
         Text(baslik, fontSize = 14.sp, color = palet.metin)
         Text(deger, fontSize = 14.sp, color = palet.ikincilMetin, textAlign = TextAlign.End,
             modifier = Modifier.padding(start = 16.dp))
+    }
+}
+
+/**
+ * İsmin Kur'ân'daki geçişi. Sayı da âyetler de elle yazılmadı —
+ * `arac/icerik_uret.py`, iOS'taki `Veri/EsmaBilgi.swift`'i ayrıştırıp üretti;
+ * arama yöntemi orada belgeli.
+ */
+@Composable
+private fun KuranBolumu(depo: ZikirDepo, sira: Int) {
+    val palet = LocalPalet.current
+    val bilgi = depo.icerik.esmaBilgisi(sira)
+
+    DetayBolumu("Kur'ân'da") {
+        if (bilgi == null || bilgi.gecisSayisi == 0) {
+            Text(
+                "Bu isim Kur'ân'da bu kalıpla geçmez. Tirmizî'nin naklettiği doksan dokuzluk " +
+                    "listeden gelir; mânası Kur'ân'da çoğu zaman fiil olarak bulunur.",
+                fontSize = 13.sp, color = palet.ikincilMetin,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+            )
+        } else {
+            DetaySatiri("Geçtiği âyet", "${bilgi.gecisSayisi}")
+            bilgi.ayetler.forEach { ayet ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text(ayet.numara, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palet.vurgu)
+                    Spacer(Modifier.height(2.dp))
+                    Text(ayet.meal, fontSize = 13.sp, color = palet.metin)
+                }
+            }
+            Text(
+                "Sayı, kelimenin geçtiği âyet sayısıdır; hepsi ilâhî isim olarak kullanılmış demek " +
+                    "değildir. Meal: Diyanet.",
+                fontSize = 11.sp, color = palet.ucuncuMetin,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+        }
+    }
+}
+
+/** Bu isim haftanın hangi gününün virdinde? Sabit değil, güncel listeden okunur. */
+@Composable
+private fun GunBolumu(depo: ZikirDepo, zikirID: String) {
+    val gunler = depo.gunVirdleri.filter { zikirID in it.zikirIDleri }
+    if (gunler.isEmpty()) return
+
+    DetayBolumu("Gün") {
+        gunler.forEach { gun -> DetaySatiri("Vird", gun.gunAdi) }
     }
 }

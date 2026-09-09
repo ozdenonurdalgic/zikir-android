@@ -1491,5 +1491,1552 @@
    "not": "Gelenekte Cumartesi gününe Sabûr ve Latîf isimleri nispet edilir. Kaynak birliği yoktur; dilediğin gibi değiştirebilirsin."
   }
  ],
- "gunGenelNot": "Aşağıdaki tertip, tasavvuf geleneğinde yaygın olarak nakledilir;  farklı kaynaklarda farklı diziliş görülür ve farz ya da sünnet hükmünde değildir.  Kaynağı âyet veya hadise dayanan uygulamalar ayrıca işaretlenmiştir.  Her günün listesini kendine göre düzenleyebilirsin."
+ "gunGenelNot": "Aşağıdaki tertip, tasavvuf geleneğinde yaygın olarak nakledilir;  farklı kaynaklarda farklı diziliş görülür ve farz ya da sünnet hükmünde değildir.  Kaynağı âyet veya hadise dayanan uygulamalar ayrıca işaretlenmiştir.  Her günün listesini kendine göre düzenleyebilirsin.",
+ "esmaBilgi": [
+  {
+   "sira": 1,
+   "gecisSayisi": 57,
+   "ayetler": [
+    {
+     "sure": 1,
+     "ayet": 1,
+     "sureAdi": "Fatiha",
+     "meal": "Rahman ve Rahim olan Allah'ın adıyla:"
+    },
+    {
+     "sure": 27,
+     "ayet": 30,
+     "sureAdi": "Neml",
+     "meal": "Sebe melikesi: \"Ey ileri gelenler! Bana, Bismillahirrahmanirrahim diye başlayan ve 'sakın bana karşı baş kaldırmayın ve teslim olarak gelin' diyen Süleyman'dan gönderilen önemli bir mektup bırakıldı\" dedi."
+    },
+    {
+     "sure": 59,
+     "ayet": 22,
+     "sureAdi": "Haşr",
+     "meal": "O, görüleni de görülmeyeni de bilen, kendisinden başka tanrı olmayan Allah'tır. O, acıyıcı olandır, acıyandır."
+    }
+   ]
+  },
+  {
+   "sira": 2,
+   "gecisSayisi": 115,
+   "ayetler": [
+    {
+     "sure": 1,
+     "ayet": 1,
+     "sureAdi": "Fatiha",
+     "meal": "Rahman ve Rahim olan Allah'ın adıyla:"
+    },
+    {
+     "sure": 30,
+     "ayet": 5,
+     "sureAdi": "Rum",
+     "meal": "Rumlar en yakın bir yerde yenildiler. Onlar bu yenilgilerinden bir kaç yıl sonra galip geleceklerdir. İş, eninde sonunda Allah'a aittir. İşte o gün, inananlar, istediğine yardım eden Allah'ın yardımına sevineceklerdir. O güçlüdür, merhametlidir."
+    },
+    {
+     "sure": 44,
+     "ayet": 42,
+     "sureAdi": "Duhan",
+     "meal": "Yalnız, Allah'ın merhamet ettiği kimseler bunların dışındadır. O, şüphesiz güçlüdür, merhametlidir."
+    }
+   ]
+  },
+  {
+   "sira": 3,
+   "gecisSayisi": 66,
+   "ayetler": [
+    {
+     "sure": 22,
+     "ayet": 56,
+     "sureAdi": "Hac",
+     "meal": "İşte o gün hükümranlık Allah'ındır. O aralarında hükmeder. İnanıp yararlı iş işleyenler nimet cennetlerindedirler."
+    },
+    {
+     "sure": 23,
+     "ayet": 116,
+     "sureAdi": "Müminun",
+     "meal": "Gerçek hükümdar olan Allah yücedir. O'ndan başka tanrı yoktur. O, yüce arşın Rabbidir."
+    },
+    {
+     "sure": 62,
+     "ayet": 1,
+     "sureAdi": "Cuma",
+     "meal": "Göklerde olanlar ve yerde bulunanlar, hükümran, çok kutsal, güçlü ve Hakim olan Allah'ı tesbih ederler."
+    }
+   ]
+  },
+  {
+   "sira": 4,
+   "gecisSayisi": 2,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 23,
+     "sureAdi": "Haşr",
+     "meal": "O, kendisinden başka tanrı olmayan, hükümran, çok kutsal; esenlik veren, güvenlik veren, görüp gözeten, güçlü, buyruğunu herşeye geçiren, ulu olan, Allah'tır. Allah onların koştukları eşlerden (ortaklardan) münezzehtir."
+    },
+    {
+     "sure": 62,
+     "ayet": 1,
+     "sureAdi": "Cuma",
+     "meal": "Göklerde olanlar ve yerde bulunanlar, hükümran, çok kutsal, güçlü ve Hakim olan Allah'ı tesbih ederler."
+    }
+   ]
+  },
+  {
+   "sira": 5,
+   "gecisSayisi": 39,
+   "ayetler": [
+    {
+     "sure": 5,
+     "ayet": 16,
+     "sureAdi": "Maide",
+     "meal": "Allah, rızasını gözetenleri onunla, selamet yollarına eriştirir ve onları, izni ile, karanlıklardan aydınlığa çıkarır. Onları doğru yola iletir."
+    },
+    {
+     "sure": 10,
+     "ayet": 25,
+     "sureAdi": "Yunus",
+     "meal": "Allah, cennete çağırır ve dilediğini doğru yola eriştirir."
+    },
+    {
+     "sure": 59,
+     "ayet": 23,
+     "sureAdi": "Haşr",
+     "meal": "O, kendisinden başka tanrı olmayan, hükümran, çok kutsal; esenlik veren, güvenlik veren, görüp gözeten, güçlü, buyruğunu herşeye geçiren, ulu olan, Allah'tır. Allah onların koştukları eşlerden (ortaklardan) münezzehtir."
+    }
+   ]
+  },
+  {
+   "sira": 6,
+   "gecisSayisi": 19,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 23,
+     "sureAdi": "Haşr",
+     "meal": "O, kendisinden başka tanrı olmayan, hükümran, çok kutsal; esenlik veren, güvenlik veren, görüp gözeten, güçlü, buyruğunu herşeye geçiren, ulu olan, Allah'tır. Allah onların koştukları eşlerden (ortaklardan) münezzehtir."
+    }
+   ]
+  },
+  {
+   "sira": 7,
+   "gecisSayisi": 2,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 23,
+     "sureAdi": "Haşr",
+     "meal": "O, kendisinden başka tanrı olmayan, hükümran, çok kutsal; esenlik veren, güvenlik veren, görüp gözeten, güçlü, buyruğunu herşeye geçiren, ulu olan, Allah'tır. Allah onların koştukları eşlerden (ortaklardan) münezzehtir."
+    }
+   ]
+  },
+  {
+   "sira": 8,
+   "gecisSayisi": 99,
+   "ayetler": [
+    {
+     "sure": 39,
+     "ayet": 1,
+     "sureAdi": "Zümer",
+     "meal": "Kitap'ın indirilmesi, güçlü ve Hakim olan Allah katındandır."
+    },
+    {
+     "sure": 40,
+     "ayet": 2,
+     "sureAdi": "Mümin",
+     "meal": "Kitap'ın indirilmesi, güçlü ve bilgin olan Allah katındandır."
+    },
+    {
+     "sure": 45,
+     "ayet": 2,
+     "sureAdi": "Casiye",
+     "meal": "Kitap'ın indirilmesi, güçlü ve Hakim olan Allah katındandır."
+    }
+   ]
+  },
+  {
+   "sira": 9,
+   "gecisSayisi": 8,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 23,
+     "sureAdi": "Haşr",
+     "meal": "O, kendisinden başka tanrı olmayan, hükümran, çok kutsal; esenlik veren, güvenlik veren, görüp gözeten, güçlü, buyruğunu herşeye geçiren, ulu olan, Allah'tır. Allah onların koştukları eşlerden (ortaklardan) münezzehtir."
+    }
+   ]
+  },
+  {
+   "sira": 10,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 23,
+     "sureAdi": "Haşr",
+     "meal": "O, kendisinden başka tanrı olmayan, hükümran, çok kutsal; esenlik veren, güvenlik veren, görüp gözeten, güçlü, buyruğunu herşeye geçiren, ulu olan, Allah'tır. Allah onların koştukları eşlerden (ortaklardan) münezzehtir."
+    }
+   ]
+  },
+  {
+   "sira": 11,
+   "gecisSayisi": 8,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 24,
+     "sureAdi": "Haşr",
+     "meal": "O, vareden, güzel yaratan, yarattıklarına şekil veren, en güzel adlar kendisinin olan Allah'tır. Göklerde ve yerde olanlar O'nu tesbih ederler. O güçlüdür, Hakim'dir."
+    }
+   ]
+  },
+  {
+   "sira": 12,
+   "gecisSayisi": 2,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 24,
+     "sureAdi": "Haşr",
+     "meal": "O, vareden, güzel yaratan, yarattıklarına şekil veren, en güzel adlar kendisinin olan Allah'tır. Göklerde ve yerde olanlar O'nu tesbih ederler. O güçlüdür, Hakim'dir."
+    }
+   ]
+  },
+  {
+   "sira": 13,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 59,
+     "ayet": 24,
+     "sureAdi": "Haşr",
+     "meal": "O, vareden, güzel yaratan, yarattıklarına şekil veren, en güzel adlar kendisinin olan Allah'tır. Göklerde ve yerde olanlar O'nu tesbih ederler. O güçlüdür, Hakim'dir."
+    }
+   ]
+  },
+  {
+   "sira": 14,
+   "gecisSayisi": 5,
+   "ayetler": [
+    {
+     "sure": 40,
+     "ayet": 42,
+     "sureAdi": "Mümin",
+     "meal": "\"Siz beni Allah'ı inkar etmeye, bilmediğim bir şeyi O'na ortak koşmaya çağırıyorsunuz; ben ise sizi, güçlü olan, çok bağışlayan Allah'a çağırıyorum.\""
+    }
+   ]
+  },
+  {
+   "sira": 15,
+   "gecisSayisi": 6,
+   "ayetler": [
+    {
+     "sure": 12,
+     "ayet": 39,
+     "sureAdi": "Yusuf",
+     "meal": "\"Ey mahpus arkadaşlarım! Ayrı ayrı bir sürü uydurma rabler mi daha iyidir, yoksa her şeyden üstün tek Allah mı?\""
+    },
+    {
+     "sure": 14,
+     "ayet": 48,
+     "sureAdi": "İbrahim",
+     "meal": "Yerin başka bir yerle, göklerin de başka göklerle değiştirildiği, her şeye üstün gelen tek Allah'ın huzuruna çıktıkları günde, sakın Allah'ın peygamberlerine verdiği sözden cayacağını sanma; doğrusu Allah güçlüdür, öç alandır."
+    },
+    {
+     "sure": 38,
+     "ayet": 65,
+     "sureAdi": "Sad",
+     "meal": "De ki: \"Ben sadece bir uyarıcıyım. Gücü her şeye yeten tek Allah'tan başka tanrı yoktur.\""
+    }
+   ]
+  },
+  {
+   "sira": 16,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 3,
+     "ayet": 8,
+     "sureAdi": "Al-i İmran",
+     "meal": "Rabbimiz! Bizi doğru yola erdirdikten sonra kalblerimizi eğriltme, katından bize rahmet bağışla; şüphesiz Sen sonsuz bağışta bulunansın."
+    },
+    {
+     "sure": 38,
+     "ayet": 9,
+     "sureAdi": "Sad",
+     "meal": "Yoksa, güçlü ve çok ihsan sahibi olan Rabbinin rahmet hazineleri onların yanında mıdır?"
+    },
+    {
+     "sure": 38,
+     "ayet": 35,
+     "sureAdi": "Sad",
+     "meal": "Süleyman: \"Rabbim! Beni bağışla, bana benden sonra kimsenin ulaşamayacağı bir hükümranlık ver; Sen şüphesiz, daima bağışta bulunansın\" dedi."
+    }
+   ]
+  },
+  {
+   "sira": 17,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 51,
+     "ayet": 58,
+     "sureAdi": "Zariyat",
+     "meal": "Şüphesiz rızıklandıran da, güç ve kuvvet sahibi olan da Allah'tır."
+    }
+   ]
+  },
+  {
+   "sira": 18,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 34,
+     "ayet": 26,
+     "sureAdi": "Sebe",
+     "meal": "De ki: \"Rabbimiz sonunda hepimizi toplar, sonra aramızda adaletle hükmeder. Adaletle hükmeden, bilen ancak O'dur.\""
+    }
+   ]
+  },
+  {
+   "sira": 19,
+   "gecisSayisi": 161,
+   "ayetler": [
+    {
+     "sure": 10,
+     "ayet": 65,
+     "sureAdi": "Yunus",
+     "meal": "İnkarcıların sözleri seni üzmesin, çünkü bütün kudret Allah'ındır. O, işitir ve bilir."
+    },
+    {
+     "sure": 29,
+     "ayet": 5,
+     "sureAdi": "Ankebut",
+     "meal": "Allah'la karşılaşmayı uman bilsin ki, Allah'ın bunun için belirttiği vakit gelecektir. O, işitir ve bilir."
+    },
+    {
+     "sure": 40,
+     "ayet": 2,
+     "sureAdi": "Mümin",
+     "meal": "Kitap'ın indirilmesi, güçlü ve bilgin olan Allah katındandır."
+    }
+   ]
+  },
+  {
+   "sira": 20,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 21,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 5,
+     "ayet": 28,
+     "sureAdi": "Maide",
+     "meal": "\"Beni öldürmek üzere elini bana uzatırsan, ben seni öldürmek için sana elimi uzatmam, çünkü ben, Alemlerin Rabbi olan Allah'tan korkarım."
+    }
+   ]
+  },
+  {
+   "sira": 22,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 23,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 24,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 6,
+     "ayet": 143,
+     "sureAdi": "Enam",
+     "meal": "Sekiz çift: Koyundan iki ve keçiden iki; de ki: \"İki erkeği mi, yoksa iki dişiyi mi veya o iki dişinin rahimlerinde bulunan yavruları mı haram kılmıştır? Doğru sözlü iseniz bana bilgiye dayanarak cevap verin.\""
+    }
+   ]
+  },
+  {
+   "sira": 25,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 26,
+   "gecisSayisi": 47,
+   "ayetler": [
+    {
+     "sure": 10,
+     "ayet": 65,
+     "sureAdi": "Yunus",
+     "meal": "İnkarcıların sözleri seni üzmesin, çünkü bütün kudret Allah'ındır. O, işitir ve bilir."
+    },
+    {
+     "sure": 29,
+     "ayet": 5,
+     "sureAdi": "Ankebut",
+     "meal": "Allah'la karşılaşmayı uman bilsin ki, Allah'ın bunun için belirttiği vakit gelecektir. O, işitir ve bilir."
+    },
+    {
+     "sure": 41,
+     "ayet": 36,
+     "sureAdi": "Fussilet",
+     "meal": "Şeytan seni dürtecek olursa Allah'a sığın; doğrusu O, işitendir, bilendir."
+    }
+   ]
+  },
+  {
+   "sira": 27,
+   "gecisSayisi": 52,
+   "ayetler": [
+    {
+     "sure": 40,
+     "ayet": 20,
+     "sureAdi": "Mümin",
+     "meal": "Allah, gerçekle hükmeder. O'nu bırakıp da yalvardıkları putlar bir şeye hüküm veremez. Şüphesiz Allah işitir ve görür."
+    },
+    {
+     "sure": 40,
+     "ayet": 56,
+     "sureAdi": "Mümin",
+     "meal": "Allah'ın ayetleri üzerinde kendilerine gelen bir delil olmadan tartışanların gönüllerinde, ulaşamayacakları bir büyüklenme vardır. Sen Allah'a sığın. O şüphesiz işitendir, görendir."
+    }
+   ]
+  },
+  {
+   "sira": 28,
+   "gecisSayisi": 27,
+   "ayetler": [
+    {
+     "sure": 6,
+     "ayet": 62,
+     "sureAdi": "Enam",
+     "meal": "O, kulların üstünde yegane Hakim'dir, size koruyucular gönderir. Artık birinize ölüm gelince elçilerimiz, bir eksiklik yapmaksızın onun canını alırlar, sonra gerçek Mevlalarına döndürürler. Haberiniz olsun, hüküm O'nundur. O, hesap görenlerin en süratlisidir."
+    },
+    {
+     "sure": 28,
+     "ayet": 70,
+     "sureAdi": "Kasas",
+     "meal": "Allah O'dur; O'ndan başka tanrı yoktur. Hamd, dünyada da ahirette de O'nun içindir; hüküm de O'nundur. Yalnız O'na döndürüleceksiniz."
+    },
+    {
+     "sure": 28,
+     "ayet": 88,
+     "sureAdi": "Kasas",
+     "meal": "Allah'la beraber başka tanrı tutup tapma. O'ndan başka tanrı yoktur. O'ndan başka her şey yok olacaktır. Hüküm O'nundur, O'na döndürüleceksiniz."
+    }
+   ]
+  },
+  {
+   "sira": 29,
+   "gecisSayisi": 12,
+   "ayetler": [
+    {
+     "sure": 4,
+     "ayet": 58,
+     "sureAdi": "Nisa",
+     "meal": "Hiç şüphesiz Allah size, emanetleri ehline teslim etmenizi ve insanlar arasında hükmettiğiniz zaman adaletle hükmetmenizi emreder. Allah size ne güzel öğüt veriyor. Şüphesiz Allah işitir ve görür."
+    },
+    {
+     "sure": 16,
+     "ayet": 76,
+     "sureAdi": "Nahl",
+     "meal": "Allah iki adamı misal veriyor: Biri hiçbir şeye gücü yetmeyen bir dilsiz ki efendisine yüktür, nereye gönderse bir hayır çıkmaz; bu, doğru yolda olan, adaletle emreden kimse ile bir olabilir mi?"
+    },
+    {
+     "sure": 16,
+     "ayet": 90,
+     "sureAdi": "Nahl",
+     "meal": "Allah şüphesiz adaleti, iyilik yapmayı, yakınlara bakmayı emreder; hayasızlığı, fenalığı ve haddi aşmayı yasak eder. Tutasınız diye size öğüt verir."
+    }
+   ]
+  },
+  {
+   "sira": 30,
+   "gecisSayisi": 7,
+   "ayetler": [
+    {
+     "sure": 6,
+     "ayet": 103,
+     "sureAdi": "Enam",
+     "meal": "Gözler O'nu görmez, O bütün gözleri görür. O Latif'tir, haberdardır."
+    },
+    {
+     "sure": 42,
+     "ayet": 19,
+     "sureAdi": "Şura",
+     "meal": "Allah, kullarına lütufta bulunandır. Dilediğini rızıklandırır. Kuvvetli olan da güçlü olan da O'dur."
+    },
+    {
+     "sure": 67,
+     "ayet": 14,
+     "sureAdi": "Mülk",
+     "meal": "Yaratan bilmez olur mu? O, Latif'tir, haberdardır."
+    }
+   ]
+  },
+  {
+   "sira": 31,
+   "gecisSayisi": 45,
+   "ayetler": [
+    {
+     "sure": 34,
+     "ayet": 1,
+     "sureAdi": "Sebe",
+     "meal": "Hamd, göklerde olanlar ve yerde bulunanlar Kendisinin olan Allah'a mahsustur. O, Hakim'dir, her şeyden haberdardır."
+    },
+    {
+     "sure": 66,
+     "ayet": 3,
+     "sureAdi": "Tahrim",
+     "meal": "Peygamber, eşlerinden birine gizlice bir söz söylemişti. O, bunu Peygamberin diğer bir eşine haber verince, Allah da Peygambere durumu bildirmiş, o da bir kısmını yüzüne vurmuş bir kısmını yüzüne vurmaktan geri durmuştu. Eşine, gizlice söylediği şeyibaşkasına nakletmiş olduğunu bildirince, eşi: \"Bunu sana kim haber verdi?\" demiş, o da: \"Bana, herşeyi bilen ve herşeyden haberdar olan Allah haber verdi\" demişti."
+    }
+   ]
+  },
+  {
+   "sira": 32,
+   "gecisSayisi": 15,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 263,
+     "sureAdi": "Bakara",
+     "meal": "Güzel bir söz ve bağışlama, peşinden eza gelen bir sadakadan daha iyidir. Allah müstağnidir, Halim'dir."
+    },
+    {
+     "sure": 22,
+     "ayet": 59,
+     "sureAdi": "Hac",
+     "meal": "And olsun ki, onları hoşnut olacakları bir yere koyar. Şüphesiz Allah bilendir, Halim'dir."
+    },
+    {
+     "sure": 64,
+     "ayet": 17,
+     "sureAdi": "Tegabun",
+     "meal": "Eğer Allah'a güzel bir ödünç takdiminde bulunursanız, onu sizin için kat kat yapar ve sizi bağışlar; Allah, şükrün karşılığını verendir; Halim'dir."
+    }
+   ]
+  },
+  {
+   "sira": 33,
+   "gecisSayisi": 107,
+   "ayetler": [
+    {
+     "sure": 3,
+     "ayet": 74,
+     "sureAdi": "Al-i İmran",
+     "meal": "\"Rahmetini dilediğine tahsis eder, Allah büyük, bol nimet sahibidir\"."
+    },
+    {
+     "sure": 27,
+     "ayet": 26,
+     "sureAdi": "Neml",
+     "meal": "Çok geçmeden Hüdhüd gelip Süleyman'a: \"Senin bilmediğin bir şeyi öğrendim. Sana Sebe'den doğru bir haber getirdim. Ora halkına hükmeden, herşeyden kendisine bolca verilen ve büyük bir tahta sahip olan bir kadın buldum; onun ve milletinin Allah'ı bırakıp güneşe secde ettiklerini gördüm. Göklerde ve yerde gizli olanları ortaya koyan, gizlediğiniz ve açıkladığınız şeyleri bilen Allah'a secde etmemeleri için şeytan, kendilerine, yaptıklarını güzel göstermiş, onları doğru yoldan alıkoymuştur. Bunun için, doğru yolu bulamazlar. O çok büyük arşın sahibi olan Allah'tan başka tanrı yoktur\" dedi."
+    },
+    {
+     "sure": 69,
+     "ayet": 33,
+     "sureAdi": "Hakka",
+     "meal": "\"Çünkü, o, yüce Allah'a inanmazdı.\""
+    }
+   ]
+  },
+  {
+   "sira": 34,
+   "gecisSayisi": 91,
+   "ayetler": [
+    {
+     "sure": 10,
+     "ayet": 107,
+     "sureAdi": "Yunus",
+     "meal": "Allah sana bir sıkıntı verirse, onu O'ndan başkası gideremez. Sana bir iyilik dilerse O'nun nimetini engelleyecek yoktur. O'nu kullarından dilediğine verir. O, bağışlayandır, merhametlidir."
+    },
+    {
+     "sure": 39,
+     "ayet": 53,
+     "sureAdi": "Zümer",
+     "meal": "De ki: \"Ey kendilerine kötülük edip aşırı giden kullarım! Allah'ın rahmetinden umudunuzu kesmeyin. Doğrusu Allah günahların hepsini bağışlar. Çünkü O, bağışlayandır, merhametlidir.\""
+    },
+    {
+     "sure": 42,
+     "ayet": 5,
+     "sureAdi": "Şura",
+     "meal": "Gökler neredeyse üstlerinden çatlayacak. Melekler Rablerini överek tesbih eder ve yeryüzünde bulunanlar için O'ndan bağışlanma dilerler. İyi bilin ki Allah Şüphesiz bağışlayandır, merhametli olandır."
+    }
+   ]
+  },
+  {
+   "sira": 35,
+   "gecisSayisi": 12,
+   "ayetler": [
+    {
+     "sure": 35,
+     "ayet": 34,
+     "sureAdi": "Fatır",
+     "meal": "Derler ki: \"Bizden üzüntüyü gideren Allah'a hamdolsun. Doğrusu Rabbimiz bağışlayandır, şükrün karşılığını verendir.\""
+    },
+    {
+     "sure": 64,
+     "ayet": 17,
+     "sureAdi": "Tegabun",
+     "meal": "Eğer Allah'a güzel bir ödünç takdiminde bulunursanız, onu sizin için kat kat yapar ve sizi bağışlar; Allah, şükrün karşılığını verendir; Halim'dir."
+    },
+    {
+     "sure": 76,
+     "ayet": 9,
+     "sureAdi": "İnsan",
+     "meal": "\"Biz sizi ancak Allah rızası için doyuruyoruz, bir karşılık ve teşekkür beklemiyoruz. Doğrusu biz çok asık suratların bulunacağı bir günde Rabbimizden korkarız\" derler."
+    }
+   ]
+  },
+  {
+   "sira": 36,
+   "gecisSayisi": 666,
+   "ayetler": [
+    {
+     "sure": 22,
+     "ayet": 62,
+     "sureAdi": "Hac",
+     "meal": "Keza Hak yalnız Allah'tır; O'nu bırakıp taptıkları sadece batıldır. Doğrusu Allah yücedir büyüktür."
+    },
+    {
+     "sure": 31,
+     "ayet": 30,
+     "sureAdi": "Lokman",
+     "meal": "Bu, Allah'ın hak olmasından ve O'ndan başka taptıkları şeylerin batıl olmasındandır. Doğrusu Allah yücedir, büyüktür."
+    },
+    {
+     "sure": 40,
+     "ayet": 12,
+     "sureAdi": "Mümin",
+     "meal": "Onlara: \"Yalnız Allah çağrıldığı zaman inkar ederdiniz de, O'na eş koşulunca inanırdınız. Bugün hüküm, yüce Allah'ındır\" denir."
+    }
+   ]
+  },
+  {
+   "sira": 37,
+   "gecisSayisi": 38,
+   "ayetler": [
+    {
+     "sure": 22,
+     "ayet": 62,
+     "sureAdi": "Hac",
+     "meal": "Keza Hak yalnız Allah'tır; O'nu bırakıp taptıkları sadece batıldır. Doğrusu Allah yücedir büyüktür."
+    },
+    {
+     "sure": 31,
+     "ayet": 30,
+     "sureAdi": "Lokman",
+     "meal": "Bu, Allah'ın hak olmasından ve O'ndan başka taptıkları şeylerin batıl olmasındandır. Doğrusu Allah yücedir, büyüktür."
+    },
+    {
+     "sure": 40,
+     "ayet": 12,
+     "sureAdi": "Mümin",
+     "meal": "Onlara: \"Yalnız Allah çağrıldığı zaman inkar ederdiniz de, O'na eş koşulunca inanırdınız. Bugün hüküm, yüce Allah'ındır\" denir."
+    }
+   ]
+  },
+  {
+   "sira": 38,
+   "gecisSayisi": 11,
+   "ayetler": [
+    {
+     "sure": 4,
+     "ayet": 80,
+     "sureAdi": "Nisa",
+     "meal": "Peygamber'e itaat eden, Allah'a itaat etmiş olur. Kim yüz çevirirse bilsin ki, Biz seni onlara bekçi göndermedik."
+    },
+    {
+     "sure": 11,
+     "ayet": 86,
+     "sureAdi": "Hud",
+     "meal": "\"İnanıyorsanız, Allah'ın geri bıraktığı helal kar sizin için daha hayırlıdır. Ben size bekçi değilim.\""
+    },
+    {
+     "sure": 42,
+     "ayet": 6,
+     "sureAdi": "Şura",
+     "meal": "Allah'ı bırakıp da dostlar edinenlerin işlediklerini Allah gözetlemektedir. Sen, onlara vekil olmağa memur değilsin."
+    }
+   ]
+  },
+  {
+   "sira": 39,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 4,
+     "ayet": 85,
+     "sureAdi": "Nisa",
+     "meal": "Kim iyi bir işte aracılık ederse, ona onun sevabından bir pay vardır; kim de kötü bir şeyde aracılık yaparsa, ona o kötülükten bir hisse vardır. Allah, her şeyin karşılığını verir."
+    }
+   ]
+  },
+  {
+   "sira": 40,
+   "gecisSayisi": 4,
+   "ayetler": [
+    {
+     "sure": 4,
+     "ayet": 6,
+     "sureAdi": "Nisa",
+     "meal": "Yetimleri, evlenme çağına gelene kadar deneyin; onlarda olgunlaşma görürseniz mallarını kendilerine verin; büyüyecekler de geri alacaklar diye onları israf ederek ve tez elden yemeyin. Zengin olan, iffetli olmağa çalışsın, yoksul olan uygun bir şekilde yesin. Mallarını kendilerine verdiğiniz zaman, yanlarında şahid bulundurun. Hesap sormak için Allah yeter."
+    },
+    {
+     "sure": 4,
+     "ayet": 86,
+     "sureAdi": "Nisa",
+     "meal": "Size bir selam verildiği zaman, ondan daha iyisiyle selam verin veya ayniyle mukabele edin. Allah her şeyin hesabını gereği gibi yapandır."
+    },
+    {
+     "sure": 33,
+     "ayet": 39,
+     "sureAdi": "Ahzab",
+     "meal": "Allah'ın göndermiş olduklarını tebliğ edenler, Allah'tan korkarlar ve O'ndan başka kimseden korkmazlar. Allah hesap gören olarak yeter."
+    }
+   ]
+  },
+  {
+   "sira": 41,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 42,
+   "gecisSayisi": 27,
+   "ayetler": [
+    {
+     "sure": 23,
+     "ayet": 116,
+     "sureAdi": "Müminun",
+     "meal": "Gerçek hükümdar olan Allah yücedir. O'ndan başka tanrı yoktur. O, yüce arşın Rabbidir."
+    }
+   ]
+  },
+  {
+   "sira": 43,
+   "gecisSayisi": 5,
+   "ayetler": [
+    {
+     "sure": 5,
+     "ayet": 117,
+     "sureAdi": "Maide",
+     "meal": "Allah, \"Ey Meryem oğlu İsa! Sen mi insanlara Beni ve annemi Allah'tan başka iki tanrı olarak benimseyin dedin?\" demişti de, \"Haşa, hak olmayan sözü söylemek bana yaraşmaz; eğer söylemişsem, şüphesiz Sen onu bilirsin; Sen, benim içimde olanı bilirsin; ben Senin içinde olanı bilmem; doğrusu görülmeyeni bilen ancak Sensin\" demişti, \"Ben onlara sadece 'Rabbim ve Rabbiniz olan Allah'a kulluk edin' diye bana emrettiğini söyledim. Aralarında bulunduğum müddetce onlar hakkında şahiddim, beni aralarından aldığında onları Sen gözlüyordun. Sen her şeye şahidsin.\""
+    }
+   ]
+  },
+  {
+   "sira": 44,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 11,
+     "ayet": 61,
+     "sureAdi": "Hud",
+     "meal": "Semud milletine kardeşleri Salih'i gönderdik. \"Ey milletim! Allah'a kulluk edin; O'ndan başka tanrınız yoktur; sizi yeryüzünde yaratıp orayı imar etmenizi dileyen O'dur. Öyleyse O'ndan mağfiret dileyin, sonra da O'na tevbe edin. Doğrusu Rabbim size yakın ve duaları kabul edendir\" dedi."
+    }
+   ]
+  },
+  {
+   "sira": 45,
+   "gecisSayisi": 9,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 115,
+     "sureAdi": "Bakara",
+     "meal": "Doğu da batı da Allah'ındır, nereye dönerseniz Allah'ın yönü orasıdır. Doğrusu Allah her yeri kaplar ve her şeyi bilir."
+    },
+    {
+     "sure": 2,
+     "ayet": 268,
+     "sureAdi": "Bakara",
+     "meal": "Şeytan sizi fakirlikle korkutarak cimriliği ve hayasızlığı emreder; Allah ise kendisinden mağfiret ve bol nimet vadeder. Allah'ın lütfü boldur, O her şeyi bilir."
+    },
+    {
+     "sure": 4,
+     "ayet": 130,
+     "sureAdi": "Nisa",
+     "meal": "Ayrılırlarsa, Allah her birini nimetinin genişliğiyle yoksulluktan kurtarır, Allah her şeyi kaplayandır. Hakim'dir."
+    }
+   ]
+  },
+  {
+   "sira": 46,
+   "gecisSayisi": 97,
+   "ayetler": [
+    {
+     "sure": 39,
+     "ayet": 1,
+     "sureAdi": "Zümer",
+     "meal": "Kitap'ın indirilmesi, güçlü ve Hakim olan Allah katındandır."
+    },
+    {
+     "sure": 45,
+     "ayet": 2,
+     "sureAdi": "Casiye",
+     "meal": "Kitap'ın indirilmesi, güçlü ve Hakim olan Allah katındandır."
+    },
+    {
+     "sure": 46,
+     "ayet": 2,
+     "sureAdi": "Ahkaf",
+     "meal": "Bu Kitap'ın indirilmesi güçlü olan, Hakim olan Allah katındandır."
+    }
+   ]
+  },
+  {
+   "sira": 47,
+   "gecisSayisi": 2,
+   "ayetler": [
+    {
+     "sure": 85,
+     "ayet": 14,
+     "sureAdi": "Büruc",
+     "meal": "Yüce arşın sahibi, çok seven, bağışlayan O'dur."
+    }
+   ]
+  },
+  {
+   "sira": 48,
+   "gecisSayisi": 4,
+   "ayetler": [
+    {
+     "sure": 11,
+     "ayet": 73,
+     "sureAdi": "Hud",
+     "meal": "\"Ey evin hanımı! Allah'ın rahmeti ve bereketleri üzerinize olmuşken, nasıl Allah'ın işine şaşarsın? O, övülmeye layıktır, yücelerin yücesidir\" dediler."
+    }
+   ]
+  },
+  {
+   "sira": 49,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 50,
+   "gecisSayisi": 32,
+   "ayetler": [
+    {
+     "sure": 10,
+     "ayet": 29,
+     "sureAdi": "Yunus",
+     "meal": "Onların hepsini bir gün toplarız, sonra, puta tapanlara, \"Siz ve putlarınız yerlerinize! deyip onları birbirlerinden ayırırız. Putları ise: \"Bize tapmıyordunuz ki. Allah, sizinle bizim aramızda şahit olarak yeter. Sizin tapınmanızdan bizim haberimiz yoktu\" derler."
+    },
+    {
+     "sure": 17,
+     "ayet": 96,
+     "sureAdi": "İsra",
+     "meal": "De ki: \"Benimle sizin aranızda şahit olarak Allah yeter. Doğrusu O, kullarını görür, haberdardır.\""
+    },
+    {
+     "sure": 85,
+     "ayet": 9,
+     "sureAdi": "Büruc",
+     "meal": "Bu inkarcıların, inananlara kızmaları; onların sadece, göklerin ve yerin hükümranlığı kendisinin bulunan ve övülmeğe layık ve güçlü olan Allah'a inanmış olmalarındandı. Allah her şeye şahiddir."
+    }
+   ]
+  },
+  {
+   "sira": 51,
+   "gecisSayisi": 224,
+   "ayetler": [
+    {
+     "sure": 10,
+     "ayet": 82,
+     "sureAdi": "Yunus",
+     "meal": "Attıklarında, Musa: \"Yaptığınız sihirdir, fakat Allah onu boşa çıkaracaktır. Allah bozguncuların işini elbette düzeltmez. Suçlular istemese de Allah sözleriyle hakkı gerçekleştirecektir\" dedi."
+    },
+    {
+     "sure": 18,
+     "ayet": 44,
+     "sureAdi": "Kehf",
+     "meal": "İşte burada kudret ve hakimiyet, varlığı gerçek olan Allah'ındır. Mükafatlandırma bakımından hayırlı olan da, sonuçlandırma yönünden hayırlı olan da O'dur."
+    },
+    {
+     "sure": 27,
+     "ayet": 79,
+     "sureAdi": "Neml",
+     "meal": "Allah'a güven, şüphesiz sen apaçık gerçek üzerindesin."
+    }
+   ]
+  },
+  {
+   "sira": 52,
+   "gecisSayisi": 24,
+   "ayetler": [
+    {
+     "sure": 3,
+     "ayet": 173,
+     "sureAdi": "Al-i İmran",
+     "meal": "İnsanlar onlara: \"Düşmanınız olan insanlar size karşı bir ordu topladılar, onlardan korkun\" dediler. Bu, onların imanını artırdı da: \"Allah bize yeter. O ne güzel Vekil'dir\" dediler."
+    }
+   ]
+  },
+  {
+   "sira": 53,
+   "gecisSayisi": 26,
+   "ayetler": [
+    {
+     "sure": 10,
+     "ayet": 81,
+     "sureAdi": "Yunus",
+     "meal": "Attıklarında, Musa: \"Yaptığınız sihirdir, fakat Allah onu boşa çıkaracaktır. Allah bozguncuların işini elbette düzeltmez. Suçlular istemese de Allah sözleriyle hakkı gerçekleştirecektir\" dedi."
+    },
+    {
+     "sure": 42,
+     "ayet": 19,
+     "sureAdi": "Şura",
+     "meal": "Allah, kullarına lütufta bulunandır. Dilediğini rızıklandırır. Kuvvetli olan da güçlü olan da O'dur."
+    }
+   ]
+  },
+  {
+   "sira": 54,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 51,
+     "ayet": 58,
+     "sureAdi": "Zariyat",
+     "meal": "Şüphesiz rızıklandıran da, güç ve kuvvet sahibi olan da Allah'tır."
+    }
+   ]
+  },
+  {
+   "sira": 55,
+   "gecisSayisi": 118,
+   "ayetler": [
+    {
+     "sure": 42,
+     "ayet": 9,
+     "sureAdi": "Şura",
+     "meal": "Demek onlar Allah'tan başka dostlar edindiler? Oysa dost, ancak Allah'tır. O, ölüleri diriltir. Her şeye Kadir'dir."
+    }
+   ]
+  },
+  {
+   "sira": 56,
+   "gecisSayisi": 17,
+   "ayetler": [
+    {
+     "sure": 22,
+     "ayet": 64,
+     "sureAdi": "Hac",
+     "meal": "Göklerde olanlar, yerde olanlar O'nundur. Doğrusu Allah müstağnidir, övülmeğe layık olandır."
+    },
+    {
+     "sure": 31,
+     "ayet": 26,
+     "sureAdi": "Lokman",
+     "meal": "Göklerde ve yerde olanlar Allah'ındır. Şüphesiz Allah müstağnidir, övülmeğe layıktır."
+    },
+    {
+     "sure": 85,
+     "ayet": 8,
+     "sureAdi": "Büruc",
+     "meal": "Bu inkarcıların, inananlara kızmaları; onların sadece, göklerin ve yerin hükümranlığı kendisinin bulunan ve övülmeğe layık ve güçlü olan Allah'a inanmış olmalarındandı. Allah her şeye şahiddir."
+    }
+   ]
+  },
+  {
+   "sira": 57,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 58,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 59,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 60,
+   "gecisSayisi": 2,
+   "ayetler": [
+    {
+     "sure": 30,
+     "ayet": 50,
+     "sureAdi": "Rum",
+     "meal": "Allah'ın rahmetinin belirtilerine bir bak, yeryüzünü ölümünden sonra nasıl diriltiyor? Şüphesiz ölüleri O diriltir. O her şeye Kadir'dir."
+    }
+   ]
+  },
+  {
+   "sira": 61,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 62,
+   "gecisSayisi": 13,
+   "ayetler": [
+    {
+     "sure": 3,
+     "ayet": 2,
+     "sureAdi": "Al-i İmran",
+     "meal": "Allah, Ondan başka tanrı olmayan, diri, her an yaratıklarını gözetip durandır."
+    },
+    {
+     "sure": 6,
+     "ayet": 95,
+     "sureAdi": "Enam",
+     "meal": "Taneyi ve çekirdeği yaran şüphesiz Allah'tır; ölüyü çıkarır. İşte Allah budur, nasıl yüz çevirirsiniz?"
+    },
+    {
+     "sure": 40,
+     "ayet": 65,
+     "sureAdi": "Mümin",
+     "meal": "O diridir, O'ndan başka tanrı yoktur. Dini yalnız O'na has kılarak O'na yalvarın. Övgü, Alemlerin Rabbi Allah içindir."
+    }
+   ]
+  },
+  {
+   "sira": 63,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 255,
+     "sureAdi": "Bakara",
+     "meal": "Allah, O'ndan başka tanrı olmayan, kendisini uyuklama ve uyku tutmayan, diri, her an yaratıklarını gözetip durandır. Göklerde olan ve yerde olan ancak O'nundur. O'nun izni olmadan katında şefaat edecek kimdir? Onların işlediklerini ve işleyeceklerini bilir, dilediğinden başka ilminden hiçbir şeyi kavrayamazlar. Hükümranlığı gökleri ve yeri kaplamıştır, onların gözetilmesi O'na ağır gelmez. O yücedir, büyüktür."
+    },
+    {
+     "sure": 3,
+     "ayet": 2,
+     "sureAdi": "Al-i İmran",
+     "meal": "Allah, Ondan başka tanrı olmayan, diri, her an yaratıklarını gözetip durandır."
+    }
+   ]
+  },
+  {
+   "sira": 64,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 65,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 66,
+   "gecisSayisi": 30,
+   "ayetler": [
+    {
+     "sure": 12,
+     "ayet": 39,
+     "sureAdi": "Yusuf",
+     "meal": "\"Ey mahpus arkadaşlarım! Ayrı ayrı bir sürü uydurma rabler mi daha iyidir, yoksa her şeyden üstün tek Allah mı?\""
+    },
+    {
+     "sure": 14,
+     "ayet": 48,
+     "sureAdi": "İbrahim",
+     "meal": "Yerin başka bir yerle, göklerin de başka göklerle değiştirildiği, her şeye üstün gelen tek Allah'ın huzuruna çıktıkları günde, sakın Allah'ın peygamberlerine verdiği sözden cayacağını sanma; doğrusu Allah güçlüdür, öç alandır."
+    },
+    {
+     "sure": 38,
+     "ayet": 65,
+     "sureAdi": "Sad",
+     "meal": "De ki: \"Ben sadece bir uyarıcıyım. Gücü her şeye yeten tek Allah'tan başka tanrı yoktur.\""
+    }
+   ]
+  },
+  {
+   "sira": 67,
+   "gecisSayisi": 74,
+   "ayetler": [
+    {
+     "sure": 18,
+     "ayet": 38,
+     "sureAdi": "Kehf",
+     "meal": "Kendisiyle konuştuğu arkadaşı ona: \"Seni topraktan, sonra nutfeden yaratanı, sonunda de seni insan kılığına koyanı mı inkar ediyorsun? İşte O benim Rabbim olan Allah'tır. Rabbime kimseyi ortak koşmam. Bahçene girdiğin zaman, her ne kadar beni kendinden mal ve nüfus bakımından daha az buluyorsan da: \"Maşallah! Kuvvet ancak Allah'a mahsustur!\" demen gerekmez mi? Rabbim, senin bahçenden daha iyisini bana verebilir ve seninkinin üzerine gökten bir felaket gönderir de bahçen yerle bir olabilir. Yahut suyu çekilir bir daha da bulamazsın\" dedi."
+    },
+    {
+     "sure": 72,
+     "ayet": 18,
+     "sureAdi": "Cin",
+     "meal": "Mescidler şüphesiz Allah'ındır, öyleyse oralarda Allah'a yalvarırken başkasını katmayın."
+    },
+    {
+     "sure": 112,
+     "ayet": 1,
+     "sureAdi": "İhlas",
+     "meal": "De ki: O Allah bir tektir."
+    }
+   ]
+  },
+  {
+   "sira": 68,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 112,
+     "ayet": 2,
+     "sureAdi": "İhlas",
+     "meal": "Allah her şeyden müstağni ve her şey O'na muhtaçtır."
+    }
+   ]
+  },
+  {
+   "sira": 69,
+   "gecisSayisi": 7,
+   "ayetler": [
+    {
+     "sure": 6,
+     "ayet": 37,
+     "sureAdi": "Enam",
+     "meal": "\"Rabbinden ona (Muhammed'e) bir belge indirilseydi ya\" dediler. De ki: \"Doğrusu Allah bir belge indirmeye Kadir'dir, fakat çoğu bilmezler.\""
+    },
+    {
+     "sure": 17,
+     "ayet": 99,
+     "sureAdi": "İsra",
+     "meal": "Gökleri ve yeri yaratan Allah'ın, onların benzerlerini de tekrar yaratmaya Kadir olduğunu görmezler mi? Onlar için şüphe götürmeyen bir süre tayin etmiştir. Öyleyken, zalimler, inkarcılıkta hala direnirler."
+    },
+    {
+     "sure": 46,
+     "ayet": 33,
+     "sureAdi": "Ahkaf",
+     "meal": "Gökleri, yeri yaratan ve onları yaratmaktan yorulmayan Allah'ın, ölüleri diriltmeye de kadir olduğunu görmezler mi? Evet; O her şeye Kadir'dir."
+    }
+   ]
+  },
+  {
+   "sira": 70,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 18,
+     "ayet": 45,
+     "sureAdi": "Kehf",
+     "meal": "Onlara, dünya hayatı misalinin tıpkı şöyle olduğunu anlat: Gökten indirdiğimiz su ile yeryüzünde yetişen bitkiler birbirine karışır, ama sonunda rüzgarın savuracağı çerçöpe döner. Allah her şeyin üstünde bir kudrete sahip olandır."
+    }
+   ]
+  },
+  {
+   "sira": 71,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 72,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 73,
+   "gecisSayisi": 28,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 77,
+     "sureAdi": "Bakara",
+     "meal": "Gizlediklerini de, açıkladıklarını da Allah'ın bildiğini bilmiyorlar mı?"
+    },
+    {
+     "sure": 41,
+     "ayet": 21,
+     "sureAdi": "Fussilet",
+     "meal": "Derilerine: \"Aleyhimize niçin şahidlik ettiniz?\" derler. \"Bizi, her şeyi konuşturan Allah konuşturdu. Sizi önce yaratan O'dur ve O'na döndürülüyorsunuz\" cevabını verirler."
+    },
+    {
+     "sure": 57,
+     "ayet": 3,
+     "sureAdi": "Hadıd",
+     "meal": "O her şeyden öncedir; kendisinden sonraya hiçbir şeyin kalmayacağı son'dur; varlığı aşikardır; gerçek mahiyeti insan için gizlidir. O her şeyi bilir."
+    }
+   ]
+  },
+  {
+   "sira": 74,
+   "gecisSayisi": 49,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 8,
+     "sureAdi": "Bakara",
+     "meal": "İnsanlardan, inanmadıkları halde, \"Allah'a ve ahiret gününe inandık\" diyenler vardır."
+    },
+    {
+     "sure": 4,
+     "ayet": 39,
+     "sureAdi": "Nisa",
+     "meal": "Bunlar Allah'a, ahiret gününe inanmış, Allah'ın verdiği rızıklardan sarfetmiş olsalardı ne zararı olurdu? Oysa Allah onları bilir."
+    },
+    {
+     "sure": 33,
+     "ayet": 21,
+     "sureAdi": "Ahzab",
+     "meal": "Ey inananlar! And olsun ki, sizin için, Allah'a ve ahiret gününe kavuşmayı umanlar ve Allah'ı çok anan kimseler için Resulullah (Allah'ın Elçisi) en güzel örnektir."
+    }
+   ]
+  },
+  {
+   "sira": 75,
+   "gecisSayisi": 5,
+   "ayetler": [
+    {
+     "sure": 13,
+     "ayet": 33,
+     "sureAdi": "Rad",
+     "meal": "Herkesin yaptığını gözeten Allah, bunu yapamayan putlarla bir olur mu? Onlar Allah'a ortak koştular. De ki: \"Onlara bir ad bulun bakalım; yeryüzünde bilmediği bir şeyi mi Allah'a haber veriyorsunuz? Yoksa kuru sözlere mi aldanıyorsunuz? Fakat inkar edenlere, kurdukları düzenler güzel gösterildi ve doğru yoldan alıkonuldular. Zaten Allah'ın saptırdığına yol gösteren bulunmaz."
+    }
+   ]
+  },
+  {
+   "sira": 76,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 57,
+     "ayet": 3,
+     "sureAdi": "Hadıd",
+     "meal": "O her şeyden öncedir; kendisinden sonraya hiçbir şeyin kalmayacağı son'dur; varlığı aşikardır; gerçek mahiyeti insan için gizlidir. O her şeyi bilir."
+    }
+   ]
+  },
+  {
+   "sira": 77,
+   "gecisSayisi": 34,
+   "ayetler": [
+    {
+     "sure": 22,
+     "ayet": 76,
+     "sureAdi": "Hac",
+     "meal": "O, geçmişlerini geleceklerini bilir. Bütün işler Allah'a döner."
+    },
+    {
+     "sure": 24,
+     "ayet": 42,
+     "sureAdi": "Nur",
+     "meal": "Göklerin ve yerin hükümranlığı Allah'ındır. Dönüş Allah'adır."
+    },
+    {
+     "sure": 57,
+     "ayet": 5,
+     "sureAdi": "Hadıd",
+     "meal": "Göklerin ve yerin hükümranlığı O'nundur. Bütün işler Allah'a döndürülür."
+    }
+   ]
+  },
+  {
+   "sira": 78,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 13,
+     "ayet": 9,
+     "sureAdi": "Rad",
+     "meal": "Görüleni de görülmeyeni de bilen, yücelerin yücesi büyük Allah'a göre, aranızdan sözü gizleyen ile, açığa vuran ve geceye bürünerek gizlenip gündüzün ortaya çıkan arasında fark yoktur."
+    }
+   ]
+  },
+  {
+   "sira": 79,
+   "gecisSayisi": 27,
+   "ayetler": [
+    {
+     "sure": 3,
+     "ayet": 92,
+     "sureAdi": "Al-i İmran",
+     "meal": "Sevdiğiniz şeylerden sarfetmedikçe iyiliğe erişemezsiniz. Her ne sarfederseniz, şüphesiz Allah onu bilir."
+    },
+    {
+     "sure": 27,
+     "ayet": 63,
+     "sureAdi": "Neml",
+     "meal": "Yoksa, karanın ve denizin karanlıklarında size yol bulduran, rüzgarları rahmetinin önünde müjdeci gönderen mi? Allah'ın yanında başka bir tanrı mı? Allah, koştukları eşlerden yücedir."
+    },
+    {
+     "sure": 29,
+     "ayet": 65,
+     "sureAdi": "Ankebut",
+     "meal": "Gemiye bindikleri zaman, dini yalnız Allah'a has kılarak O'na yalvarırlar; ama Allah onları karaya çıkararak kurtarınca, kendilerine verdiği nimete nankörlük ederek O'na hemen eş koşarlar. Zevklensinler bakalım, yakında bileceklerdir."
+    }
+   ]
+  },
+  {
+   "sira": 80,
+   "gecisSayisi": 11,
+   "ayetler": [
+    {
+     "sure": 9,
+     "ayet": 104,
+     "sureAdi": "Tevbe",
+     "meal": "Allah'ın, kullarının tevbesini kabul ettiğini, sadakalar aldığını, Allah'ın tevbeleri kabul ve merhamet eden olduğunu bilmiyorlar mı?"
+    },
+    {
+     "sure": 9,
+     "ayet": 118,
+     "sureAdi": "Tevbe",
+     "meal": "Bütün genişliğine rağmen yer onlara dar gelerek nefisleri kendilerini sıkıştırıp, Allah'tan başka sığınacak kimse olmadığını anlayan, savaştan geri kalmış üç kişinin tevbesini de kabul etti. Allah, tevbe ettikleri için onların tevbesini kabul etmiştir. Çünkü O tevbeleri kabul eden, merhametli olandır."
+    }
+   ]
+  },
+  {
+   "sira": 81,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 82,
+   "gecisSayisi": 8,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 219,
+     "sureAdi": "Bakara",
+     "meal": "Sana içki ve kumarı sorarlar, de ki: \"İkisinde hem büyük günah ve hem insanlara bazı faydalar vardır. Günahları faydasından daha büyüktür\". Ne sarfedeceklerini sana sorarlar, de ki: \"Artanı\". Böylece Allah, dünya ve ahiret hususunda düşünesiniz diye size ayetleri açıklar."
+    }
+   ]
+  },
+  {
+   "sira": 83,
+   "gecisSayisi": 11,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 207,
+     "sureAdi": "Bakara",
+     "meal": "İnsanlar arasında, Allah'ın rızasını kazanmak için canını verenler vardır. Allah kullarına karşı şefkatlidir."
+    },
+    {
+     "sure": 24,
+     "ayet": 20,
+     "sureAdi": "Nur",
+     "meal": "Allah'ın size lütuf ve merhameti bulunmasaydı, Allah şefkatli ve merhametli olmasaydı hemen cezanızı verirdi."
+    },
+    {
+     "sure": 57,
+     "ayet": 9,
+     "sureAdi": "Hadıd",
+     "meal": "Sizi karanlıklardan aydınlığa çıkarmak için kuluna, apaçık ayetler indiren O'dur. Doğrusu Allah size karşı şefkatlidir, merhametlidir."
+    }
+   ]
+  },
+  {
+   "sira": 84,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 3,
+     "ayet": 26,
+     "sureAdi": "Al-i İmran",
+     "meal": "De ki: \"Mülkün sahibi olan Allah'ım! Mülkü dilediğine verirsin; dilediğinden çekip alırsın; dilediğini aziz kılar, dilediğini alçaltırsın; iyilik elindedir. Doğrusu Sen, her şeye Kadir'sin."
+    }
+   ]
+  },
+  {
+   "sira": 85,
+   "gecisSayisi": 2,
+   "ayetler": [
+    {
+     "sure": 55,
+     "ayet": 27,
+     "sureAdi": "Rahman",
+     "meal": "Ancak, yüce ve cömert olan Rabbinin varlığı bakidir."
+    },
+    {
+     "sure": 55,
+     "ayet": 78,
+     "sureAdi": "Rahman",
+     "meal": "Büyük ve pek cömert olan Rabbinin adı ne yücedir!"
+    }
+   ]
+  },
+  {
+   "sira": 86,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 87,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 3,
+     "ayet": 9,
+     "sureAdi": "Al-i İmran",
+     "meal": "Rabbimiz! Doğrusu geleceği şüphe götürmeyen günde, insanları toplayacak olan Sensin. Şüphesiz ki Allah verdiği sözden caymaz."
+    },
+    {
+     "sure": 4,
+     "ayet": 140,
+     "sureAdi": "Nisa",
+     "meal": "O, size Kitap'da \"Allah'ın ayetlerinin inkar edildiğini ve alaya alındığını işittiğinizde, başka bir söze geçmedikçe, onlarla bir arada oturmayın, yoksa siz de onlar gibi olursunuz\" diye indirdi. Doğrusu Allah münafıkları ve kafirlerin hepsini cehennemde toplayacaktır."
+    },
+    {
+     "sure": 24,
+     "ayet": 62,
+     "sureAdi": "Nur",
+     "meal": "Doğrusu Allah'a ve Peygamberine inanan Müminler, Peygamberle beraber bir işe karar vermek için toplandıklarında, ondan izin almaksızın gitmezler. Senden izin isteyenler, işte onlar, Allah'a ve Peygamberine inananlardır. Bazı işleri için senden izin isterlerse, içlerinden dilediğine izin ver, Allah'tan, onların bağışlanmalarını dile. Allah şüphesiz bağışlar, merhamet eder."
+    }
+   ]
+  },
+  {
+   "sira": 88,
+   "gecisSayisi": 20,
+   "ayetler": [
+    {
+     "sure": 22,
+     "ayet": 64,
+     "sureAdi": "Hac",
+     "meal": "Göklerde olanlar, yerde olanlar O'nundur. Doğrusu Allah müstağnidir, övülmeğe layık olandır."
+    },
+    {
+     "sure": 31,
+     "ayet": 26,
+     "sureAdi": "Lokman",
+     "meal": "Göklerde ve yerde olanlar Allah'ındır. Şüphesiz Allah müstağnidir, övülmeğe layıktır."
+    },
+    {
+     "sure": 35,
+     "ayet": 15,
+     "sureAdi": "Fatır",
+     "meal": "Ey insanlar! Siz Allah'a muhtaçsınız, Allah ise müstağnidir, övülmeğe layık olandır."
+    }
+   ]
+  },
+  {
+   "sira": 89,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 90,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 91,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 92,
+   "gecisSayisi": 0,
+   "ayetler": []
+  },
+  {
+   "sira": 93,
+   "gecisSayisi": 29,
+   "ayetler": [
+    {
+     "sure": 5,
+     "ayet": 16,
+     "sureAdi": "Maide",
+     "meal": "Allah, rızasını gözetenleri onunla, selamet yollarına eriştirir ve onları, izni ile, karanlıklardan aydınlığa çıkarır. Onları doğru yola iletir."
+    },
+    {
+     "sure": 14,
+     "ayet": 5,
+     "sureAdi": "İbrahim",
+     "meal": "And olsun ki Musa'yı ayetlerimizle, \"Milletini karanlıklardan aydınlığa çıkar ve Allah'ın günlerini onlara hatırlat\" diye göndermiştik. Bunlarda, çokça sabreden ve şükreden herkes için dersler vardır."
+    },
+    {
+     "sure": 57,
+     "ayet": 9,
+     "sureAdi": "Hadıd",
+     "meal": "Sizi karanlıklardan aydınlığa çıkarmak için kuluna, apaçık ayetler indiren O'dur. Doğrusu Allah size karşı şefkatlidir, merhametlidir."
+    }
+   ]
+  },
+  {
+   "sira": 94,
+   "gecisSayisi": 10,
+   "ayetler": [
+    {
+     "sure": 7,
+     "ayet": 186,
+     "sureAdi": "Araf",
+     "meal": "Allah'ın saptırdığını yola getirecek yoktur. O, sapanları taşkınlıkları içinde bocalayıp dururlarken bırakır."
+    },
+    {
+     "sure": 39,
+     "ayet": 36,
+     "sureAdi": "Zümer",
+     "meal": "Allah, kuluna yetmez mi? Seni O'ndan başka şeylerle korkutuyorlar. Allah'ın, saptırdığını doğru yola koyacak yoktur."
+    },
+    {
+     "sure": 40,
+     "ayet": 33,
+     "sureAdi": "Mümin",
+     "meal": "\"Arkanıza dönüp kaçacağınız gün Allah'a karşı sizi koruyan bulunmaz. Allah'ın saptırdığını doğru yola getirecek yoktur.\""
+    }
+   ]
+  },
+  {
+   "sira": 95,
+   "gecisSayisi": 2,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 117,
+     "sureAdi": "Bakara",
+     "meal": "Gökleri ve yeri yoktan var eden Allah'tır. O, bir işin olmasını dilerse, ona ancak \"ol\" der ve olur."
+    },
+    {
+     "sure": 6,
+     "ayet": 101,
+     "sureAdi": "Enam",
+     "meal": "O, gökleri ve yeri yoktan yaratandır. Zevcesi olmadan nasıl çocuğu olabilir? Oysa her şeyi O yaratmıştır, her şeyi bilir."
+    }
+   ]
+  },
+  {
+   "sira": 96,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 16,
+     "ayet": 96,
+     "sureAdi": "Nahl",
+     "meal": "Sizde olanlar tükenir ama, Allah katında olanlar sonsuzdur, tükenmez. Sabredenlere ecirlerini, yaptıklarından daha güzeli ile ödeyeceğiz."
+    }
+   ]
+  },
+  {
+   "sira": 97,
+   "gecisSayisi": 1,
+   "ayetler": [
+    {
+     "sure": 2,
+     "ayet": 233,
+     "sureAdi": "Bakara",
+     "meal": "Anneler çocuklarını, emzirmeyi tamamlatmak isteyen baba için, tam iki sene emzirirler. Anaların yiyecek ve giyeceğini uygun bir şekilde sağlamak çocuk kendisinin olan babaya borçtur. Herkese ancak gücü nisbetinde teklifte bulunulur. Ana çocuğundan, çocuk kendisinin olan baba da çocuğundan dolayı zarara sokulmasın. Mirasçıya da aynı şeyi yapmak borçtur. Ana baba aralarında danışarak ve anlaşarak sütten kesmek isterlerse, ikisine de sorumluluk yoktur. Çocuklarınızı sütanneye emzirtmek isterseniz, vereceğinizi örfe uygun bir şekilde öderseniz, size sorumluluk yoktur. Allah'tan sakının, yaptıklarınızı gördüğünü bilin."
+    }
+   ]
+  },
+  {
+   "sira": 98,
+   "gecisSayisi": 3,
+   "ayetler": [
+    {
+     "sure": 11,
+     "ayet": 78,
+     "sureAdi": "Hud",
+     "meal": "Milleti ona koşarak geldiler. Daha önce kötü işler işliyorlardı. \"Ey milletim! İşte bunlar benim kızlarım, onlar sizin için daha temizdir. (size nikahlıyabilirim!) Allah'tan sakının, konuklarımın önünde beni rezil etmeyin. İçinizde aklı başında kimse yok mudur?\" dedi."
+    }
+   ]
+  },
+  {
+   "sira": 99,
+   "gecisSayisi": 0,
+   "ayetler": []
+  }
+ ]
 }
