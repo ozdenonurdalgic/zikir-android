@@ -84,6 +84,10 @@ fun KokGorunum(depo: ZikirDepo) {
             composable(Sekme.GUN.rota) { VirdlerGorunum(depo, nav) }
             composable("gunun-virdi") { GunGorunum(depo, nav) }
             composable("vird") { VirdGorunum(depo, nav) }
+            composable("zen-zikir") { ZenGorunum(depo, nav, ZenKaynagi.ZIKIR) }
+            composable("zen-vird") { ZenGorunum(depo, nav, ZenKaynagi.VIRD) }
+            composable("otomatik-zikir") { OtomatikGorunum(depo, nav, ZenKaynagi.ZIKIR) }
+            composable("otomatik-vird") { OtomatikGorunum(depo, nav, ZenKaynagi.VIRD) }
             composable(Sekme.HEDEFLER.rota) { HedeflerGorunum(depo, nav) }
             composable(Sekme.ISTATISTIK.rota) { IstatistikGorunum(depo) }
             composable("ebced") { EbcedGorunum(depo, nav) }

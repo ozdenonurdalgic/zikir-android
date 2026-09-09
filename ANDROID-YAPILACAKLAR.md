@@ -16,9 +16,9 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 
 | Var (Android'de de bitti) | Yok (iOS'ta var, Android'de yok) |
 |---|---|
-| Sayaç (dokunma / sürükleme) | Zen modu (dalga, uzun basışla çıkış) |
-| Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | Otomatik zikir (metronom) |
-| 7 tema | Hakkında sayfası |
+| Sayaç (dokunma / sürükleme) | Hakkında sayfası |
+| Ebced (kebîr + sagîr, artık kendi ekranı — sekmede değil) | |
+| 7 tema | |
 | Titreşim (3 kademeli yetenek tespiti, bkz. README) | |
 | Günün virdi (gün bazlı, bağımsız zikir listesi) | |
 | İstatistik | |
@@ -29,6 +29,8 @@ Kotlin + Jetpack Compose çevirisi (`996ac82`). O günden bu yana iOS tarafında
 | Hatırlatıcılar (bildirim) | |
 | Vird programları (tesbihat, sabah–akşam ezkârı) — adım adım, otomatik ilerleyen | |
 | Tesbih sesi (sentezlenen tık sesi, `AudioTrack` tabanlı) | |
+| Zen modu (dalga, uzun basışla çıkış) | |
+| Otomatik zikir (metronom) | |
 
 **Önemli mimari fark keşfedildi:** Android'deki "Günün Virdi" (`GunGorunum.kt`)
 iOS'taki eski basit gün-listesiyle aynı — her gün için bağımsız zikirlerin
@@ -283,17 +285,55 @@ eklendi — iOS'taki `onAppear` + `onChange(of: depo.ayarlar)` çiftinin tek
 bir Compose effect'e sadeleşmiş hâli (anahtar olarak bütün `ayarlar`
 kullanılınca hem ilk açılışta hem her ayar değişiminde tetikleniyor).
 
-### 8. Zen modu + Otomatik zikir (metronom)
+### 8. Zen modu + Otomatik zikir (metronom) — bitti (9 Eylül 2026)
 
-İkisi de `Depo/Ritim.swift` (sürükleme yerine `Handler`/coroutine ile
-zamanlama, kaymayı önlemek için her vuruşun bir öncekine eklenmesi) ve ortak
-dalga motoruna (`Gorunum/DalgaAlani.swift` → Compose `Canvas`, yansımalar
-yansıma-görüntüsü yöntemiyle) bağımlı. Tesbih sesinden sonra yapılmalı
-çünkü ikisi de ses+titreşimi aynı anda tetikliyor. Sürekli titreşim
-(zen dalgalarına bağlı) Android'de `VibrationEffect.compose` ile amplitude
-kademeleri üzerinden taklit edilebilir; iOS'taki `hapticIntensityControl`
-gibi ânlık parametre sürme yok, bu yüzden kısa aralıklarla yeni
-`VibrationEffect` göndermek gerekecek.
+`veri/Ritim.kt`: `Depo/Ritim.swift`'in birebir çevirisi. `DispatchSourceTimer`
+yerine bir coroutine döngüsü + `delay()`, ama zamanlama mantığı aynı: her
+vuruşun vakti bir sonraki `delay` süresine değil, **bir önceki vuruşun
+planlanmış mutlak vaktine** (`System.nanoTime()` tabanlı `sonrakiVakitNano`)
+eklenir — tek tek vuruşlarda küçük gecikmeler olsa da yarım saatlik bir
+oturumda kayma birikmez. Hızlanma (`baslat(tempo, varis, hizlanmaSuresi)`)
+geçen süreye göre başlangıç→varış temposu arası doğrusal geçiş.
+
+`gorunum/DalgaAlani.kt`: `Gorunum/DalgaAlani.swift`'in çevirisi — "aynaların
+yöntemi" ile kenar/köşe yansımaları (gerçek dalga denklemi çözülmeden,
+kenara göre simetrik kaynak noktaları azaltılmış genlikle çizilir). SwiftUI'nin
+`TimelineView(.animation(paused:))`'ına karşılık, yalnızca dalga varken çalışan
+bir `LaunchedEffect { while(...) { withFrameNanos{}; ... } }` kare döngüsü
+kullanıldı. **Bilinçli sadeleştirme:** iOS'un birörnek "point" birimi yerine
+burada ham piksel kullanılıyor (dp'ye çevrilmiyor) — fizik/yerleşim
+hesaplarını basitleştiriyor, gözle fark edilir bir sapma yaratmıyor.
+
+`gorunum/ZenGorunum.kt`: sade tam ekran — yalnızca Arapça/okunuş/anlam ve
+sayaç; başlık çubuğu yok. Dokunma tek halka, sürükleme iz halkaları üretiyor.
+SwiftUI'de `DragGesture(minimumDistance:0)` + `simultaneousGesture
+(LongPressGesture)` aynı dokunuşu paylaşabiliyor; Compose karşılığı yok,
+bu yüzden `awaitEachGesture`/`awaitPointerEvent` ile elle yazılmış tek bir
+düşük seviyeli işaretçi döngüsü kullanıldı — süre ve hareket mesafesi buradan
+tap/sürükleme/uzun-basışla-çıkışı ayırt ediyor. Basılı tutunca dolan çıkış
+halkası aynı kare-döngüsü desenini kullanıyor.
+
+`gorunum/OtomatikGorunum.kt`: metronomla kendiliğinden ilerleyen ekran.
+Kontroller dokununca açılan/kapanan bir panelde (Başlat/Durdur, tempo
+kaydırıcısı + "vur" düğmesiyle elle tempo ayarlama — son 5 vuruşun ortalama
+aralığından hesaplanıyor —, ses/titreşim/hızlanma anahtarları, hızlanma
+açıkken varış temposu + süre kaydırıcıları). `ritim.vurus` işleyicisi
+(`vurusIsle`) her vuruşta sesi/titreşimi/dalgayı tetikliyor; vird kaynağında
+adım dolunca **durmaz**, sıradaki adıma geçip sürüyor, yalnızca virdin tamamı
+bitince durur — zikir kaynağında ise hedefe varınca durur.
+
+**İki kaynak** (`ZenKaynagi.ZIKIR` / `ZenKaynagi.VIRD`) Zen ve Otomatik
+ekranları arasında paylaşılıyor — `ZenGorunum.kt`'de tanımlı. `KokGorunum.kt`'ye
+dört sabit rota eklendi (`zen-zikir`, `zen-vird`, `otomatik-zikir`,
+`otomatik-vird` — madde 6'daki `gunun-virdi`/`vird` ayrımıyla aynı desen,
+parametreli tek rota yerine). `SayacGorunum.kt` ve `VirdGorunum.kt`'nin araç
+çubuklarına metronom (→ otomatik) ve dalga (→ zen) düğmeleri eklendi.
+
+Sürekli, şiddeti değişen titreşim (`haptik/Haptik.kt`'ye eklenen
+`dalgaBasla/dalgaSeviyesi/dalgaBitir`) Android'de gerçek bir "canlı genlik
+sürmeli sürekli çalar" API'si olmadığından (iOS CoreHaptics'in aksine), 40 ms
+aralıklarla yeniden tetiklenen kısa `VibrationEffect.createOneShot` darbeleri
+ile taklit ediliyor — bu, ZenGorunum'un kendi çektiği bir döngüde yapılıyor.
 
 ### 9. Hakkında sayfası
 

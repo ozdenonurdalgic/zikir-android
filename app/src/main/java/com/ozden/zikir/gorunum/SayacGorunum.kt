@@ -118,6 +118,12 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { nav.navigate("otomatik-zikir") }) {
+                        Icon(Icons.Filled.Timer, "Otomatik zikir", tint = palet.ikincilMetin)
+                    }
+                    IconButton(onClick = { nav.navigate("zen-zikir") }) {
+                        Icon(Icons.Filled.WaterDrop, "Zen modu", tint = palet.ikincilMetin)
+                    }
                     IconButton(onClick = { nav.navigate("ayarlar") }) {
                         Icon(Icons.Filled.Tune, "Ayarlar", tint = palet.ikincilMetin)
                     }

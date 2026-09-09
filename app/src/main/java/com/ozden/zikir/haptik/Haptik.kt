@@ -318,6 +318,42 @@ class Haptik(baglam: Context) {
         k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1f, 100)
     }
 
+    // -------------------------------------------------------------- dalga
+
+    /**
+     * Zen ekranındaki sürekli, şiddeti anlık değişen dalga titreşimi.
+     *
+     * iOS CoreHaptics'te gerçek bir "sürekli oynatıcı" var: bir kez başlatılıp
+     * şiddeti akıcı biçimde sürülebiliyor (`dalgaSeviyesi` çağrıları arasında
+     * motor kendiliğinden titreşmeye devam ediyor). Android'in `VibrationEffect`
+     * API'sinde bunun birebir karşılığı yok; en yakın taklit, [dalgaSeviyesi]'nin
+     * çağrıldığı her karede (bkz. `ZenGorunum.kt`, ~40 ms'de bir) o anki
+     * şiddette **kısa bir titreşim tetiklemesi** — aralık, tek darbenin
+     * süresinden kısa tutulduğu için darbeler görünürde kesintisiz bir uğultuya
+     * birleşiyor. Genlik kontrolü olmayan cihazlarda (bkz. [Yetenek.TEMEL])
+     * dereceli şiddet zaten anlamsız olduğundan hiçbir şey çalınmıyor.
+     */
+    fun dalgaBasla() {
+        // Android'de ayrı bir "motoru başlat" adımına gerek yok — ilk
+        // [dalgaSeviyesi] çağrısı kendiliğinden titreşimi başlatıyor.
+    }
+
+    /** @param seviye 0…1 arası anlık şiddet. */
+    fun dalgaSeviyesi(seviye: Float) {
+        val v = titresim ?: return
+        if (yetenek != Yetenek.GENLIK && yetenek != Yetenek.KOMPOZISYON) return
+        val genlik = (seviye.coerceIn(0f, 1f) * 255).toInt()
+        if (genlik <= 0) return
+        // Tetikleme aralığından (~40 ms) uzun bir süre veriliyor ki ardışık
+        // darbeler arasında boşluk kalmasın, süreklilik hissi bozulmasın.
+        cal(v, VibrationEffect.createOneShot(60, genlik.coerceIn(1, 255)))
+    }
+
+    fun dalgaBitir() {
+        val v = titresim ?: return
+        runCatching { v.cancel() }
+    }
+
     private fun cal(v: Vibrator, etki: VibrationEffect) {
         runCatching { v.vibrate(etki, nitelikler) }
     }

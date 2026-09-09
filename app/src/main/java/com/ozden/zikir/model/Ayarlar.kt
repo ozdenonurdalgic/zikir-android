@@ -136,5 +136,21 @@ data class Ayarlar(
     /** 0 tek nota … 1 geniş, kümelenmiş kipler — gövdenin dokusu. */
     val sesDoku: Float = 0.6f,
     /** 0 çok kısa … 1 uzun çınlama. */
-    val sesUzunluk: Float = 0.18f
+    val sesUzunluk: Float = 0.18f,
+
+    // Zen modu (bkz. gorunum/ZenGorunum.kt)
+    /** Zen ekranında dalgalar sürerken sürekli, şiddeti değişen titreşim olsun mu. */
+    val zenDalgaTitresimi: Boolean = true,
+
+    // Otomatik zikir / metronom (bkz. gorunum/OtomatikGorunum.kt, veri/Ritim.kt)
+    val otomatikTempo: Float = 60f,
+    val otomatikHizlanma: Boolean = false,
+    val otomatikVarisTempo: Float = 110f,
+    /** Hızlanmanın varış temposuna kaç dakikada ulaşacağı. */
+    val otomatikHizlanmaDakika: Float = 5f,
+    /** Otomatik modda ses çalsın mı. Elle çekerken kullanılan `sesAcik`tan ayrıdır:
+     *  camide yalnız titreşim, araçta yalnız ses istenebilir. */
+    val otomatikSes: Boolean = true,
+    /** Otomatik modda titreşim olsun mu. */
+    val otomatikTitresim: Boolean = true
 )

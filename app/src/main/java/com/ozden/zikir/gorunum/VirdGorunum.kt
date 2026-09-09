@@ -47,9 +47,9 @@ import kotlinx.coroutines.launch
  * varınca bir sonraki adıma geçilir. Sayma etkileşimi [SayacGorunum]'daki ile
  * aynı desen — dokunma/sürükleme, doruk deseni, ayarlar aynı yerden okunur.
  *
- * Ses (Tesbih sesi) ve metronom/zen düğmeleri henüz yok — ANDROID-YAPILACAKLAR.md
- * madde 7/8 bunları ekleyecek; iOS'ta da bu sıraya göre yapıldı çünkü ikisi de
- * burada ses+titreşimi aynı anda tetikliyor.
+ * Araç çubuğundaki metronom düğmesi otomatik zikre (`otomatik-vird`), dalga
+ * düğmesi zen moduna (`zen-vird`) götürür — ikisi de bu virdin adımını
+ * `ZenKaynagi.VIRD` kaynağıyla sürdürür.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -138,6 +138,12 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { nav.navigate("otomatik-vird") }) {
+                        Icon(Icons.Filled.Timer, "Otomatik zikir", tint = palet.ikincilMetin)
+                    }
+                    IconButton(onClick = { nav.navigate("zen-vird") }) {
+                        Icon(Icons.Filled.WaterDrop, "Zen modu", tint = palet.ikincilMetin)
+                    }
                     IconButton(onClick = { adimListesiAcik = true }) {
                         Icon(Icons.AutoMirrored.Filled.List, "Adımlar", tint = palet.ikincilMetin)
                     }
