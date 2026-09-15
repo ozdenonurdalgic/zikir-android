@@ -88,6 +88,8 @@ fun KokGorunum(depo: ZikirDepo) {
             composable(Sekme.ISTATISTIK.rota) { IstatistikGorunum(depo) }
             composable("ebced") { EbcedGorunum(depo, nav) }
             composable("hatirlaticilar") { HatirlaticilarGorunum(depo, nav) }
+            composable("zen-zikir") { ZenGorunum(depo, nav, ZenKaynagi.ZIKIR) }
+            composable("zen-vird") { ZenGorunum(depo, nav, ZenKaynagi.VIRD) }
             composable("ayarlar") { AyarlarGorunum(depo, nav) }
             composable("hakkinda") { HakkindaGorunum(nav) }
             composable("detay/{id}") { girdi ->

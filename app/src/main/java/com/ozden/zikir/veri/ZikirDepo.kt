@@ -43,6 +43,9 @@ private data class DiskVerisi(
     val favoriler: List<String> = emptyList(),
     val seciliZikirID: String = "temel-subhanallah",
     val ozelHedefler: Map<String, Int> = emptyMap(),
+    /** Düz hedef listesi. */
+    val hedefler: List<Hedef> = emptyList(),
+    /** Eski biçim; yalnızca okunup düz listeye taşınır. */
     val hedefKlasorleri: List<HedefKlasoru> = emptyList(),
     val hatirlaticilar: List<Hatirlatici> = emptyList(),
     val virdDurumu: VirdDurumu = VirdDurumu(),
@@ -96,7 +99,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     var favoriler by mutableStateOf(emptySet<String>()); private set
     var seciliZikirID by mutableStateOf("temel-subhanallah"); private set
     var ozelHedefler by mutableStateOf(emptyMap<String, Int>()); private set
-    var hedefKlasorleri by mutableStateOf(emptyList<HedefKlasoru>()); private set
+    var hedefler by mutableStateOf(emptyList<Hedef>()); private set
     var hatirlaticilar by mutableStateOf(emptyList<Hatirlatici>()); private set
     var virdDurumu by mutableStateOf(VirdDurumu()); private set
     var virdTamamlananGunler by mutableStateOf(emptySet<String>()); private set
@@ -245,34 +248,21 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         }
     }
 
-    fun klasorEkle(ad: String, simge: String) {
-        hedefKlasorleri = hedefKlasorleri + HedefKlasoru(ad = ad, simge = simge)
-        kaydetHemen()
-    }
-
-    fun klasorSil(klasorID: String) {
-        hedefKlasorleri = hedefKlasorleri.filterNot { it.id == klasorID }
-        kaydetHemen()
-    }
-
-    fun klasorAdiDegistir(klasorID: String, yeniAd: String) {
-        hedefKlasorleri = hedefKlasorleri.map { if (it.id == klasorID) it.copy(ad = yeniAd) else it }
+    fun hedefEkle(zikirID: String, adet: Int, duzen: HedefDuzeni) {
+        hedefler = hedefler + Hedef(zikirID = zikirID, adet = adet, duzen = duzen)
         kaydetGecikmeli()
     }
 
-    fun hedefEkle(klasorID: String, zikirID: String, adet: Int, duzen: HedefDuzeni) {
-        hedefKlasorleri = hedefKlasorleri.map {
-            if (it.id == klasorID) it.copy(hedefler = it.hedefler + Hedef(zikirID = zikirID, adet = adet, duzen = duzen))
-            else it
-        }
-        kaydetHemen()
+    fun hedefSil(hedefID: String) {
+        hedefler = hedefler.filterNot { it.id == hedefID }
+        kaydetGecikmeli()
     }
 
-    fun hedefSil(klasorID: String, hedefID: String) {
-        hedefKlasorleri = hedefKlasorleri.map {
-            if (it.id == klasorID) it.copy(hedefler = it.hedefler.filterNot { h -> h.id == hedefID }) else it
+    fun hedefGuncelle(hedefID: String, adet: Int, duzen: HedefDuzeni) {
+        hedefler = hedefler.map {
+            if (it.id == hedefID) it.copy(adet = adet, duzen = duzen) else it
         }
-        kaydetHemen()
+        kaydetGecikmeli()
     }
 
     // ---------------------------------------------------------------- hatırlatıcılar
@@ -603,7 +593,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         favoriler = disk.favoriler.toSet()
         seciliZikirID = disk.seciliZikirID
         ozelHedefler = disk.ozelHedefler
-        hedefKlasorleri = disk.hedefKlasorleri
+        // Eski klasörlü kayıtlar düz listeye taşınır; klasör katmanı kaldırıldı.
+        hedefler = disk.hedefler + disk.hedefKlasorleri.flatMap { it.hedefler }
         hatirlaticilar = disk.hatirlaticilar
         virdDurumu = disk.virdDurumu
         virdTamamlananGunler = disk.virdTamamlananGunler.toSet()
@@ -619,7 +610,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         favoriler = favoriler.toList(),
         seciliZikirID = seciliZikirID,
         ozelHedefler = ozelHedefler,
-        hedefKlasorleri = hedefKlasorleri,
+        hedefler = hedefler,
         hatirlaticilar = hatirlaticilar,
         virdDurumu = virdDurumu,
         virdTamamlananGunler = virdTamamlananGunler.toList()
@@ -669,7 +660,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             gunSayisi = disk.gunlukler.size,
             favoriSayisi = disk.favoriler.size,
             kendiZikirSayisi = disk.kullaniciZikirleri.size,
-            hedefSayisi = disk.hedefKlasorleri.sumOf { it.hedefler.size },
+            hedefSayisi = disk.hedefler.size + disk.hedefKlasorleri.sumOf { it.hedefler.size },
             hatirlaticiSayisi = disk.hatirlaticilar.size,
             virdGunSayisi = disk.virdTamamlananGunler.size
         )
@@ -722,16 +713,10 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             yerel.copy(zikirIDleri = (yerel.zikirIDleri + gelen.zikirIDleri).distinct())
         }
 
-        // Hedef klasörleri: kimliği eşleşen klasörlerin hedefleri birleştirilir
-        // (hedef kimliğine göre tekilleştirilir), eşleşmeyen klasörler olduğu
-        // gibi eklenir.
-        val mevcutKlasorIDleri = hedefKlasorleri.map { it.id }.toSet()
-        val guncellenmisKlasorler = hedefKlasorleri.map { yerel ->
-            val gelen = disk.hedefKlasorleri.firstOrNull { it.id == yerel.id } ?: return@map yerel
-            val mevcutHedefIDleri = yerel.hedefler.map { it.id }.toSet()
-            yerel.copy(hedefler = yerel.hedefler + gelen.hedefler.filter { it.id !in mevcutHedefIDleri })
-        }
-        hedefKlasorleri = guncellenmisKlasorler + disk.hedefKlasorleri.filter { it.id !in mevcutKlasorIDleri }
+        // Hedefler: kimliğe göre eksik olanlar eklenir.
+        val mevcutHedefIDleri = hedefler.map { it.id }.toSet()
+        val gelenHedefler = disk.hedefler + disk.hedefKlasorleri.flatMap { it.hedefler }
+        hedefler = hedefler + gelenHedefler.filter { it.id !in mevcutHedefIDleri }
 
         // Hatırlatıcılar: kimliği eşleşen bu cihazdaki hâliyle kalır (birleştirme
         // geçmişi kurtarmak içindir, cihazdaki hatırlatma ayarlarının üzerine

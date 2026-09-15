@@ -140,6 +140,9 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { nav.navigate("zen-vird") }) {
+                        Icon(Icons.Filled.WaterDrop, "Zen modu", tint = palet.ikincilMetin)
+                    }
                     IconButton(onClick = { adimListesiAcik = true }) {
                         Icon(Icons.AutoMirrored.Filled.List, "Adımlar", tint = palet.ikincilMetin)
                     }

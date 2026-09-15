@@ -27,265 +27,249 @@ import com.ozden.zikir.model.*
 import com.ozden.zikir.veri.ZikirDepo
 
 /**
- * Klasör simgeleri sabit küçük bir anahtar kümesi ("hedef", "ay" …) olarak
- * saklanıyor — iOS'taki SF Symbol adı yaklaşımının Android karşılığı. Yeni
- * bir simge eklemek burada tek satır.
+ * Hedeflerim — **zaman hedefleri**.
+ *
+ * Buradaki hedef, zikrin kendi `hedef` alanından farklıdır: oradaki bir
+ * *oturumun* hedefidir (33 çek, sayaç başa dönsün), buradaki *dönem*
+ * hedefidir — "günde 100", "haftada 500".
+ *
+ * İlerleme için ayrı bir sayaç tutulmaz: zaten kaydedilen günlük toplamlar
+ * dönemin takvim sınırları içinde toplanır ([ZikirDepo.donemToplami]).
+ * Böylece zikri nereden çekersen çek — sayaç, vird, zen — hedefe işler.
+ *
+ * Klasör katmanı kaldırıldı; hedefler tek düz liste. Eski klasörlü kayıtlar
+ * yüklenirken düzleştiriliyor (bkz. `ZikirDepo.uygula`).
  */
-private val simgeSecenekleri = listOf(
-    "hedef" to Icons.Filled.TrackChanges,
-    "ay" to Icons.Filled.NightsStay,
-    "kitap" to Icons.Filled.MenuBook,
-    "kalp" to Icons.Filled.Favorite,
-    "yildiz" to Icons.Filled.Star,
-    "gunes" to Icons.Filled.WbSunny
-)
-
-private fun simgeCoz(anahtar: String): ImageVector =
-    simgeSecenekleri.firstOrNull { it.first == anahtar }?.second ?: Icons.Filled.TrackChanges
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HedeflerGorunum(depo: ZikirDepo, nav: NavHostController) {
     val palet = LocalPalet.current
-    var ekleMenusu by remember { mutableStateOf(false) }
-    var klasorEkleAcik by remember { mutableStateOf(false) }
+
+    var hedefEkleAcik by remember { mutableStateOf(false) }
     var yeniZikirAcik by remember { mutableStateOf(false) }
-    var hedefEkleKlasoru by remember { mutableStateOf<HedefKlasoru?>(null) }
-    var silinecekKlasor by remember { mutableStateOf<HedefKlasoru?>(null) }
+    var silinecek by remember { mutableStateOf<Hedef?>(null) }
+    var duzenlenen by remember { mutableStateOf<Hedef?>(null) }
 
     Scaffold(
-        containerColor = palet.listeZemini,
+        containerColor = palet.zemin,
         topBar = {
             TopAppBar(
                 title = { Text("Hedeflerim", color = palet.metin) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.listeZemini),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.zemin),
                 actions = {
-                    Box {
-                        IconButton(onClick = { ekleMenusu = true }) {
-                            Icon(Icons.Filled.Add, "Ekle", tint = palet.vurgu)
-                        }
-                        DropdownMenu(ekleMenusu, { ekleMenusu = false }) {
-                            DropdownMenuItem(
-                                text = { Text("Yeni klasör") },
-                                leadingIcon = { Icon(Icons.Filled.CreateNewFolder, null) },
-                                onClick = { ekleMenusu = false; klasorEkleAcik = true }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Yeni zikir") },
-                                leadingIcon = { Icon(Icons.Filled.Edit, null) },
-                                onClick = { ekleMenusu = false; yeniZikirAcik = true }
-                            )
-                        }
+                    IconButton(onClick = { hedefEkleAcik = true }) {
+                        Icon(Icons.Filled.Add, "Hedef ekle", tint = palet.metin)
                     }
                 }
             )
         }
     ) { icBosluk ->
-        if (depo.hedefKlasorleri.isEmpty()) {
-            Box(Modifier.padding(icBosluk).fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Filled.TrackChanges, null, tint = palet.ucuncuMetin, modifier = Modifier.size(40.dp))
-                    Spacer(Modifier.height(10.dp))
-                    Text("Henüz hedef klasörün yok.", color = palet.ikincilMetin, fontSize = 14.sp)
-                    Spacer(Modifier.height(4.dp))
-                    TextButton(onClick = { klasorEkleAcik = true }) { Text("Klasör oluştur") }
-                }
+        if (depo.hedefler.isEmpty()) {
+            Column(
+                Modifier.fillMaxSize().padding(icBosluk).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(Icons.Filled.TrackChanges, null, tint = palet.ucuncuMetin,
+                     modifier = Modifier.size(40.dp))
+                Spacer(Modifier.height(12.dp))
+                Text("Henüz hedef yok.", color = palet.ikincilMetin, fontSize = 15.sp)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Bir zikir için dönem hedefi koy: günde 100, haftada 500 gibi. " +
+                    "İlerleme zikri nereden çekersen çek işler.",
+                    color = palet.ucuncuMetin, fontSize = 13.sp, textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = { hedefEkleAcik = true }) { Text("Hedef ekle") }
             }
         } else {
             LazyColumn(
-                Modifier.padding(icBosluk).fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                Modifier.fillMaxSize().padding(icBosluk),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(depo.hedefKlasorleri, key = { it.id }) { klasor ->
-                    HedefKlasoruKarti(
-                        depo = depo, klasor = klasor,
-                        onHedefTikla = { hedef ->
-                            depo.seciliyiDegistir(hedef.zikirID); depo.haptik.secim()
-                            nav.navigate("sayac") { popUpTo("sayac") { inclusive = true } }
+                items(depo.hedefler, key = { it.id }) { hedef ->
+                    HedefSatiri(
+                        depo = depo,
+                        hedef = hedef,
+                        onTikla = {
+                            depo.zikir(hedef.zikirID)?.let {
+                                depo.seciliyiDegistir(it.id); depo.haptik.secim()
+                                nav.navigate("sayac")
+                            }
                         },
-                        onHedefSil = { hedef -> depo.hedefSil(klasor.id, hedef.id) },
-                        onHedefEkle = { hedefEkleKlasoru = klasor },
-                        onKlasorSil = { silinecekKlasor = klasor }
+                        onDuzenle = { duzenlenen = hedef },
+                        onSil = { silinecek = hedef }
                     )
                 }
-                item { Spacer(Modifier.height(16.dp)) }
             }
         }
     }
 
-    if (klasorEkleAcik) {
-        KlasorEkleSayfasi(onKapat = { klasorEkleAcik = false }) { ad, simge ->
-            depo.klasorEkle(ad, simge); klasorEkleAcik = false
+    if (hedefEkleAcik) {
+        HedefEkleSayfasi(
+            depo = depo,
+            onKapat = { hedefEkleAcik = false },
+            onYeniZikir = { hedefEkleAcik = false; yeniZikirAcik = true }
+        ) { zikirID, adet, duzen ->
+            depo.hedefEkle(zikirID, adet, duzen)
+            hedefEkleAcik = false
         }
     }
 
     if (yeniZikirAcik) {
-        YeniZikirSayfasi(depo, onKapat = { yeniZikirAcik = false })
+        // Yeni zikir eklendikten sonra hedef sayfası yeniden açılıyor ki
+        // kullanıcı az önce eklediği zikri hemen seçebilsin.
+        YeniZikirSayfasi(depo, onKapat = { yeniZikirAcik = false; hedefEkleAcik = true })
     }
 
-    hedefEkleKlasoru?.let { klasor ->
-        HedefEkleSayfasi(depo, onKapat = { hedefEkleKlasoru = null }) { zikirID, adet, duzen ->
-            depo.hedefEkle(klasor.id, zikirID, adet, duzen)
-            hedefEkleKlasoru = null
+    duzenlenen?.let { hedef ->
+        HedefEkleSayfasi(
+            depo = depo,
+            duzenlenen = hedef,
+            onKapat = { duzenlenen = null },
+            onYeniZikir = {}
+        ) { _, adet, duzen ->
+            depo.hedefGuncelle(hedef.id, adet, duzen)
+            duzenlenen = null
         }
     }
 
-    silinecekKlasor?.let { klasor ->
+    silinecek?.let { hedef ->
+        val zikir = depo.zikir(hedef.zikirID)
         AlertDialog(
-            onDismissRequest = { silinecekKlasor = null },
-            title = { Text("\"${klasor.ad}\" klasörünü sil") },
-            text = { Text("İçindeki bütün hedefler silinir. Zikirlerin ve sayaçların kendisi etkilenmez.") },
-            confirmButton = {
-                TextButton(onClick = { depo.klasorSil(klasor.id); silinecekKlasor = null }) { Text("Sil") }
+            onDismissRequest = { silinecek = null },
+            title = { Text("Hedefi sil") },
+            text = {
+                Text("\"${zikir?.okunus ?: hedef.zikirID}\" için ${hedef.duzen.kisaBaslik}de " +
+                     "${hedef.adet} hedefi silinecek. Zikrin kendisi ve sayaçlar etkilenmez.")
             },
-            dismissButton = { TextButton(onClick = { silinecekKlasor = null }) { Text("Vazgeç") } }
+            confirmButton = {
+                TextButton(onClick = { depo.hedefSil(hedef.id); silinecek = null }) { Text("Sil") }
+            },
+            dismissButton = { TextButton(onClick = { silinecek = null }) { Text("Vazgeç") } }
         )
     }
 }
 
 @Composable
-private fun HedefKlasoruKarti(
+private fun HedefSatiri(
     depo: ZikirDepo,
-    klasor: HedefKlasoru,
-    onHedefTikla: (Hedef) -> Unit,
-    onHedefSil: (Hedef) -> Unit,
-    onHedefEkle: () -> Unit,
-    onKlasorSil: () -> Unit
+    hedef: Hedef,
+    onTikla: () -> Unit,
+    onDuzenle: () -> Unit,
+    onSil: () -> Unit
 ) {
     val palet = LocalPalet.current
+    val zikir = depo.zikir(hedef.zikirID)
+    val toplam = depo.donemToplami(hedef.zikirID, hedef.duzen)
+    val oran = if (hedef.adet > 0) (toplam.toFloat() / hedef.adet).coerceIn(0f, 1f) else 0f
+    val tamam = toplam >= hedef.adet
+
     Column(
-        Modifier.fillMaxWidth().background(palet.satirZemini, RoundedCornerShape(16.dp)).padding(vertical = 6.dp)
+        Modifier.fillMaxWidth()
+            .background(palet.satirZemini, RoundedCornerShape(16.dp))
+            .clickable { onTikla() }
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(simgeCoz(klasor.simge), null, tint = palet.vurgu, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                klasor.ad, color = palet.metin, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = onHedefEkle) { Icon(Icons.Filled.Add, "Hedef ekle", tint = palet.ikincilMetin) }
-            IconButton(onClick = onKlasorSil) { Icon(Icons.Filled.DeleteOutline, "Klasörü sil", tint = palet.ucuncuMetin) }
-        }
-
-        if (klasor.hedefler.isEmpty()) {
-            Text(
-                "Bu klasörde henüz hedef yok.", fontSize = 13.sp, color = palet.ikincilMetin,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-            )
-        } else {
-            klasor.hedefler.forEach { hedef ->
-                val zikir = depo.zikir(hedef.zikirID)
-                val toplam = depo.donemToplami(hedef.zikirID, hedef.duzen)
-                val oran = if (hedef.adet > 0) (toplam.toFloat() / hedef.adet).coerceIn(0f, 1f) else 0f
-                Row(
-                    Modifier.fillMaxWidth().clickable { onHedefTikla(hedef) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(zikir?.okunus ?: "Silinmiş zikir", color = palet.metin, fontSize = 14.sp)
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = { oran },
-                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
-                            color = if (oran >= 1f) Color(0xFF4CAF50) else palet.vurgu,
-                            trackColor = palet.dolgu
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            "$toplam / ${hedef.adet} · ${hedef.duzen.baslik.lowercase()}",
-                            fontSize = 11.sp, color = palet.ikincilMetin
-                        )
-                    }
-                    IconButton(onClick = { onHedefSil(hedef) }) {
-                        Icon(Icons.Filled.Close, "Hedefi sil", tint = palet.ucuncuMetin, modifier = Modifier.size(18.dp))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun KlasorEkleSayfasi(onKapat: () -> Unit, onKaydet: (String, String) -> Unit) {
-    val palet = LocalPalet.current
-    var ad by remember { mutableStateOf("") }
-    var simge by remember { mutableStateOf("hedef") }
-
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text("Yeni klasör") },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = ad, onValueChange = { ad = it },
-                    placeholder = { Text("Örn. Sabah virdim") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    zikir?.okunus ?: hedef.zikirID,
+                    color = palet.metin, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                    maxLines = 1
                 )
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    simgeSecenekleri.forEach { (anahtar, ikon) ->
-                        val secili = simge == anahtar
-                        Box(
-                            Modifier.size(40.dp).clip(CircleShape)
-                                .background(if (secili) palet.vurgu else palet.dolgu)
-                                .clickable { simge = anahtar },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(ikon, null, tint = if (secili) Color.White else palet.ikincilMetin,
-                                modifier = Modifier.size(20.dp))
-                        }
-                    }
-                }
+                Text(
+                    "${hedef.duzen.baslik} · ${hedef.adet}",
+                    color = palet.ikincilMetin, fontSize = 12.sp
+                )
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { if (ad.isNotBlank()) onKaydet(ad.trim(), simge) },
-                enabled = ad.isNotBlank()
-            ) { Text("Oluştur") }
-        },
-        dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } }
-    )
+            Text(
+                "$toplam / ${hedef.adet}",
+                color = if (tamam) Color(0xFF4CAF50) else palet.vurgu,
+                fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+            )
+            IconButton(onClick = onDuzenle) {
+                Icon(Icons.Filled.Edit, "Düzenle", tint = palet.ucuncuMetin,
+                     modifier = Modifier.size(18.dp))
+            }
+            IconButton(onClick = onSil) {
+                Icon(Icons.Filled.DeleteOutline, "Sil", tint = palet.ucuncuMetin,
+                     modifier = Modifier.size(18.dp))
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        LinearProgressIndicator(
+            progress = { oran },
+            color = if (tamam) Color(0xFF4CAF50) else palet.vurgu,
+            trackColor = palet.dolgu,
+            modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp))
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HedefEkleSayfasi(
     depo: ZikirDepo,
+    duzenlenen: Hedef? = null,
     onKapat: () -> Unit,
+    onYeniZikir: () -> Unit,
     onEkle: (String, Int, HedefDuzeni) -> Unit
 ) {
     val palet = LocalPalet.current
-    var seciliZikir by remember { mutableStateOf<Zikir?>(null) }
+    val duzenleme = duzenlenen != null
+
+    // Düzenlemede zikir değişmez: hedefin kimliği zikre bağlı ve ilerleme o
+    // zikrin geçmiş toplamlarından okunuyor. Zikri değiştirmek istiyorsa
+    // hedefi silip yenisini kurması daha dürüst bir davranış.
+    var seciliZikir by remember { mutableStateOf(duzenlenen?.let { depo.zikir(it.zikirID) }) }
     var zikirSeciciAcik by remember { mutableStateOf(false) }
-    var duzen by remember { mutableStateOf(HedefDuzeni.GUN) }
-    var adet by remember { mutableIntStateOf(33) }
+    var duzen by remember { mutableStateOf(duzenlenen?.duzen ?: HedefDuzeni.GUN) }
+    var adet by remember { mutableIntStateOf(duzenlenen?.adet ?: 33) }
 
     ModalBottomSheet(onDismissRequest = onKapat, containerColor = palet.zemin) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Text(
-                "Yeni hedef", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = palet.metin,
+                if (duzenleme) "Hedefi düzenle" else "Yeni hedef",
+                fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = palet.metin,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+            Text(
+                "Dönem hedefi — zikrin kendi hedefinden ayrıdır.",
+                fontSize = 12.sp, color = palet.ucuncuMetin,
                 modifier = Modifier.padding(bottom = 14.dp)
             )
 
             Row(
-                Modifier.fillMaxWidth().clickable { zikirSeciciAcik = true }
+                Modifier.fillMaxWidth()
+                    .then(if (duzenleme) Modifier else Modifier.clickable { zikirSeciciAcik = true })
                     .background(palet.satirZemini, RoundedCornerShape(12.dp)).padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    seciliZikir?.okunus ?: "Zikir seç",
-                    color = if (seciliZikir == null) palet.ikincilMetin else palet.metin
+                    seciliZikir?.okunus ?: duzenlenen?.zikirID ?: "Zikir seç",
+                    color = when {
+                        duzenleme -> palet.ikincilMetin
+                        seciliZikir == null -> palet.ikincilMetin
+                        else -> palet.metin
+                    }
                 )
-                Icon(Icons.Filled.ChevronRight, null, tint = palet.ucuncuMetin)
+                if (!duzenleme) Icon(Icons.Filled.ChevronRight, null, tint = palet.ucuncuMetin)
+            }
+
+            if (!duzenleme) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth().clickable { onYeniZikir() }.padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(Icons.Filled.Add, null, tint = palet.vurgu, modifier = Modifier.size(16.dp))
+                    Text("Listede yoksa yeni zikir ekle", color = palet.vurgu, fontSize = 13.sp)
+                }
             }
 
             Spacer(Modifier.height(18.dp))
@@ -304,30 +288,40 @@ private fun HedefEkleSayfasi(
             Spacer(Modifier.height(18.dp))
             Text("Adet", fontSize = 13.sp, color = palet.ikincilMetin)
             Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                IconButton(onClick = { adet = (adet - 1).coerceAtLeast(1) }) { Icon(Icons.Filled.Remove, null) }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                IconButton(onClick = { adet = (adet - 1).coerceAtLeast(1) }) {
+                    Icon(Icons.Filled.Remove, "Azalt", tint = palet.metin)
+                }
                 Text(
                     "$adet", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = palet.metin,
                     textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 48.dp)
                 )
-                IconButton(onClick = { adet += 1 }) { Icon(Icons.Filled.Add, null) }
+                IconButton(onClick = { adet += 1 }) {
+                    Icon(Icons.Filled.Add, "Artır", tint = palet.metin)
+                }
             }
             Spacer(Modifier.height(8.dp))
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf(33, 99, 100, 300, 1000).forEach { on ->
+                listOf(33, 99, 100, 300, 500, 1000).forEach { on ->
                     FilterChip(selected = adet == on, onClick = { adet = on }, label = { Text("$on") })
                 }
             }
 
             Spacer(Modifier.height(22.dp))
             Button(
-                onClick = { seciliZikir?.let { onEkle(it.id, adet, duzen) } },
-                enabled = seciliZikir != null && adet > 0,
+                onClick = {
+                    val id = seciliZikir?.id ?: duzenlenen?.zikirID
+                    if (id != null) onEkle(id, adet, duzen)
+                },
+                enabled = (seciliZikir != null || duzenleme) && adet > 0,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Ekle") }
+            ) { Text(if (duzenleme) "Kaydet" else "Ekle") }
         }
     }
 

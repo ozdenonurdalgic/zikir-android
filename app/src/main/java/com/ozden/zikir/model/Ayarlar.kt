@@ -35,11 +35,11 @@ enum class SaymaModu {
  */
 @Serializable
 enum class TitresimSiddeti {
-    KAPALI, COK_HAFIF, HAFIF, ORTA, GUCLU, AGIR;
+    KAPALI, COK_HAFIF, HAFIF, ORTA, GUCLU, AGIR, SARSICI;
 
     val baslik: String get() = when (this) {
         KAPALI -> "Kapalı"; COK_HAFIF -> "Çok hafif"; HAFIF -> "Hafif"
-        ORTA -> "Orta"; GUCLU -> "Güçlü"; AGIR -> "Ağır"
+        ORTA -> "Orta"; GUCLU -> "Güçlü"; AGIR -> "Ağır"; SARSICI -> "Sarsıcı"
     }
 
     val aciklama: String get() = when (this) {
@@ -49,18 +49,19 @@ enum class TitresimSiddeti {
         ORTA      -> "Dolgun, dengeli vuruş."
         GUCLU     -> "Kalın ve tok."
         AGIR      -> "Derin, ağırlığı hissedilen vuruş — tespih tanesi gibi."
+        SARSICI   -> "Cihazın verebildiği en güçlü vuruş: tam genlik, uzun gövde, arka arkaya pekiştirme. Varsayılan budur."
     }
 
     /** Vuruş gücü (0..1) — ilkel ölçeği ve genlik hesabı bundan türer. */
     val yogunluk: Float get() = when (this) {
         KAPALI -> 0f; COK_HAFIF -> 0.30f; HAFIF -> 0.52f
-        ORTA -> 0.74f; GUCLU -> 0.92f; AGIR -> 1f
+        ORTA -> 0.74f; GUCLU -> 0.92f; AGIR -> 1f; SARSICI -> 1f
     }
 
     /** Genlikli dalga yolunda kullanılacak süre (ms). Ağırlaştıkça uzar. */
     val sureMs: Long get() = when (this) {
         KAPALI -> 0L; COK_HAFIF -> 8L; HAFIF -> 12L
-        ORTA -> 18L; GUCLU -> 26L; AGIR -> 38L
+        ORTA -> 18L; GUCLU -> 26L; AGIR -> 38L; SARSICI -> 55L
     }
 
     /** 0..255 genlik karşılığı. */
@@ -107,7 +108,8 @@ data class Ayarlar(
     val suruklemeCoklu: Boolean = false,
 
     // Titreşim
-    val vurusTitresimi: TitresimSiddeti = TitresimSiddeti.ORTA,
+    /** Varsayılan en üst kademe: cihaz ne veriyorsa o kullanılsın. */
+    val vurusTitresimi: TitresimSiddeti = TitresimSiddeti.SARSICI,
     val dorukDeseni: DorukDeseni = DorukDeseni.CIFT_VURUS,
     /** Kaç zikirde bir doruk sayılsın (0 = kapalı). */
     val dorukAraligi: Int = 33,

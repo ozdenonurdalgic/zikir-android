@@ -27,7 +27,15 @@ enum class HedefDuzeni {
         }
 }
 
-/** Bir klasördeki tek bir hedef: bir zikir + adet + dönem. */
+/**
+ * Tek bir zaman hedefi: bir zikir + adet + dönem.
+ *
+ * **Zikrin kendi `hedef` alanından farklıdır.** Oradaki hedef bir *oturumun*
+ * hedefidir (33 çek, sonra sayaç başa döner). Buradaki ise *dönem* hedefidir:
+ * "günde 100", "haftada 500". İlerleme ayrı bir sayaçla değil, zaten tutulan
+ * günlük toplamlardan hesaplanır (bkz. `ZikirDepo.donemToplami`) — böylece
+ * zikri nereden çekersen çek (sayaç, vird, zen) hedefe işler.
+ */
 @Serializable
 data class Hedef(
     val id: String = UUID.randomUUID().toString(),
@@ -37,9 +45,9 @@ data class Hedef(
 )
 
 /**
- * Düzenli çekilmek istenen zikirlerin tutulduğu klasör. `simge` sabit bir
- * küçük anahtar kümesinden biri — `HedeflerGorunum`'daki `simgeEslesmesi`
- * bunu bir `ImageVector`'e çeviriyor.
+ * **Eski biçim.** Hedefler bir zamanlar klasörlere bölünüyordu; klasör katmanı
+ * kaldırıldı. Bu sınıf yalnızca eski kayıtları okuyup düz listeye taşımak için
+ * duruyor — yeni kayıtlarda kullanılmaz (bkz. `ZikirDepo.uygula`).
  */
 @Serializable
 data class HedefKlasoru(

@@ -257,9 +257,34 @@ class Haptik(baglam: Context) {
                     k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.8f, 18)
                 }
             }
+            TitresimSiddeti.SARSICI -> {
+                // Cihazın verebildiği tavan: tok gövde + arka arkaya tam güç
+                // pekiştirme. Tek bir darbede yoğunluğun tavanı 1,0'dır;
+                // "daha güçlü" istendiğinde artırılacak başka bir sayı yoktur.
+                // Gücü asıl veren, motoru birkaç on milisaniye arayla arka
+                // arkaya sürmektir: kulak tek vuruş duyar, el ağırlığı belirgin
+                // biçimde daha fazla hisseder.
+                if (tokIlkellerVar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    sarsiciGovdesi(k)
+                } else {
+                    k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f)
+                    k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f, 16)
+                    k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f, 32)
+                }
+            }
             TitresimSiddeti.KAPALI -> Unit
         }
         return k.compose()
+    }
+
+    /** SARSICI'nın tok ilkelli gövdesi. API 31'e özgü ilkeller ayrı
+     *  fonksiyonda tutuluyor ki Lint'in NewApi denetimi tatmin olsun. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun sarsiciGovdesi(k: VibrationEffect.Composition) {
+        k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1f)
+        k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, 1f, 14)
+        k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1f, 28)
+        k.addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, 1f, 44)
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -333,26 +358,41 @@ class Haptik(baglam: Context) {
      * birleşiyor. Genlik kontrolü olmayan cihazlarda (bkz. [Yetenek.TEMEL])
      * dereceli şiddet zaten anlamsız olduğundan hiçbir şey çalınmıyor.
      */
-    fun dalgaBasla() {
-        // Android'de ayrı bir "motoru başlat" adımına gerek yok — ilk
-        // [dalgaSeviyesi] çağrısı kendiliğinden titreşimi başlatıyor.
+    /**
+     * Bir dalga kenara çarptı — tek, ayrık bir darbe.
+     *
+     * @param guc 0…1; dalganın o andaki enerjisi. Zayıf çarpmalar hiç
+     *   çalınmaz, güçlüler motoru tam sürer.
+     *
+     * Önceki hâl sürekli şiddet sürmeye çalışıyordu: her karede (~40 ms)
+     * `vibrate()` çağrılıyordu. Her çağrı çalmakta olan titreşimi kesip
+     * yeniden başlattığı için motor kurulamıyor, üstelik sistem bu sıklıktaki
+     * istekleri kısabiliyordu — sonuçta hiç hissedilmiyordu. Ayrık darbe
+     * Android'in iyi yaptığı şey.
+     */
+    fun dalgaCarpmasi(guc: Float) {
+        val v = titresim ?: return
+        val g = guc.coerceIn(0f, 1f)
+        if (g < 0.12f) return
+
+        val simdi = System.currentTimeMillis()
+        // Aynı anda birkaç dalga birden çarpabiliyor; hepsini çalmak motoru
+        // boğar ve tek bir bulanık uğultuya dönüşür.
+        if (simdi - sonDalgaCarpmasi < 45) return
+        sonDalgaCarpmasi = simdi
+
+        val genlik = (60 + 195 * g).toInt().coerceIn(1, 255)
+        val sure = (14 + 26 * g).toLong()
+        when (yetenek) {
+            Yetenek.KOMPOZISYON, Yetenek.GENLIK ->
+                cal(v, VibrationEffect.createOneShot(sure, genlik))
+            Yetenek.TEMEL ->
+                cal(v, VibrationEffect.createOneShot(sure, VibrationEffect.DEFAULT_AMPLITUDE))
+            Yetenek.YOK -> {}
+        }
     }
 
-    /** @param seviye 0…1 arası anlık şiddet. */
-    fun dalgaSeviyesi(seviye: Float) {
-        val v = titresim ?: return
-        if (yetenek != Yetenek.GENLIK && yetenek != Yetenek.KOMPOZISYON) return
-        val genlik = (seviye.coerceIn(0f, 1f) * 255).toInt()
-        if (genlik <= 0) return
-        // Tetikleme aralığından (~40 ms) uzun bir süre veriliyor ki ardışık
-        // darbeler arasında boşluk kalmasın, süreklilik hissi bozulmasın.
-        cal(v, VibrationEffect.createOneShot(60, genlik.coerceIn(1, 255)))
-    }
-
-    fun dalgaBitir() {
-        val v = titresim ?: return
-        runCatching { v.cancel() }
-    }
+    private var sonDalgaCarpmasi = 0L
 
     private fun cal(v: Vibrator, etki: VibrationEffect) {
         runCatching { v.vibrate(etki, nitelikler) }

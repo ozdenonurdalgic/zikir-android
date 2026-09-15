@@ -136,6 +136,9 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                             tint = if (zikir.id == "temel-serbest") palet.vurgu else palet.ikincilMetin
                         )
                     }
+                    IconButton(onClick = { nav.navigate("zen-zikir") }) {
+                        Icon(Icons.Filled.WaterDrop, "Zen modu", tint = palet.ikincilMetin)
+                    }
                     IconButton(onClick = { nav.navigate("ayarlar") }) {
                         Icon(Icons.Filled.Tune, "Ayarlar", tint = palet.ikincilMetin)
                     }
