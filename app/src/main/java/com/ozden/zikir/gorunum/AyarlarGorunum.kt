@@ -30,11 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
-import com.ozden.zikir.haptik.Haptik
+import com.ozden.zikir.ses.StokSes
+import com.ozden.zikir.model.VurusSesi
 import com.ozden.zikir.model.*
-import com.ozden.zikir.ses.SesOnAyari
-import com.ozden.zikir.ses.SesParametreleri
-import com.ozden.zikir.ses.TespihSesi
 import com.ozden.zikir.veri.YedekOzeti
 import com.ozden.zikir.veri.ZikirDepo
 import java.io.File
@@ -49,17 +47,6 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
     val baglam = LocalContext.current
     var sifirlaSorusu by remember { mutableStateOf(false) }
     var istatistikSorusu by remember { mutableStateOf(false) }
-    var sonSesOnizleme by remember { mutableLongStateOf(0L) }
-
-    /** Pad sürüklenirken veya kaydırıcı bırakıldığında anlık önizleme çalar.
-     *  `zorla` verilmezse art arda gelen çağrılar kısılır (aksi hâlde pad
-     *  sürüklenirken saniyede onlarca ses üst üste biner). */
-    fun sesOnizlemesiTetikle(zorla: Boolean = false) {
-        val simdi = System.currentTimeMillis()
-        if (!zorla && simdi - sonSesOnizleme < 130) return
-        sonSesOnizleme = simdi
-        TespihSesi.onizle(SesParametreleri(ayarlar))
-    }
 
     // ---------------------------------------------------------------- yedekleme
     var geriYuklemeJson by remember { mutableStateOf<String?>(null) }
@@ -125,7 +112,6 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clickable {
                                 depo.ayarlariGuncelle { it.copy(tema = t) }
-                                depo.haptik.secim()
                             }
                         ) {
                             Box(
@@ -222,217 +208,76 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
             }
 
             // ---------------------------------------------------------- titreşim
-            Bolum("Titreşim") {
-                SecimSatiri("Her vuruşta", ayarlar.vurusTitresimi.baslik) { kapat ->
-                    TitresimSiddeti.entries.forEach { s ->
-                        DropdownMenuItem(
-                            text = { Text(s.baslik) },
-                            trailingIcon = { if (ayarlar.vurusTitresimi == s) Icon(Icons.Filled.Check, null, tint = palet.vurgu) },
-                            onClick = {
-                                depo.ayarlariGuncelle { it.copy(vurusTitresimi = s) }
-                                depo.haptik.vurus(s); kapat()
-                            }
-                        )
-                    }
-                }
-                Text(ayarlar.vurusTitresimi.aciklama, fontSize = 12.sp, color = palet.ikincilMetin,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-
-                HorizontalDivider(color = palet.dolgu)
-                SecimSatiri("Doruk deseni", ayarlar.dorukDeseni.baslik) { kapat ->
-                    DorukDeseni.entries.forEach { d ->
-                        DropdownMenuItem(
-                            text = { Text(d.baslik) },
-                            trailingIcon = { if (ayarlar.dorukDeseni == d) Icon(Icons.Filled.Check, null, tint = palet.vurgu) },
-                            onClick = {
-                                depo.ayarlariGuncelle { it.copy(dorukDeseni = d) }
-                                depo.haptik.doruk(d); kapat()
-                            }
-                        )
-                    }
-                }
-                Text(ayarlar.dorukDeseni.aciklama, fontSize = 12.sp, color = palet.ikincilMetin,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-
-                HorizontalDivider(color = palet.dolgu)
-                SecimSatiri(
-                    "Doruk aralığı",
-                    if (ayarlar.dorukAraligi == 0) "Kapalı" else "${ayarlar.dorukAraligi}'de bir"
-                ) { kapat ->
-                    listOf(0, 10, 33, 50, 99, 100).forEach { aralik ->
-                        DropdownMenuItem(
-                            text = { Text(if (aralik == 0) "Kapalı" else "$aralik'de bir") },
-                            trailingIcon = { if (ayarlar.dorukAraligi == aralik) Icon(Icons.Filled.Check, null, tint = palet.vurgu) },
-                            onClick = { depo.ayarlariGuncelle { it.copy(dorukAraligi = aralik) }; kapat() }
-                        )
-                    }
-                }
-
-                HorizontalDivider(color = palet.dolgu)
-                AnahtarSatiri("Hedefte özel titreşim", ayarlar.hedefteTitresim) { v ->
-                    depo.ayarlariGuncelle { it.copy(hedefteTitresim = v) }
-                }
-                AnahtarSatiri("Geri sayarken titreşim", ayarlar.geriSayimTitresimi) { v ->
-                    depo.ayarlariGuncelle { it.copy(geriSayimTitresimi = v) }
-                }
-
-                HorizontalDivider(color = palet.dolgu)
-                DugmeSatiri("Vuruş titreşimini dene", Icons.Filled.TouchApp) {
-                    depo.haptik.vurus(ayarlar.vurusTitresimi)
-                }
-                DugmeSatiri("Hedef titreşimini dene", Icons.Filled.GraphicEq) {
-                    depo.haptik.hedefTamamlandi()
-                }
-
-                // Android'de haptik yeteneği cihazdan cihaza değiştiği için
-                // durumu açıkça göstermek gerekiyor.
-                Row(
-                    Modifier.fillMaxWidth().padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        if (depo.haptik.yetenek.iyiMi) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-                        null,
-                        tint = if (depo.haptik.yetenek.iyiMi) Color(0xFF4CAF50) else Color(0xFFFF9800),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(depo.haptik.yetenek.metin, fontSize = 12.sp, color = palet.ikincilMetin)
-                }
-                Text(
-                    "Şiddet arttıkça vuruş sertleşmez, ağırlaşır: üst kademelerde keskin ilkeller yerine " +
-                        "tok THUD/LOW_TICK ilkellerine geçilir. Hiç titreşim gelmiyorsa cihazın " +
-                        "Ayarlar → Ses ve titreşim → Titreşim ve dokunsal geri bildirim bölümünü kontrol et.",
-                    fontSize = 11.sp, color = palet.ucuncuMetin,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-            }
-
-            // -------------------------------------------------------------- ses
             Bolum("Ses") {
                 AnahtarSatiri("Sesli tespih", ayarlar.sesAcik) { acik ->
                     depo.ayarlariGuncelle { it.copy(sesAcik = acik) }
-                    if (acik) sesOnizlemesiTetikle(zorla = true)
+                    if (acik) StokSes.onizle(baglam, depo.ayarlar)
                 }
 
                 if (ayarlar.sesAcik) {
                     HorizontalDivider(color = palet.dolgu)
 
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        XYPed(
-                            x = ayarlar.sesPerde,
-                            y = ayarlar.sesTokluk,
-                            xEtiketleri = "pes" to "tiz",
-                            yEtiketleri = "kuru / tık" to "dolgun / çınlayan"
-                        ) { yeniX, yeniY ->
-                            depo.ayarlariGuncelle { it.copy(sesPerde = yeniX, sesTokluk = yeniY) }
-                            sesOnizlemesiTetikle()
+                    // Kayıtlar önce, sentezlenenler altında. Bu sürümde
+                    // "kendi sesini kur" (çalışma anında sentez) yok.
+                    SecimSatiri("Ses", ayarlar.vurusSesi.baslik) { kapat ->
+                        DropdownMenuItem(
+                            enabled = false,
+                            text = { Text("Kayıtlar", fontSize = 12.sp, color = palet.ucuncuMetin) },
+                            onClick = {}
+                        )
+                        VurusSesi.kayitlar.forEach { s ->
+                            DropdownMenuItem(
+                                text = { Text(s.baslik) },
+                                onClick = {
+                                    depo.ayarlariGuncelle { it.copy(vurusSesi = s) }
+                                    StokSes.onizle(baglam, depo.ayarlar)
+                                    kapat()
+                                }
+                            )
+                        }
+                        DropdownMenuItem(
+                            enabled = false,
+                            text = { Text("Sentez", fontSize = 12.sp, color = palet.ucuncuMetin) },
+                            onClick = {}
+                        )
+                        VurusSesi.sentezler.forEach { s ->
+                            DropdownMenuItem(
+                                text = { Text(s.baslik) },
+                                onClick = {
+                                    depo.ayarlariGuncelle { it.copy(vurusSesi = s) }
+                                    StokSes.onizle(baglam, depo.ayarlar)
+                                    kapat()
+                                }
+                            )
                         }
                     }
+
+                    Text(
+                        ayarlar.vurusSesi.aciklama,
+                        fontSize = 12.sp, color = palet.ikincilMetin,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+                    )
 
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Ses seviyesi", color = palet.metin, fontSize = 15.sp)
-                            Text("%${(ayarlar.sesSeviyesi * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
+                            Text("%${(ayarlar.sesSeviyesi * 100).toInt()}",
+                                 color = palet.ikincilMetin, fontSize = 13.sp)
                         }
                         Slider(
                             value = ayarlar.sesSeviyesi,
                             onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesSeviyesi = v) } },
-                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
-                            valueRange = 0f..1f
+                            onValueChangeFinished = { StokSes.onizle(baglam, depo.ayarlar) }
                         )
                     }
 
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Uzunluk", color = palet.metin, fontSize = 15.sp)
-                            Text("%${(ayarlar.sesUzunluk * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
-                        }
-                        Slider(
-                            value = ayarlar.sesUzunluk,
-                            onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesUzunluk = v) } },
-                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
-                            valueRange = 0f..1f
-                        )
-                    }
-
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Ton", color = palet.metin, fontSize = 15.sp)
-                            Text("%${(ayarlar.sesTon * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
-                        }
-                        Slider(
-                            value = ayarlar.sesTon,
-                            onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesTon = v) } },
-                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
-                            valueRange = 0f..1f
-                        )
-                        Text(
-                            "Düşükte sıcak/ahşap, yüksekte parlak/metalik bir karaktere kayar.",
-                            fontSize = 11.sp, color = palet.ucuncuMetin
-                        )
-                    }
-
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Doku", color = palet.metin, fontSize = 15.sp)
-                            Text("%${(ayarlar.sesDoku * 100).toInt()}", fontSize = 13.sp, color = palet.ikincilMetin)
-                        }
-                        Slider(
-                            value = ayarlar.sesDoku,
-                            onValueChange = { v -> depo.ayarlariGuncelle { it.copy(sesDoku = v) } },
-                            onValueChangeFinished = { sesOnizlemesiTetikle(zorla = true) },
-                            valueRange = 0f..1f
-                        )
-                        Text(
-                            "Sıfırda tek nota. Arttıkça sesin içinde birbirine yakın birkaç kip birden " +
-                                "titreşir; tane tek perdeli olmaktan çıkar, dolgunlaşır ve genişler.",
-                            fontSize = 11.sp, color = palet.ucuncuMetin
-                        )
-                    }
-
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Hazır sesler", color = palet.metin, fontSize = 15.sp)
-                        Row(
-                            Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            SesOnAyari.hepsi.forEach { onAyar ->
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.width(64.dp).clickable {
-                                        depo.ayarlariGuncelle {
-                                            it.copy(
-                                                sesPerde = onAyar.perde, sesTokluk = onAyar.tokluk,
-                                                sesTon = onAyar.ton, sesDoku = onAyar.doku, sesUzunluk = onAyar.uzunluk
-                                            )
-                                        }
-                                        sesOnizlemesiTetikle(zorla = true)
-                                        depo.haptik.secim()
-                                    }
-                                ) {
-                                    Box(
-                                        Modifier.size(44.dp).clip(CircleShape).background(palet.dolgu),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(onAyar.simge, null, tint = palet.vurgu, modifier = Modifier.size(20.dp))
-                                    }
-                                    Text(
-                                        onAyar.isim, fontSize = 10.sp, color = palet.ikincilMetin,
-                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 4.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    HorizontalDivider(color = palet.dolgu)
                     DugmeSatiri("Sesi dene", Icons.Filled.VolumeUp) {
-                        sesOnizlemesiTetikle(zorla = true)
+                        StokSes.onizle(baglam, depo.ayarlar)
                     }
                 }
+
                 Text(
-                    "Titreşimden bağımsızdır; ikisi birlikte açık kalabilir.",
+                    "Sesler hazır kayıttır; uygulama çalışırken ses üretmez. Titreşim bu sürümde yok, ilerleyen sürümlerde eklenecek.",
                     fontSize = 11.sp, color = palet.ucuncuMetin,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                 )
@@ -465,7 +310,7 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
             // -------------------------------------------------------------- veri
             Bolum("Veri") {
                 DugmeSatiri("Yedeği dışa aktar", Icons.Filled.Upload) {
-                    yedegiPaylas(); depo.haptik.secim()
+                    yedegiPaylas()
                 }
                 DugmeSatiri("Yedekten geri yükle", Icons.Filled.Download) {
                     geriYukleSecici.launch(arrayOf("application/json", "application/octet-stream", "text/*", "*/*"))
@@ -479,7 +324,7 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                 HorizontalDivider(color = palet.dolgu)
                 DugmeSatiri("Bütün sayaçları sıfırla", Icons.Filled.Refresh) { sifirlaSorusu = true }
                 DugmeSatiri("Gün virdlerini varsayılana döndür", Icons.Filled.CalendarMonth) {
-                    depo.virdiVarsayilanaDondur(); depo.haptik.secim()
+                    depo.virdiVarsayilanaDondur()
                 }
                 DugmeSatiri("İstatistikleri sil", Icons.Filled.Delete, tehlikeli = true) {
                     istatistikSorusu = true
@@ -510,7 +355,7 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
             text = { Text("Sayaçlar sıfırlanır, istatistikler korunur.") },
             confirmButton = {
                 TextButton(onClick = {
-                    depo.tumSayaclariSifirla(); depo.haptik.sifirlandi(); sifirlaSorusu = false
+                    depo.tumSayaclariSifirla(); sifirlaSorusu = false
                 }) { Text("Sıfırla") }
             },
             dismissButton = { TextButton(onClick = { sifirlaSorusu = false }) { Text("Vazgeç") } }
@@ -524,7 +369,7 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
             text = { Text("Bütün gün kayıtları, oturum geçmişi ve sayaçlar silinir. Bu işlem geri alınamaz.") },
             confirmButton = {
                 TextButton(onClick = {
-                    depo.istatistikleriSil(); depo.haptik.sifirlandi(); istatistikSorusu = false
+                    depo.istatistikleriSil(); istatistikSorusu = false
                 }) { Text("Sil") }
             },
             dismissButton = { TextButton(onClick = { istatistikSorusu = false }) { Text("Vazgeç") } }
@@ -569,7 +414,6 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
             confirmButton = {
                 TextButton(onClick = {
                     geriYuklemeJson?.let { depo.yedegiUygula(it, birlestir) }
-                    depo.haptik.secim()
                     geriYuklemeJson = null; geriYuklemeOzeti = null
                 }) { Text("Geri yükle") }
             },

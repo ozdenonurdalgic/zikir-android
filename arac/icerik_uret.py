@@ -45,7 +45,8 @@ def oku(gorece):
 
 def zikir_alanlari(blok):
     d = {}
-    for ad in ("id", "arapca", "okunus", "anlam", "kaynak", "etiket"):
+    for ad in ("id", "arapca", "okunus", "anlam", "kaynak", "etiket",
+               "okunusTam", "meal"):
         m = re.search(rf'\b{ad}:\s*"((?:[^"\\]|\\.)*)"', blok)
         if m:
             d[ad] = m.group(1).replace('\\"', '"').replace('\\\\', '\\')
@@ -256,6 +257,18 @@ def main():
     temel = [z for z in zikirler if z["kategori"] == "temel"]
     vakit = [z for z in zikirler if z["kategori"] == "vakit"]
 
+    # Kısa sureler ayrı dosyada ve ayrı kategoride.
+    sure_src = oku("Veri/Sureler.swift")
+    sureler = [zikir_alanlari(b) for b in re.findall(r'Zikir\(\s*\n(.*?)\n\s*\)', sure_src, re.S)]
+    if not sureler:
+        sys.exit("Sureler.swift: hiç sûre ayrıştırılamadı")
+    yabanci = [z["id"] for z in sureler if z["kategori"] != "sure"]
+    if yabanci:
+        sys.exit(f"Sureler.swift: kategorisi 'sure' olmayan kayıt: {yabanci}")
+    eksik = [z["id"] for z in sureler if not z.get("okunusTam") or not z.get("meal")]
+    if eksik:
+        sys.exit(f"Sureler.swift: okunuşu ya da meali boş: {eksik}")
+
     gun_src = oku("Veri/GunZikirleri.swift")
     gunler = [
         {"gun": int(m.group(1)),
@@ -282,6 +295,7 @@ def main():
         ],
         "temel": temel,
         "vakit": vakit,
+        "sure": sureler,
         "gunler": gunler,
         "gunGenelNot": genel,
         "esmaBilgi": esma_bilgi,
@@ -290,7 +304,7 @@ def main():
     }
 
     # gün virdlerindeki kimlikler gerçekten var mı?
-    kimlikler = {z["id"] for z in cikti["esma"] + temel + vakit + vird_zikirleri}
+    kimlikler = {z["id"] for z in cikti["esma"] + temel + vakit + sureler + vird_zikirleri}
     for g in gunler:
         for zid in g["zikirIDleri"]:
             if zid not in kimlikler:

@@ -258,7 +258,7 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
                     }
                 },
                 actions = {
-                    IconButton(onClick = { depo.favoriDegistir(zikir); depo.haptik.secim() }) {
+                    IconButton(onClick = { depo.favoriDegistir(zikir) }) {
                         Icon(
                             if (zikir.id in depo.favoriler) Icons.Filled.Star else Icons.Filled.StarBorder,
                             "Favori",
@@ -289,6 +289,20 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
                 }
             }
 
+            if (zikir.okunusTam.isNotBlank()) {
+                DetayBolumu("Okunuş") {
+                    Text(zikir.okunusTam, fontSize = 14.sp, color = palet.metin,
+                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+            }
+
+            if (zikir.meal.isNotBlank()) {
+                DetayBolumu("Meal") {
+                    Text(zikir.meal, fontSize = 14.sp, color = palet.metin,
+                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+            }
+
             DetayBolumu("Ebced") {
                 DetaySatiri("Ebced-i kebîr", "${zikir.ebced}")
                 DetaySatiri("Ebced-i sagîr", "${zikir.ebcedSagir}")
@@ -312,7 +326,7 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
 
             Button(
                 onClick = {
-                    depo.seciliyiDegistir(zikir.id); depo.haptik.secim()
+                    depo.seciliyiDegistir(zikir.id)
                     nav.navigate("sayac") { popUpTo("sayac") { inclusive = true } }
                 },
                 modifier = Modifier.fillMaxWidth()

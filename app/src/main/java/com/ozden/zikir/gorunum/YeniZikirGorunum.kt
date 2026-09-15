@@ -87,7 +87,6 @@ fun YeniZikirSayfasi(
                                     depo.ekle(yeni)
                                     depo.seciliyiDegistir(yeni.id)
                                 }
-                                depo.haptik.secim()
                                 onKapat()
                             }
                         ) { Text("Kaydet") }

@@ -334,7 +334,6 @@ private fun HatirlaticiDuzenle(
                     if (nihai.tur == HatirlatmaTuru.ZIKIR && nihai.zikirID == null) {
                         nihai = nihai.copy(zikirID = depo.seciliZikirID)
                     }
-                    depo.haptik.secim()
                     onKaydet(nihai)
                 },
                 modifier = Modifier.fillMaxWidth(),

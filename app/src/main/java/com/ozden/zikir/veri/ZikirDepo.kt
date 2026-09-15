@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.ozden.zikir.haptik.Haptik
 import com.ozden.zikir.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -80,7 +79,6 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
             .let { json.decodeFromString<Icerik>(it) }
     }.getOrElse { Icerik() }
 
-    val haptik = Haptik(uygulama)
 
     // ---------------------------------------------------------------- durum
 

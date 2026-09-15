@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ozden.zikir.model.*
-import com.ozden.zikir.ses.TespihSesi
+import com.ozden.zikir.ses.StokSes
 import com.ozden.zikir.veri.VurusSonucu
 import com.ozden.zikir.veri.ZikirDepo
 import kotlinx.coroutines.delay
@@ -86,7 +86,7 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
 
     // Ses açıksa tamponu hazırda tut — ilk vuruşta gecikme olmasın diye.
     // Ayarlar ekranından ses parametreleri değişirse de burada yakalanır.
-    LaunchedEffect(ayarlar) { TespihSesi.gerekirseHazirla(ayarlar) }
+    LaunchedEffect(ayarlar) { StokSes.hazirla(baglam, ayarlar) }
 
     fun nabizAt(kucult: Boolean = false) {
         nabizHedef = if (kucult) 0.975f else 1.03f
@@ -96,21 +96,14 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
     fun ileri() {
         val guncelAdim = depo.virdAdimi ?: return
         if (depo.virdDurumu.adimSayaci >= guncelAdim.adet) return
-        when (depo.virdArtir()) {
-            is VurusSonucu.Normal -> depo.haptik.vurus(ayarlar.vurusTitresimi)
-            is VurusSonucu.Doruk -> depo.haptik.doruk(ayarlar.dorukDeseni)
-            is VurusSonucu.Hedef ->
-                if (ayarlar.hedefteTitresim) depo.haptik.hedefTamamlandi()
-                else depo.haptik.doruk(ayarlar.dorukDeseni)
-        }
-        if (ayarlar.sesAcik) TespihSesi.cal()
+        depo.virdArtir()
+        StokSes.cal(ayarlar)
         nabizAt()
     }
 
     fun geri() {
         if (!depo.virdAzalt()) return
-        if (ayarlar.geriSayimTitresimi) depo.haptik.geriVurus(ayarlar.vurusTitresimi)
-        if (ayarlar.sesAcik) TespihSesi.cal()
+        StokSes.cal(ayarlar)
         nabizAt(kucult = true)
     }
 
@@ -123,7 +116,6 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
 
     fun sonrakiAdim() {
         depo.virdSonraki()
-        if (sonAdimMi) depo.haptik.hedefTamamlandi() else depo.haptik.doruk(ayarlar.dorukDeseni)
     }
 
     Scaffold(
@@ -138,12 +130,6 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { nav.navigate("otomatik-vird") }) {
-                        Icon(Icons.Filled.Timer, "Otomatik zikir", tint = palet.ikincilMetin)
-                    }
-                    IconButton(onClick = { nav.navigate("zen-vird") }) {
-                        Icon(Icons.Filled.WaterDrop, "Zen modu", tint = palet.ikincilMetin)
-                    }
                     IconButton(onClick = { adimListesiAcik = true }) {
                         Icon(Icons.AutoMirrored.Filled.List, "Adımlar", tint = palet.ikincilMetin)
                     }
@@ -187,26 +173,17 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                     )
 
                     if (adim != null) {
-                        Column(
-                            Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState())
-                                .padding(horizontal = 20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (ayarlar.arapcaGoster && adim.arapca.isNotBlank()) {
-                                ArapcaMetin(adim.arapca, boyut = arapcaBoyutu(adim.arapca), hizala = TextAlign.Center)
-                            }
-                            Text(
-                                adim.okunus, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                                color = palet.metin, textAlign = TextAlign.Center
-                            )
-                            if (ayarlar.anlamGoster && adim.anlam.isNotBlank()) {
-                                Text(
-                                    adim.anlam, fontSize = 13.sp, color = palet.ikincilMetin,
-                                    textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp)
-                                )
-                            }
-                        }
+                        // Sûre adımlarında tam okunuş ve meal, adımın bağlı
+                        // olduğu zikirden gelir; adımın kendi metni kısa addır.
+                        val adimZikri = adim.zikirID?.let { depo.zikir(it) }
+                        ZikirMetni(
+                            arapca = adim.arapca,
+                            okunus = adimZikri?.okunusTam?.ifEmpty { adim.okunus } ?: adim.okunus,
+                            meal = adimZikri?.meal?.ifEmpty { adim.anlam } ?: adim.anlam,
+                            arapcaGoster = ayarlar.arapcaGoster,
+                            mealGoster = ayarlar.anlamGoster,
+                            enFazlaYukseklik = 210.dp
+                        )
                         KaynakEtiketi(adim.kaynak)
                     }
                 }
@@ -337,7 +314,7 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedIconButton(
-                            onClick = { depo.virdOnceki(); depo.haptik.secim() },
+                            onClick = { depo.virdOnceki() },
                             enabled = depo.virdDurumu.adimIndeksi > 0
                         ) {
                             Icon(Icons.Filled.ChevronLeft, "Önceki adım")
@@ -347,7 +324,7 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                             SaymaModu.entries.forEachIndexed { indeks, mod ->
                                 SegmentedButton(
                                     selected = ayarlar.saymaModu == mod,
-                                    onClick = { depo.ayarlariGuncelle { it.copy(saymaModu = mod) }; depo.haptik.secim() },
+                                    onClick = { depo.ayarlariGuncelle { it.copy(saymaModu = mod) } },
                                     shape = SegmentedButtonDefaults.itemShape(indeks, SaymaModu.entries.size)
                                 ) {
                                     Icon(
@@ -385,7 +362,7 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
             text = { Text("Bugünkü ilerleme sıfırlanır. Çekilen zikirler istatistiklerde kalır.") },
             confirmButton = {
                 TextButton(onClick = {
-                    depo.virdSifirla(); depo.haptik.sifirlandi(); sifirlaSorusu = false
+                    depo.virdSifirla(); sifirlaSorusu = false
                 }) { Text("Baştan al") }
             },
             dismissButton = { TextButton(onClick = { sifirlaSorusu = false }) { Text("Vazgeç") } }
@@ -456,7 +433,7 @@ private fun TamamlandiEkrani(depo: ZikirDepo, vird: Vird, modifier: Modifier = M
         )
 
         OutlinedButton(
-            onClick = { depo.virdSifirla(); depo.haptik.secim() },
+            onClick = { depo.virdSifirla() },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Icon(Icons.Filled.Refresh, null, Modifier.size(16.dp))
@@ -528,7 +505,6 @@ private fun AdimListesiSayfasi(depo: ZikirDepo, vird: Vird, onKapat: () -> Unit)
                             Modifier.fillMaxWidth()
                                 .clickable {
                                     depo.virdAdimaGit(indeks)
-                                    depo.haptik.secim()
                                     onKapat()
                                 }
                                 .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -572,7 +548,6 @@ private fun VirdSeciciSayfasi(depo: ZikirDepo, aktifVird: Vird, onKapat: () -> U
                     Modifier.fillMaxWidth()
                         .clickable {
                             depo.virdSec(v.id)
-                            depo.haptik.secim()
                             onKapat()
                         }
                         .padding(horizontal = 20.dp, vertical = 12.dp),

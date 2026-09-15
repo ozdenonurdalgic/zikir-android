@@ -9,6 +9,7 @@ enum class ZikirKategori {
     @SerialName("temel") TEMEL,
     @SerialName("esma")  ESMA,
     @SerialName("vakit") VAKIT,
+    @SerialName("sure")  SURE,
     @SerialName("kendi") KENDI;
 
     val baslik: String
@@ -16,12 +17,14 @@ enum class ZikirKategori {
             TEMEL -> "Temel Zikirler"
             ESMA  -> "Esmâü'l-Hüsnâ"
             VAKIT -> "Sabah – Akşam"
+            SURE  -> "Kısa Sureler"
             KENDI -> "Kendi Zikirlerim"
         }
 
     val kisaBaslik: String
         get() = when (this) {
-            TEMEL -> "Temel"; ESMA -> "Esmâ"; VAKIT -> "Vakit"; KENDI -> "Kendim"
+            TEMEL -> "Temel"; ESMA -> "Esmâ"; VAKIT -> "Vakit"
+            SURE -> "Sure"; KENDI -> "Kendim"
         }
 }
 
@@ -46,8 +49,21 @@ data class Zikir(
     /** Esmâü'l-Hüsnâ sırası (1..99); diğerlerinde null. */
     val esmaSirasi: Int? = null,
     /** Kullanıcı ekledi mi — silinebilir/düzenlenebilir olduğunu belirtir. */
-    val kullaniciZikri: Boolean = false
+    val kullaniciZikri: Boolean = false,
+    /**
+     * Metnin tamamının Türkçe okunuşu. [okunus] listelerde görünen kısa addır
+     * ("Âyetü'l-Kürsî", "Fatiha sûresi"); bu ise baştan sona okunuştur.
+     */
+    val okunusTam: String = "",
+    /** Metnin tam meali. [anlam] kısa açıklamadır; bu meâlin kendisidir. */
+    val meal: String = ""
 ) {
+    /** Ekranda gösterilecek okunuş: tam okunuş varsa o, yoksa kısa ad. */
+    val gosterilecekOkunus: String get() = okunusTam.ifEmpty { okunus }
+
+    /** Ekranda gösterilecek anlam: meal varsa o, yoksa kısa anlam. */
+    val gosterilecekAnlam: String get() = meal.ifEmpty { anlam }
+
     /** Harf-i tarifsiz kök üzerinden ebced-i kebîr değeri. */
     val ebced: Int get() = Ebced.kokKebir(arapca)
 
@@ -117,6 +133,7 @@ data class Icerik(
     val esma: List<Zikir> = emptyList(),
     val temel: List<Zikir> = emptyList(),
     val vakit: List<Zikir> = emptyList(),
+    val sure: List<Zikir> = emptyList(),
     val gunler: List<GunVirdi> = emptyList(),
     val gunGenelNot: String = "",
     /** Esmâ sırasına göre Kur'ân'daki geçiş bilgisi — bkz. model/EsmaBilgi.kt. */
@@ -126,7 +143,7 @@ data class Icerik(
     /** Yerleşik vird programları (tesbihat, sabah/akşam ezkârı, vb.). */
     val virdler: List<Vird> = emptyList()
 ) {
-    val hepsi: List<Zikir> get() = temel + esma + vakit + virdZikirleri
+    val hepsi: List<Zikir> get() = temel + esma + vakit + sure + virdZikirleri
 
     fun esmaBilgisi(sira: Int): EsmaBilgisi? = esmaBilgi.firstOrNull { it.sira == sira }
 }

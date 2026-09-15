@@ -67,7 +67,7 @@ fun GunGorunum(depo: ZikirDepo, nav: NavHostController) {
                     Column(
                         Modifier
                             .background(if (secili) palet.vurgu else palet.kart, CircleShape)
-                            .clickable { secilenGun = gun; depo.haptik.secim() }
+                            .clickable { secilenGun = gun }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -144,7 +144,7 @@ fun GunGorunum(depo: ZikirDepo, nav: NavHostController) {
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(onClick = {
-                                depo.seciliyiDegistir(z.id); depo.haptik.secim()
+                                depo.seciliyiDegistir(z.id)
                                 nav.navigate("sayac") { popUpTo("sayac") { inclusive = true } }
                             }) { Icon(Icons.Filled.PlayArrow, "Çek", tint = palet.vurgu) }
                             IconButton(onClick = { depo.virttenCikar(secilenGun, z.id) }) {

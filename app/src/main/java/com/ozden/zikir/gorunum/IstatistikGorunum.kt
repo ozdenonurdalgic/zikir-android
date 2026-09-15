@@ -75,7 +75,7 @@ fun IstatistikGorunum(depo: ZikirDepo) {
                     Aralik.entries.forEachIndexed { i, a ->
                         SegmentedButton(
                             selected = aralik == a,
-                            onClick = { aralik = a; depo.haptik.secim() },
+                            onClick = { aralik = a },
                             shape = SegmentedButtonDefaults.itemShape(i, Aralik.entries.size)
                         ) { Text(a.etiket) }
                     }

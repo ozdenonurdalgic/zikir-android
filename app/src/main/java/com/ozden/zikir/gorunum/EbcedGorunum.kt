@@ -59,7 +59,7 @@ fun EbcedGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { klavyeAcik = !klavyeAcik; depo.haptik.secim() }) {
+                    IconButton(onClick = { klavyeAcik = !klavyeAcik }) {
                         Icon(Icons.Filled.Keyboard, "Klavye",
                             tint = if (klavyeAcik) palet.vurgu else palet.ikincilMetin)
                     }
@@ -222,7 +222,6 @@ private fun ArapcaKlavye(depo: ZikirDepo, metin: String, onDegisim: (String) -> 
                             .background(palet.satirZemini, RoundedCornerShape(7.dp))
                             .clickable {
                                 onDegisim(metin + harf)
-                                depo.haptik.vurus(com.ozden.zikir.model.TitresimSiddeti.COK_HAFIF)
                             },
                         contentAlignment = Alignment.Center
                     ) {
@@ -249,7 +248,7 @@ private fun ArapcaKlavye(depo: ZikirDepo, metin: String, onDegisim: (String) -> 
             Box(
                 Modifier.weight(1f).heightIn(min = 40.dp)
                     .background(palet.satirZemini, RoundedCornerShape(7.dp))
-                    .clickable { onDegisim(""); depo.haptik.sifirlandi() },
+                    .clickable { onDegisim("") },
                 contentAlignment = Alignment.Center
             ) { Text("Temizle", fontSize = 13.sp, color = palet.metin) }
         }

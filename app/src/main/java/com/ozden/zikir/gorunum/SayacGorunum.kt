@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ozden.zikir.model.*
-import com.ozden.zikir.ses.TespihSesi
+import com.ozden.zikir.ses.StokSes
 import com.ozden.zikir.veri.VurusSonucu
 import com.ozden.zikir.veri.ZikirDepo
 import kotlinx.coroutines.launch
@@ -63,7 +63,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
 
     // Ses açıksa tamponu hazırda tut — ilk vuruşta gecikme olmasın diye.
     // Ayarlar ekranından ses parametreleri değişirse de burada yakalanır.
-    LaunchedEffect(ayarlar) { TespihSesi.gerekirseHazirla(ayarlar) }
+    LaunchedEffect(ayarlar) { StokSes.hazirla(baglam, ayarlar) }
 
     val hedefTamam = zikir.hedef > 0 && sayi >= zikir.hedef
     val ilerleme = if (zikir.hedef > 0) (sayi.toFloat() / zikir.hedef).coerceIn(0f, 1f) else 0f
@@ -76,21 +76,14 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
     }
 
     fun ileri() {
-        when (depo.artir(zikir)) {
-            is VurusSonucu.Normal -> depo.haptik.vurus(ayarlar.vurusTitresimi)
-            is VurusSonucu.Doruk -> depo.haptik.doruk(ayarlar.dorukDeseni)
-            is VurusSonucu.Hedef ->
-                if (ayarlar.hedefteTitresim) depo.haptik.hedefTamamlandi()
-                else depo.haptik.doruk(ayarlar.dorukDeseni)
-        }
-        if (ayarlar.sesAcik) TespihSesi.cal()
+        depo.artir(zikir)
+        StokSes.cal(ayarlar)
         nabizAt()
     }
 
     fun geri() {
         if (!depo.azalt(zikir)) return
-        if (ayarlar.geriSayimTitresimi) depo.haptik.geriVurus(ayarlar.vurusTitresimi)
-        if (ayarlar.sesAcik) TespihSesi.cal()
+        StokSes.cal(ayarlar)
         nabizAt(kucult = true)
     }
 
@@ -109,7 +102,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                 title = { Text("Tesbih", color = palet.metin) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.zemin),
                 navigationIcon = {
-                    IconButton(onClick = { depo.favoriDegistir(zikir); depo.haptik.secim() }) {
+                    IconButton(onClick = { depo.favoriDegistir(zikir) }) {
                         Icon(
                             if (zikir.id in depo.favoriler) Icons.Filled.Star else Icons.Filled.StarBorder,
                             "Favori",
@@ -118,12 +111,6 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { nav.navigate("otomatik-zikir") }) {
-                        Icon(Icons.Filled.Timer, "Otomatik zikir", tint = palet.ikincilMetin)
-                    }
-                    IconButton(onClick = { nav.navigate("zen-zikir") }) {
-                        Icon(Icons.Filled.WaterDrop, "Zen modu", tint = palet.ikincilMetin)
-                    }
                     IconButton(onClick = { nav.navigate("ayarlar") }) {
                         Icon(Icons.Filled.Tune, "Ayarlar", tint = palet.ikincilMetin)
                     }
@@ -152,27 +139,15 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                 }
             }
 
-            if (ayarlar.arapcaGoster && zikir.arapca.isNotBlank()) {
-                Box(
-                    Modifier
-                        .heightIn(max = 140.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 8.dp)
-                ) {
-                    ArapcaMetin(zikir.arapca, boyut = arapcaBoyutu(zikir.arapca))
-                }
-            }
-
-            if (ayarlar.anlamGoster && zikir.anlam.isNotBlank()) {
-                Text(
-                    zikir.anlam,
-                    fontSize = 13.sp,
-                    color = palet.ikincilMetin,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    modifier = Modifier.padding(horizontal = 28.dp)
-                )
-            }
+            // Arapça, okunuş ve meal tek blok hâlinde birlikte kayar.
+            ZikirMetni(
+                arapca = zikir.arapca,
+                okunus = zikir.gosterilecekOkunus,
+                meal = zikir.gosterilecekAnlam,
+                arapcaGoster = ayarlar.arapcaGoster,
+                mealGoster = ayarlar.anlamGoster,
+                enFazlaYukseklik = 200.dp
+            )
 
             if (zikir.etiket.isNotBlank() || zikir.kaynak.isNotBlank()) {
                 Row(
@@ -333,7 +308,6 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                             selected = ayarlar.saymaModu == mod,
                             onClick = {
                                 depo.ayarlariGuncelle { it.copy(saymaModu = mod) }
-                                depo.haptik.secim()
                             },
                             shape = SegmentedButtonDefaults.itemShape(indeks, SaymaModu.entries.size)
                         ) {
@@ -367,7 +341,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                                     if (zikir.hedef == deger) Icon(Icons.Filled.Check, null, tint = palet.vurgu)
                                 },
                                 onClick = {
-                                    depo.hedefBelirle(zikir, deger); depo.haptik.secim(); hedefMenusu = false
+                                    depo.hedefBelirle(zikir, deger); hedefMenusu = false
                                 }
                             )
                         }
@@ -386,7 +360,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
 
     if (seciciAcik) {
         ZikirSecici(depo, onKapat = { seciciAcik = false }) { secilen ->
-            depo.seciliyiDegistir(secilen.id); depo.haptik.secim(); seciciAcik = false
+            depo.seciliyiDegistir(secilen.id); seciciAcik = false
         }
     }
 
@@ -397,7 +371,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
             text = { Text("Çekilen $sayi zikir istatistiklerde kalır, sayaç sıfırdan başlar.") },
             confirmButton = {
                 TextButton(onClick = {
-                    depo.sifirla(zikir); depo.haptik.sifirlandi(); sifirlaSorusu = false
+                    depo.sifirla(zikir); sifirlaSorusu = false
                 }) { Text("Sıfırla") }
             },
             dismissButton = { TextButton(onClick = { sifirlaSorusu = false }) { Text("Vazgeç") } }

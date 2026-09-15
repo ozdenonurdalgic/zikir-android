@@ -1,6 +1,9 @@
 package com.ozden.zikir.gorunum
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -203,89 +206,90 @@ fun HarfKutusu(harf: Ebced.HarfDegeri, modifier: Modifier = Modifier) {
     }
 }
 
-// ------------------------------------------------------------------ XY pad
+
+// ------------------------------------------------------- zikir metni (üç satır)
 
 /**
- * İki boyutlu sürüklenebilir pad — `Bilesenler.swift`'teki `XYPed`'in
- * karşılığı. Ayarlar ekranındaki ses önizlemesi (perde × tokluk) için.
- * `x`/`y` 0…1 aralığında normalize; sol-alt köşe (0,0), sağ-üst (1,1).
+ * Bir zikrin üç metnini **tek blok** hâlinde gösterir: Arapça, Türkçe okunuş ve
+ * meal birlikte kayar, ayrı ayrı değil.
+ *
+ * ## Neden tek kaydırma alanı
+ *
+ * Üçü ayrı kaydırılsaydı okunan âyetin Arapçası ile meâli birbirinden koparadı.
+ * Burada hepsi aynı `verticalScroll` içinde durur; parmak nereye değerse değsin
+ * üçü birden hareket eder.
+ *
+ * ## Sığmayınca ne olur
+ *
+ * Önce **yazı küçülür**: punto, üç metnin toplam uzunluğuna göre kademeli olarak
+ * düşer (kısa bir esmâ iri, uzun bir sûre küçük görünür). Bu da yetmezse blok
+ * kendi içinde kaydırılır — dışarıdaki sayaç halkası ve düğmeler yerinde kalır.
  */
 @Composable
-fun XYPed(
-    x: Float,
-    y: Float,
-    xEtiketleri: Pair<String, String> = "" to "",
-    yEtiketleri: Pair<String, String> = "" to "",
-    renk: Color? = null,
-    onDegis: (x: Float, y: Float) -> Unit
+fun ZikirMetni(
+    arapca: String,
+    okunus: String,
+    meal: String,
+    modifier: Modifier = Modifier,
+    arapcaGoster: Boolean = true,
+    mealGoster: Boolean = true,
+    enFazlaYukseklik: Dp = 190.dp,
+    iriOkunus: Boolean = false
 ) {
     val palet = LocalPalet.current
-    var boyut by remember { mutableStateOf(IntSize.Zero) }
 
-    fun oranaCevir(deger: Float): Float = deger.coerceIn(0f, 1f)
+    val uzunluk = (if (arapcaGoster) arapca.length else 0) + okunus.length +
+        (if (mealGoster) meal.length else 0)
 
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth()) {
-            Text(yEtiketleri.second, fontSize = 10.sp, color = palet.ucuncuMetin)
+    val arapcaBoyut = when (arapca.length) {
+        in 0..18    -> if (iriOkunus) 36 else 30
+        in 19..45   -> if (iriOkunus) 28 else 25
+        in 46..110  -> 21
+        in 111..260 -> 18
+        else        -> 16
+    }
+    val okunusBoyut = when (uzunluk) {
+        in 0..120   -> if (iriOkunus) 19 else 16
+        in 121..400 -> if (iriOkunus) 17 else 15
+        in 401..900 -> 13
+        else        -> 12
+    }
+    val mealBoyut = when (uzunluk) {
+        in 0..400   -> 13
+        in 401..900 -> 12
+        else        -> 11
+    }
+
+    Column(
+        modifier = modifier
+            .heightIn(max = enFazlaYukseklik)
+            .verticalScroll(rememberScrollState())
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (iriOkunus) 12.dp else 6.dp)
+    ) {
+        if (arapcaGoster && arapca.isNotBlank()) {
+            ArapcaMetin(arapca, boyut = arapcaBoyut,
+                        modifier = Modifier.padding(horizontal = 20.dp))
         }
-
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(170.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(palet.dolgu)
-                .onSizeChanged { boyut = it }
-                .pointerInput(Unit) {
-                    fun bildir(konum: Offset) {
-                        val genislik = boyut.width.toFloat().coerceAtLeast(1f)
-                        val yukseklik = boyut.height.toFloat().coerceAtLeast(1f)
-                        onDegis(oranaCevir(konum.x / genislik), oranaCevir(1f - konum.y / yukseklik))
-                    }
-                    detectDragGestures(
-                        onDragStart = { konum -> bildir(konum) }
-                    ) { degisim, _ -> bildir(degisim.position) }
-                }
-        ) {
-            Canvas(Modifier.matchParentSize()) {
-                drawLine(
-                    color = Color(0x4DB0B0B0),
-                    start = Offset(size.width / 2, 0f),
-                    end = Offset(size.width / 2, size.height),
-                    strokeWidth = 1.dp.toPx()
-                )
-                drawLine(
-                    color = Color(0x4DB0B0B0),
-                    start = Offset(0f, size.height / 2),
-                    end = Offset(size.width, size.height / 2),
-                    strokeWidth = 1.dp.toPx()
-                )
-                val nokta = Offset(
-                    x = oranaCevir(x) * size.width,
-                    y = (1f - oranaCevir(y)) * size.height
-                )
-                drawCircle(
-                    color = (renk ?: palet.vurgu).copy(alpha = 0.18f),
-                    radius = 20.dp.toPx(),
-                    center = nokta
-                )
-                drawCircle(color = renk ?: palet.vurgu, radius = 13.dp.toPx(), center = nokta)
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.35f),
-                    radius = 13.dp.toPx(),
-                    center = nokta,
-                    style = Stroke(width = 1.dp.toPx())
-                )
-            }
+        if (okunus.isNotBlank()) {
+            Text(
+                okunus,
+                fontSize = okunusBoyut.sp,
+                fontWeight = FontWeight.Medium,
+                color = palet.metin,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
         }
-
-        Row(Modifier.fillMaxWidth()) {
-            Text(yEtiketleri.first, fontSize = 10.sp, color = palet.ucuncuMetin)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(xEtiketleri.first, fontSize = 10.sp, color = palet.ucuncuMetin)
-            Text(xEtiketleri.second, fontSize = 10.sp, color = palet.ucuncuMetin)
+        if (mealGoster && meal.isNotBlank()) {
+            Text(
+                meal,
+                fontSize = mealBoyut.sp,
+                color = palet.ikincilMetin,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 28.dp)
+            )
         }
     }
 }
-
