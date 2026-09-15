@@ -258,7 +258,7 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
                     }
                 },
                 actions = {
-                    IconButton(onClick = { depo.favoriDegistir(zikir) }) {
+                    IconButton(onClick = { depo.favoriDegistir(zikir); depo.haptik.secim() }) {
                         Icon(
                             if (zikir.id in depo.favoriler) Icons.Filled.Star else Icons.Filled.StarBorder,
                             "Favori",
@@ -326,7 +326,7 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
 
             Button(
                 onClick = {
-                    depo.seciliyiDegistir(zikir.id)
+                    depo.seciliyiDegistir(zikir.id); depo.haptik.secim()
                     nav.navigate("sayac") { popUpTo("sayac") { inclusive = true } }
                 },
                 modifier = Modifier.fillMaxWidth()

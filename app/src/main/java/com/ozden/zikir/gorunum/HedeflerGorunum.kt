@@ -101,7 +101,7 @@ fun HedeflerGorunum(depo: ZikirDepo, nav: NavHostController) {
                     HedefKlasoruKarti(
                         depo = depo, klasor = klasor,
                         onHedefTikla = { hedef ->
-                            depo.seciliyiDegistir(hedef.zikirID)
+                            depo.seciliyiDegistir(hedef.zikirID); depo.haptik.secim()
                             nav.navigate("sayac") { popUpTo("sayac") { inclusive = true } }
                         },
                         onHedefSil = { hedef -> depo.hedefSil(klasor.id, hedef.id) },

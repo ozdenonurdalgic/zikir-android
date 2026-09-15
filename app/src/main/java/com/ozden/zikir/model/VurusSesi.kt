@@ -5,16 +5,11 @@ import kotlinx.serialization.Serializable
 /**
  * Zikir çekerken duyulan ses.
  *
- * İki aile var ve ikisi de **hazır dosya**dır; uygulama çalışma anında ses
- * sentezlemez (iOS'taki "kendi sesini kur" seçeneği bu sürümde yok).
- *
- * * **Kayıtlar** — gerçek kayıtlardan ayrılmış tek tek vuruşlar. Ham dosyalar
- *   uzun ve çok vuruşluydu (bir zippo kaydı açma, çakma ve kapamayı birden
- *   içeriyordu); `arac/ses_bol.py` enerji zarfından darbeleri bulup ayırdı.
- * * **Sentezlenmiş** — `arac/ses_uret.py` ile çevrimdışı üretilip dosyaya
- *   yazıldı: davullarda dairesel membranın Bessel kip oranları ve vuruş
- *   anındaki perde düşüşü, tel çalgılarda Karplus-Strong, tespih tanesinde
- *   kip sentezi.
+ * Hepsi **gerçek kayıt**tır; uygulamada ses sentezi yoktur. Ham dosyalar uzun
+ * ve çok vuruşluydu (bir zippo kaydı açma, çakma ve kapamayı birden
+ * içeriyordu); `arac/ses_bol.py` enerji zarfından tek tek darbeleri bulup
+ * ayırdı, her kayıttan en temizlerini seçti ve hepsini aynı tepe seviyesine
+ * getirdi.
  */
 @Serializable
 enum class VurusSesi {
@@ -26,43 +21,30 @@ enum class VurusSesi {
     KAYIT_DISLI, KAYIT_DISLI2, KAYIT_DISLI3, KAYIT_DISLI4,
     KAYIT_CARK, KAYIT_CARK2,
     KAYIT_KANAT, KAYIT_KANAT2,
-    KAYIT_POP, KAYIT_POP2,
-    // Çevrimdışı sentezlenmiş
-    TESPIH, OLTU, ZIPPO, DARBUKA_TEK, DARBUKA_DUM, BENDIR, DAVUL, UD, KANUN;
-
-    val kayitMi: Boolean get() = name.startsWith("KAYIT_")
+    KAYIT_POP, KAYIT_POP2;
 
     val baslik: String get() = when (this) {
-        KAYIT_TESPIH     -> "Tespih (kayıt)"
-        KAYIT_TESPIH2    -> "Tespih 2 (kayıt)"
-        KAYIT_ZIPPO      -> "Zippo (kayıt)"
-        KAYIT_ZIPPO2     -> "Zippo kapak (kayıt)"
-        KAYIT_ZIPPO3     -> "Zippo 3 (kayıt)"
-        KAYIT_ZIPPO4     -> "Zippo 4 (kayıt)"
-        KAYIT_CAKMAK     -> "Çakmak (kayıt)"
-        KAYIT_TAS        -> "Taş (kayıt)"
-        KAYIT_TAS2       -> "Taş 2 (kayıt)"
-        KAYIT_TAS_KAYMA  -> "Taş kayması (kayıt)"
-        KAYIT_TAS_KAYMA2 -> "Taş kayması 2 (kayıt)"
-        KAYIT_DISLI      -> "Dişli (kayıt)"
-        KAYIT_DISLI2     -> "Dişli 2 (kayıt)"
-        KAYIT_DISLI3     -> "Dişli 3 (kayıt)"
-        KAYIT_DISLI4     -> "Dişli 4 (kayıt)"
-        KAYIT_CARK       -> "Çark (kayıt)"
-        KAYIT_CARK2      -> "Çark 2 (kayıt)"
-        KAYIT_KANAT      -> "Kanat (kayıt)"
-        KAYIT_KANAT2     -> "Kanat 2 (kayıt)"
-        KAYIT_POP        -> "Pop (kayıt)"
-        KAYIT_POP2       -> "Pop 2 (kayıt)"
-        TESPIH           -> "Tespih tanesi (sentez)"
-        OLTU             -> "Oltu taşı (sentez)"
-        ZIPPO            -> "Zippo (sentez)"
-        DARBUKA_TEK      -> "Darbuka — tek (sentez)"
-        DARBUKA_DUM      -> "Darbuka — düm (sentez)"
-        BENDIR           -> "Bendir (sentez)"
-        DAVUL            -> "Ramazan davulu (sentez)"
-        UD               -> "Ud (sentez)"
-        KANUN            -> "Kanun (sentez)"
+        KAYIT_TESPIH     -> "Tespih"
+        KAYIT_TESPIH2    -> "Tespih 2"
+        KAYIT_ZIPPO      -> "Zippo"
+        KAYIT_ZIPPO2     -> "Zippo kapak"
+        KAYIT_ZIPPO3     -> "Zippo 3"
+        KAYIT_ZIPPO4     -> "Zippo 4"
+        KAYIT_CAKMAK     -> "Çakmak"
+        KAYIT_TAS        -> "Taş"
+        KAYIT_TAS2       -> "Taş 2"
+        KAYIT_TAS_KAYMA  -> "Taş kayması"
+        KAYIT_TAS_KAYMA2 -> "Taş kayması 2"
+        KAYIT_DISLI      -> "Dişli"
+        KAYIT_DISLI2     -> "Dişli 2"
+        KAYIT_DISLI3     -> "Dişli 3"
+        KAYIT_DISLI4     -> "Dişli 4"
+        KAYIT_CARK       -> "Çark"
+        KAYIT_CARK2      -> "Çark 2"
+        KAYIT_KANAT      -> "Kanat"
+        KAYIT_KANAT2     -> "Kanat 2"
+        KAYIT_POP        -> "Pop"
+        KAYIT_POP2       -> "Pop 2"
     }
 
     val aciklama: String get() = when (this) {
@@ -76,19 +58,6 @@ enum class VurusSesi {
         KAYIT_CARK, KAYIT_CARK2 -> "Bisiklet çarkı; tırtıllı ve kuru."
         KAYIT_KANAT, KAYIT_KANAT2 -> "Kanat çırpışı; yumuşak ve havalı."
         KAYIT_POP, KAYIT_POP2 -> "Yuvarlak, yumuşak pop."
-        TESPIH           -> "Sıkıştırılmış tane; kısa, orta tiz."
-        OLTU             -> "Siyah kehribar; daha tok ve biraz uzun."
-        ZIPPO            -> "İnce çelik kapak; parlak ve çınlayan."
-        DARBUKA_TEK      -> "Kenara vuruş; keskin ve kısa."
-        DARBUKA_DUM      -> "Ortaya vuruş; derin ve tok."
-        BENDIR           -> "Çerçeve davul; altındaki telin vızıltısıyla."
-        DAVUL            -> "Büyük davul, keçe tokmak; derin."
-        UD               -> "Naylon tel, geniş ahşap gövde; sıcak."
-        KANUN            -> "Üç telli koro; metalik parıltılı."
     }
 
-    companion object {
-        val kayitlar: List<VurusSesi> get() = entries.filter { it.kayitMi }
-        val sentezler: List<VurusSesi> get() = entries.filter { !it.kayitMi }
-    }
 }

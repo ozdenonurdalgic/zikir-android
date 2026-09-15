@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +41,7 @@ private val HAZIR_HEDEFLER = setOf(0, 33, 99, 100, 313, 500, 1000)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
+    val baglam = LocalContext.current
     val palet = LocalPalet.current
     val ayarlar = depo.ayarlar
     val zikir = depo.seciliZikir
@@ -76,13 +78,20 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
     }
 
     fun ileri() {
-        depo.artir(zikir)
+        when (depo.artir(zikir)) {
+            is VurusSonucu.Normal -> depo.haptik.vurus(ayarlar.vurusTitresimi)
+            is VurusSonucu.Doruk  -> depo.haptik.doruk(ayarlar.dorukDeseni)
+            is VurusSonucu.Hedef  ->
+                if (ayarlar.hedefteTitresim) depo.haptik.hedefTamamlandi()
+                else depo.haptik.doruk(ayarlar.dorukDeseni)
+        }
         StokSes.cal(ayarlar)
         nabizAt()
     }
 
     fun geri() {
         if (!depo.azalt(zikir)) return
+        if (ayarlar.geriSayimTitresimi) depo.haptik.geriVurus(ayarlar.vurusTitresimi)
         StokSes.cal(ayarlar)
         nabizAt(kucult = true)
     }
@@ -102,7 +111,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                 title = { Text("Tesbih", color = palet.metin) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.zemin),
                 navigationIcon = {
-                    IconButton(onClick = { depo.favoriDegistir(zikir) }) {
+                    IconButton(onClick = { depo.favoriDegistir(zikir); depo.haptik.secim() }) {
                         Icon(
                             if (zikir.id in depo.favoriler) Icons.Filled.Star else Icons.Filled.StarBorder,
                             "Favori",
@@ -111,6 +120,22 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    // Boş (metinsiz) sayaç. Listede "Serbest sayaç" olarak da
+                    // duruyor ama orada aranması gerekiyordu; tek dokunuşla
+                    // geçilebilsin diye buraya da kondu.
+                    IconButton(onClick = {
+                        depo.seciliyiDegistir(
+                            if (zikir.id == "temel-serbest") "temel-subhanallah" else "temel-serbest"
+                        )
+                        depo.haptik.secim()
+                    }) {
+                        Icon(
+                            if (zikir.id == "temel-serbest") Icons.Filled.RadioButtonChecked
+                            else Icons.Filled.RadioButtonUnchecked,
+                            "Boş sayaç",
+                            tint = if (zikir.id == "temel-serbest") palet.vurgu else palet.ikincilMetin
+                        )
+                    }
                     IconButton(onClick = { nav.navigate("ayarlar") }) {
                         Icon(Icons.Filled.Tune, "Ayarlar", tint = palet.ikincilMetin)
                     }
@@ -360,7 +385,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
 
     if (seciciAcik) {
         ZikirSecici(depo, onKapat = { seciciAcik = false }) { secilen ->
-            depo.seciliyiDegistir(secilen.id); seciciAcik = false
+            depo.seciliyiDegistir(secilen.id); depo.haptik.secim(); seciciAcik = false
         }
     }
 

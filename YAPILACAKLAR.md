@@ -9,8 +9,10 @@ iOS sürümüyle **içerik olarak birebir**, ama üç şey bilerek **dışarıda
 | Çıkarılan | Neden |
 |---|---|
 | Zen modu, otomatik zikir (metronom), dalga motoru | Adım adım geri eklenecek |
-| Titreşim motoru (`Haptik`) | Adım adım geri eklenecek |
-| Çalışma anında ses sentezi ("kendi sesini kur") | Hazır kayıtlar yeterli; motor sonra |
+| Çark modu | Titreşime yaslanıyor; zen ile birlikte gelecek |
+| Ses sentezi — hem motor hem **önceden sentezlenmiş dosyalar** | Uygulamada yalnızca gerçek kayıtlar var |
+
+Titreşim motoru 15 Eylül'de geri kondu.
 
 Çıkarılanlar kodda yorum olarak bırakılmadı, dosyalar tamamen silindi —
 geri eklenirken iOS'taki karşılıklarından yeniden yazmak, yarım kalmış kodu
@@ -32,8 +34,8 @@ Beş sekme: Tesbih, Zikirler, Vird, Hedeflerim, İstatistik.
 | Hedefler | `gorunum/HedeflerGorunum.kt` | Bitti |
 | Hatırlatmalar | `bildirim/` | Bitti |
 | Yedekleme | `gorunum/AyarlarGorunum.kt` | Bitti |
-| Stok sesler (30 kayıt) | `ses/StokSes.kt`, `res/raw/` | Bitti |
-| Titreşim | — | **Yok** |
+| Sesler (21 gerçek kayıt) | `ses/StokSes.kt`, `res/raw/` | Bitti |
+| Titreşim | `haptik/Haptik.kt` | Bitti |
 | Zen / metronom / çark | — | **Yok** |
 
 ## İçerik tek kaynaktan üretiliyor
@@ -49,8 +51,10 @@ her zikir kimliğinin gerçekten var olduğunu doğrular; tutmazsa hata verip du
 
 ## Ses
 
-`res/raw` altında 30 kısa WAV: 21'i gerçek kayıttan ayrılmış vuruş, 9'u
-çevrimdışı sentezlenmiş. Çalar `SoundPool` kullanır — `MediaPlayer` her
+`res/raw` altında 21 kısa WAV; **hepsi gerçek kayıt**. Kullanıcının verdiği
+uzun ve çok vuruşlu dosyalardan `arac/ses_bol.py` ile tek tek darbeler
+ayrıldı. Çevrimdışı sentezlenmiş dosyalar da kaldırıldı: uygulamada hiçbir
+biçimde sentezlenmiş ses yok. Çalar `SoundPool` kullanır — `MediaPlayer` her
 çalmada dosyayı çözdüğü için ilk vuruşta gecikme yaratır ve üst üste binen
 sesleri kaldıramaz.
 
@@ -60,11 +64,9 @@ tutulur ve hazır değilken çalma isteği sessizce yutulur.
 
 ## Sırada
 
-1. Titreşim motoru (`Haptik`) — iOS'taki kademelerin Android karşılığı;
-   `VibrationEffect.Composition` olan cihazlarda altı kademe, olmayanlarda
-   genlik, o da yoksa süre. Cihaz yeteneği çalışma anında yoklanmalı.
-2. Zen modu (dalga motoru + su halkaları).
-3. Otomatik zikir (metronom) — zamanlama `Timer` ile değil, her vuruşun
+1. Zen modu (dalga motoru + su halkaları).
+2. Otomatik zikir (metronom) — zamanlama `Timer` ile değil, her vuruşun
    vaktini bir öncekine ekleyerek; yoksa kayma birikir.
-4. Çark modu — basınç için `MotionEvent.getPressure()` ve `getSize()`.
-5. Zen fon sesi (yağmur, kuş) — dosyalar iOS tarafında hazır, `.m4a`.
+3. Çark modu — basınç için `MotionEvent.getPressure()` ve `getSize()`.
+4. Zen fon sesi (yağmur, kuş) — iOS'taki dosyalar sentezlenmiş olduğu için
+   bunlar da kullanılmayacak; gerçek kayıt gerekiyor.

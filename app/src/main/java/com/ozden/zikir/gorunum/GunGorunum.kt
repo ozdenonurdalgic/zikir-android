@@ -144,7 +144,7 @@ fun GunGorunum(depo: ZikirDepo, nav: NavHostController) {
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(onClick = {
-                                depo.seciliyiDegistir(z.id)
+                                depo.seciliyiDegistir(z.id); depo.haptik.secim()
                                 nav.navigate("sayac") { popUpTo("sayac") { inclusive = true } }
                             }) { Icon(Icons.Filled.PlayArrow, "Çek", tint = palet.vurgu) }
                             IconButton(onClick = { depo.virttenCikar(secilenGun, z.id) }) {

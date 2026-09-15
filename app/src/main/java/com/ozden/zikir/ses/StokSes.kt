@@ -127,14 +127,5 @@ object StokSes {
         VurusSesi.KAYIT_KANAT2     -> R.raw.kayit_kanat2
         VurusSesi.KAYIT_POP        -> R.raw.kayit_pop
         VurusSesi.KAYIT_POP2       -> R.raw.kayit_pop2
-        VurusSesi.TESPIH           -> R.raw.tespih_tanesi
-        VurusSesi.OLTU             -> R.raw.oltu_tasi
-        VurusSesi.ZIPPO            -> R.raw.zippo
-        VurusSesi.DARBUKA_TEK      -> R.raw.darbuka_tek
-        VurusSesi.DARBUKA_DUM      -> R.raw.darbuka_dum
-        VurusSesi.BENDIR           -> R.raw.bendir
-        VurusSesi.DAVUL            -> R.raw.ramazan_davulu
-        VurusSesi.UD               -> R.raw.ud
-        VurusSesi.KANUN            -> R.raw.kanun
     }
 }

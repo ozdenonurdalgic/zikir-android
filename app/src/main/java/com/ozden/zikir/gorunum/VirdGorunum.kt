@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,6 +55,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
+    val baglam = LocalContext.current
     val palet = LocalPalet.current
     val ayarlar = depo.ayarlar
 
@@ -96,13 +98,20 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
     fun ileri() {
         val guncelAdim = depo.virdAdimi ?: return
         if (depo.virdDurumu.adimSayaci >= guncelAdim.adet) return
-        depo.virdArtir()
+        when (depo.virdArtir()) {
+            is VurusSonucu.Normal -> depo.haptik.vurus(ayarlar.vurusTitresimi)
+            is VurusSonucu.Doruk  -> depo.haptik.doruk(ayarlar.dorukDeseni)
+            is VurusSonucu.Hedef  ->
+                if (ayarlar.hedefteTitresim) depo.haptik.hedefTamamlandi()
+                else depo.haptik.doruk(ayarlar.dorukDeseni)
+        }
         StokSes.cal(ayarlar)
         nabizAt()
     }
 
     fun geri() {
         if (!depo.virdAzalt()) return
+        if (ayarlar.geriSayimTitresimi) depo.haptik.geriVurus(ayarlar.vurusTitresimi)
         StokSes.cal(ayarlar)
         nabizAt(kucult = true)
     }
@@ -115,6 +124,7 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
     }
 
     fun sonrakiAdim() {
+        if (sonAdimMi) depo.haptik.hedefTamamlandi() else depo.haptik.doruk(ayarlar.dorukDeseni)
         depo.virdSonraki()
     }
 

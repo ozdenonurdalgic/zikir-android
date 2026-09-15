@@ -85,7 +85,7 @@ fun YeniZikirSayfasi(
                                         anlam = anlam.trim(), hedef = hedef, kaynak = kaynak.trim()
                                     )
                                     depo.ekle(yeni)
-                                    depo.seciliyiDegistir(yeni.id)
+                                    depo.seciliyiDegistir(yeni.id); depo.haptik.secim()
                                 }
                                 onKapat()
                             }

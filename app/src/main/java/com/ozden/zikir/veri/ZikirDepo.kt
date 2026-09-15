@@ -12,6 +12,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.ozden.zikir.haptik.Haptik
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -64,6 +65,10 @@ data class YedekOzeti(
 )
 
 class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
+
+    /** Titreşim motoru. Cihaz yeteneğini çalışma anında yoklar. */
+    val haptik = Haptik(uygulama)
+
 
     private val json = Json {
         ignoreUnknownKeys = true
