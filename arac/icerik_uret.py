@@ -317,10 +317,10 @@ def main():
                 if a["zikirID"] and a["zikirID"] not in kimlikler:
                     sys.exit(f"Vird {v['id']}: tanımsız zikirID {a['zikirID']} (adım {a['id']})")
 
-    if len(virdler) != 5:
-        sys.exit(f"Virdler.swift'te 5 vird bekleniyor, {len(virdler)} bulundu")
-    if len(vird_zikirleri) != 8:
-        sys.exit(f"Virdler.swift'te 8 vird'e özgü zikir bekleniyor, {len(vird_zikirleri)} bulundu")
+    if len(virdler) != 6:
+        sys.exit(f"Virdler.swift'te 6 vird bekleniyor, {len(virdler)} bulundu")
+    if len(vird_zikirleri) != 12:
+        sys.exit(f"Virdler.swift'te 12 vird'e özgü zikir bekleniyor, {len(vird_zikirleri)} bulundu")
 
     os.makedirs(os.path.dirname(HEDEF), exist_ok=True)
     with io.open(HEDEF, "w", encoding="utf-8") as f:
