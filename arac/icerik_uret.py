@@ -247,8 +247,9 @@ def esma_bilgi_uret():
 
 
 def main():
-    esma_ham = re.findall(r'^\s*\("([^"]+)",\s*"([^"]+)",\s*"([^"]*)"\)',
-                          oku("Veri/EsmaulHusna.swift"), re.M)
+    esma_ham = re.findall(
+        r'\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]*)",\s*"((?:[^"\\]|\\.)*)"\s*\)',
+        oku("Veri/EsmaulHusna.swift"))
     if len(esma_ham) != 99:
         sys.exit(f"Esmâ sayısı 99 olmalı, {len(esma_ham)} bulundu")
 
@@ -290,8 +291,8 @@ def main():
         "esma": [
             {"id": f"esma-{i+1:02d}", "arapca": a, "okunus": o, "anlam": n,
              "hedef": kok_kebir(a), "kategori": "esma", "kaynak": "Tirmizî, Deavât 82",
-             "etiket": "", "esmaSirasi": i + 1}
-            for i, (a, o, n) in enumerate(esma_ham)
+             "etiket": "", "esmaSirasi": i + 1, "icsellestirme": ic}
+            for i, (a, o, n, ic) in enumerate(esma_ham)
         ],
         "temel": temel,
         "vakit": vakit,
