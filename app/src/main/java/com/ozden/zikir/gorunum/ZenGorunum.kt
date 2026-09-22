@@ -31,6 +31,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.NavHostController
 import com.ozden.zikir.model.LocalPalet
 import com.ozden.zikir.model.SaymaModu
+import com.ozden.zikir.model.TitresimSiddeti
 import com.ozden.zikir.model.VirdAdimi
 import com.ozden.zikir.ses.StokSes
 import com.ozden.zikir.veri.VurusSonucu
@@ -117,7 +118,7 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
      * aslında istenen şey — dalganın kenara vurduğu anın hissedilmesi.
      */
     fun haptikDonguBaslat() {
-        if (!ayarlar.zenDalgaTitresimi || haptikGorevAktif) return
+        if (ayarlar.vurusTitresimi == TitresimSiddeti.KAPALI || haptikGorevAktif) return
         haptikGorevAktif = true
         kapsam.launch {
             try {

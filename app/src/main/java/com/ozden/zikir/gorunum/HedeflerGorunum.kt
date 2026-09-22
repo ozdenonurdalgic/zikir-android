@@ -40,6 +40,7 @@ import com.ozden.zikir.veri.ZikirDepo
  * Klasör katmanı kaldırıldı; hedefler tek düz liste. Eski klasörlü kayıtlar
  * yüklenirken düzleştiriliyor (bkz. `ZikirDepo.uygula`).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HedeflerGorunum(depo: ZikirDepo, nav: NavHostController) {
     val palet = LocalPalet.current
