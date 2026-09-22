@@ -56,7 +56,12 @@ data class Zikir(
      */
     val okunusTam: String = "",
     /** Metnin tam meali. [anlam] kısa açıklamadır; bu meâlin kendisidir. */
-    val meal: String = ""
+    val meal: String = "",
+    /**
+     * Zen ekranında isteğe bağlı gösterilen kısa öneri: bu zikri çekerken
+     * zihinde neye odaklanılabileceğine dair, klasik bir usul iddiası değil.
+     */
+    val icsellestirme: String = ""
 ) {
     /** Ekranda gösterilecek okunuş: tam okunuş varsa o, yoksa kısa ad. */
     val gosterilecekOkunus: String get() = okunusTam.ifEmpty { okunus }

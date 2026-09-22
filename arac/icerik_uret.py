@@ -46,7 +46,7 @@ def oku(gorece):
 def zikir_alanlari(blok):
     d = {}
     for ad in ("id", "arapca", "okunus", "anlam", "kaynak", "etiket",
-               "okunusTam", "meal"):
+               "okunusTam", "meal", "icsellestirme"):
         m = re.search(rf'\b{ad}:\s*"((?:[^"\\]|\\.)*)"', blok)
         if m:
             d[ad] = m.group(1).replace('\\"', '"').replace('\\\\', '\\')

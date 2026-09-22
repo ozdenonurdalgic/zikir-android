@@ -1110,6 +1110,7 @@
    "anlam": "Allah'ı bütün eksikliklerden tenzih ederim",
    "kaynak": "Müslim, Mesâcid 146",
    "etiket": "Namaz tesbihatı",
+   "icsellestirme": "Bir eksiklik ya da hata fark ettiğin an söyle — kendi kusurunu görüp de bunu Allah'a değil kendi sınırlılığına yorman gerektiğini hatırla.",
    "hedef": 33,
    "kategori": "temel"
   },
@@ -1120,6 +1121,7 @@
    "anlam": "Hamd, âlemlerin Rabbi Allah'a mahsustur",
    "kaynak": "Müslim, Mesâcid 146",
    "etiket": "Namaz tesbihatı",
+   "icsellestirme": "Soyut 'her şeye şükür' yerine şu an gördüğün, duyduğun ya da hissettiğin tek bir somut şeye bak — bu bende değildi, verildi.",
    "hedef": 33,
    "kategori": "temel"
   },
@@ -1130,6 +1132,7 @@
    "anlam": "Allah her şeyden büyüktür",
    "kaynak": "Müslim, Mesâcid 146",
    "etiket": "Namaz tesbihatı",
+   "icsellestirme": "O an seni sıkıştıran şey her ne ise — bir insan, bir korku, bir hesap — zihninde onu küçülttüğünü hayal ederek söyle.",
    "hedef": 33,
    "kategori": "temel"
   },
@@ -1140,6 +1143,7 @@
    "anlam": "Allah'tan başka ilah yoktur",
    "kaynak": "Tirmizî, Deavât 59",
    "etiket": "Kelime-i tevhid",
+   "icsellestirme": "'Lâ' derken bağlandığın şeyleri (para, onay, kontrol) bir bir aklından geçir ve bırak; 'illallâh' derken tek bir noktaya dönen bir ok gibi kalbine geri gel.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1150,6 +1154,7 @@
    "anlam": "Allah birdir, ortağı yoktur. Mülk O'nun, hamd O'nadır; O her şeye kadirdir",
    "kaynak": "Buhârî, Deavât 65",
    "etiket": "Günde 100 defa",
+   "icsellestirme": "Cümleyi tek nefeste geçme; dört parçasını (ortağı yok, mülk O'nun, hamd O'nun, güç O'nun) ayrı ayrı hissederek söyle.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1160,6 +1165,7 @@
    "anlam": "Allah'tan bağışlanma dilerim",
    "kaynak": "Müslim, Zikir 41",
    "etiket": "",
+   "icsellestirme": "Soyut bir 'af dile' değil, bugün yaptığın somut bir hatayı getir aklına; onu söylerken bırakıyormuş gibi söyle.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1170,6 +1176,7 @@
    "anlam": "Yüce Allah'tan bağışlanma dilerim",
    "kaynak": "Ebû Dâvûd, Salât 361",
    "etiket": "İstiğfar",
+   "icsellestirme": "Küçük bir pişmanlıkla geçiştirme — 'azîm' kelimesi gerçekten ağırlık hissettiğin bir şeyi getirmeni ister.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1180,6 +1187,7 @@
    "anlam": "Yüce Allah'tan bağışlanma diler, O'na tövbe ederim",
    "kaynak": "Ebû Dâvûd, Vitr 26",
    "etiket": "",
+   "icsellestirme": "Bunu az önceki namazındaki dağınıklığını, eksik huşûunu düşünerek söyle — istiğfar burada namazın kendisine bakar.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1190,6 +1198,7 @@
    "anlam": "Allah'ım! Efendimiz Muhammed'e ve âline salât eyle",
    "kaynak": "Ahzâb 33/56",
    "etiket": "Salavât-ı şerife",
+   "icsellestirme": "Peygamberin (s.a.v.) bildiğin somut bir vasfını (sabrını, yumuşaklığını) hatırlayarak söyle — bu bir isim anmak değil, bir örneği çağırmaktır.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1200,6 +1209,7 @@
    "anlam": "Güç ve kuvvet ancak Allah'ındır",
    "kaynak": "Buhârî, Meğâzî 38",
    "etiket": "Cennet hazinelerinden bir hazine",
+   "icsellestirme": "Elinden gelmeyen, taşıyamadığın bir şeyi bırakma anı bu — zihninde elini açtığını ve yükü bıraktığını canlandır.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1210,6 +1220,7 @@
    "anlam": "Allah bize yeter, O ne güzel vekildir",
    "kaynak": "Âl-i İmrân 3/173",
    "etiket": "",
+   "icsellestirme": "Endişeni bir vekâlete devrettiğini düşün: iş artık senin elinde değil — taşımaya devam etmene gerek yok.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1220,6 +1231,7 @@
    "anlam": "Allah'ı hamd ile tesbih ederim",
    "kaynak": "Müslim, Zikir 28",
    "etiket": "Günde 100 defa",
+   "icsellestirme": "Tenzih ve şükrü art arda söylerken ikisini birbirine bağla: eksiği görmek de nimeti görmek de aynı bakışın iki yüzüdür.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1230,6 +1242,7 @@
    "anlam": "Yüce Allah'ı hamd ile tesbih ederim",
    "kaynak": "Buhârî, Deavât 65",
    "etiket": "Dile hafif, mizanda ağır",
+   "icsellestirme": "'Azîm' kelimesini geçiştirme — bir an dur, gerçekten büyük, kavrayamadığın bir şeyi düşünmeye çalış.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1240,6 +1253,7 @@
    "anlam": "Ey Hayy ve Kayyûm olan! Rahmetinle yardım diliyorum",
    "kaynak": "Tirmizî, Deavât 91",
    "etiket": "",
+   "icsellestirme": "Tükendiğini hissettiğin anda çek: kendi gücünle değil, seni ayakta tutanın diriliğiyle durduğunu hatırla.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1250,6 +1264,7 @@
    "anlam": "Lafza-i celâl — ism-i a'zam",
    "kaynak": "",
    "etiket": "Ebced değeri kadar",
+   "icsellestirme": "Hiçbir sıfat, hiçbir tasvir ekleme — zihninde bir şekle, bir renge bile bağlama; ism-i a'zamın sadeliği tam da budur.",
    "hedef": 66,
    "kategori": "temel"
   },
@@ -1260,6 +1275,7 @@
    "anlam": "Şahitlik ederim ki Allah'tan başka ilah yoktur; Muhammed O'nun kulu ve elçisidir",
    "kaynak": "Müslim, Tahâret 17",
    "etiket": "Kelime-i şehâdet",
+   "icsellestirme": "Bunu bir iddia gibi değil, bir tanıklık gibi söyle — mahkemede yeminli konuşan bir şahit gibi, kendi hayatının şahidi olarak.",
    "hedef": 100,
    "kategori": "temel"
   },
@@ -1270,6 +1286,7 @@
    "anlam": "Yüce Rabbimi tesbih ederim",
    "kaynak": "Ebû Dâvûd, Salât 147",
    "etiket": "Secde tesbihi",
+   "icsellestirme": "Alnın yerdeyken söyle; söz bedenle birleşsin — küçüklüğünü yalnız dille değil duruşunla da hisset.",
    "hedef": 33,
    "kategori": "temel"
   },
@@ -1280,6 +1297,7 @@
    "anlam": "Azametli Rabbimi tesbih ederim",
    "kaynak": "Ebû Dâvûd, Salât 147",
    "etiket": "Rükû tesbihi",
+   "icsellestirme": "Eğilme anının kendisi ismin anlamı olsun — azameti yalnızca sözle değil, rükûun duruşuyla da anlat.",
    "hedef": 33,
    "kategori": "temel"
   },
@@ -1290,6 +1308,7 @@
    "anlam": "Bâkiyât-ı sâlihât",
    "kaynak": "Müslim, Zikir 32",
    "etiket": "Bâkiyât-ı sâlihât",
+   "icsellestirme": "Bunu bir günün sonunda, o günün iyi ve kötü anlarını gözden geçirdikten sonra söyle — geriye kalacak olan bu sözlerdir.",
    "hedef": 100,
    "kategori": "temel"
   }
