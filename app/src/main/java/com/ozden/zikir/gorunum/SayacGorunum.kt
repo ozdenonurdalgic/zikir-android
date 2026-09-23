@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +52,8 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
     var seciciAcik by remember { mutableStateOf(false) }
     var sifirlaSorusu by remember { mutableStateOf(false) }
     var hedefMenusu by remember { mutableStateOf(false) }
+    var manuelHedefAcik by remember { mutableStateOf(false) }
+    var manuelHedefMetni by remember { mutableStateOf("") }
     var suruklemeAktif by remember { mutableStateOf(false) }
     var nabizHedef by remember { mutableFloatStateOf(1f) }
 
@@ -373,8 +377,16 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                                 }
                             )
                         }
+                        HorizontalDivider()
+                        DropdownMenuItem(
+                            text = { Text("Manuel gir…") },
+                            onClick = {
+                                manuelHedefMetni = if (zikir.hedef > 0) "${zikir.hedef}" else ""
+                                manuelHedefAcik = true
+                                hedefMenusu = false
+                            }
+                        )
                         if (!zikir.kullaniciZikri) {
-                            HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text("Varsayılan hedefe dön") },
                                 onClick = { depo.hedefiVarsayilanaDondur(zikir); hedefMenusu = false }
@@ -403,6 +415,36 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                 }) { Text("Sıfırla") }
             },
             dismissButton = { TextButton(onClick = { sifirlaSorusu = false }) { Text("Vazgeç") } }
+        )
+    }
+
+    if (manuelHedefAcik) {
+        AlertDialog(
+            onDismissRequest = { manuelHedefAcik = false },
+            title = { Text("Hedef gir") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = manuelHedefMetni,
+                        onValueChange = { manuelHedefMetni = it.filter(Char::isDigit) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                    Text(
+                        "0 girersen hedefsiz (serbest) sayar.",
+                        fontSize = 12.sp, color = palet.ikincilMetin,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    depo.hedefBelirle(zikir, manuelHedefMetni.toIntOrNull() ?: 0)
+                    depo.haptik.secim()
+                    manuelHedefAcik = false
+                }) { Text("Tamam") }
+            },
+            dismissButton = { TextButton(onClick = { manuelHedefAcik = false }) { Text("Vazgeç") } }
         )
     }
 }

@@ -7,9 +7,13 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,6 +103,10 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
     val sayi = if (kaynak == ZenKaynagi.VIRD) depo.virdDurumu.adimSayaci else depo.sayac(zikir.id)
     val hedef = if (kaynak == ZenKaynagi.VIRD) (adim?.adet ?: 0) else zikir.hedef
     val virdBitti = kaynak == ZenKaynagi.VIRD && depo.virdDurumu.tamamlandi
+    // Klasik bir usul iddiası değil, kısa bir öneri: bu zikri çekerken zihinde
+    // neye odaklanılabileceğine dair. Boşsa üst çubukta düğme çıkmaz.
+    val icsellestirme = if (kaynak == ZenKaynagi.VIRD) (adimZikri?.icsellestirme ?: "") else zikir.icsellestirme
+    var icsellestirmeAcik by remember { mutableStateOf(false) }
 
     fun zenCik() {
         if (cikiliyor) return
@@ -264,7 +272,7 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
                             sonIzNoktasi = null
                             suruklemeTabani = 0f
                             flickSayildi = false
-                            if (!cikiliyor && !cikisTetiklendi &&
+                            if (!cikiliyor && !cikisTetiklendi && !degisim.isConsumed &&
                                 ayarlar.saymaModu == SaymaModu.DOKUNMA &&
                                 sureSn < CIKIS_SURESI_SN && enBuyukHareket < 28f
                             ) {
@@ -314,6 +322,16 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
             }
     ) {
         DalgaAlani(motor = dalgalar, renk = palet.vurgu, modifier = Modifier.fillMaxSize())
+
+        // ------------------------------------------------------------ üst çubuk
+        if (icsellestirme.isNotBlank()) {
+            IconButton(
+                onClick = { icsellestirmeAcik = true },
+                modifier = Modifier.align(Alignment.TopStart).padding(top = 6.dp, start = 4.dp)
+            ) {
+                Icon(Icons.Filled.Lightbulb, "Nasıl içselleştirebilirsin", tint = palet.ucuncuMetin)
+            }
+        }
 
         // ---------------------------------------------------------------- metin
         Column(
@@ -400,6 +418,17 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
                 )
             }
         }
+    }
+
+    if (icsellestirmeAcik) {
+        AlertDialog(
+            onDismissRequest = { icsellestirmeAcik = false },
+            title = { Text("Bir öneri") },
+            text = { Text(icsellestirme) },
+            confirmButton = {
+                TextButton(onClick = { icsellestirmeAcik = false }) { Text("Kapat") }
+            }
+        )
     }
 }
 
