@@ -29,6 +29,25 @@ sealed interface VurusSonucu {
     data object Hedef : VurusSonucu
 }
 
+/**
+ * Kullanıcının yerleşik (kendi eklemediği) bir zikirde değiştirdiği metin
+ * alanları. Hedef ayrı tutulur ([DiskVerisi.ozelHedefler]) — bu yalnızca
+ * metinler içindir.
+ */
+@Serializable
+data class ZikirDuzenlemesi(
+    val arapca: String = "",
+    val okunus: String = "",
+    val anlam: String = "",
+    val kaynak: String = "",
+    val etiket: String = "",
+    val icsellestirme: String = "",
+    /** Ekranlarda [okunus] yerine tercih edilen tam okunuş. */
+    val okunusTam: String = "",
+    /** Ekranlarda [anlam] yerine tercih edilen tam meal. */
+    val meal: String = ""
+)
+
 /** Diskteki biçim. */
 @Serializable
 private data class DiskVerisi(
@@ -43,6 +62,7 @@ private data class DiskVerisi(
     val favoriler: List<String> = emptyList(),
     val seciliZikirID: String = "temel-subhanallah",
     val ozelHedefler: Map<String, Int> = emptyMap(),
+    val ozelDuzenlemeler: Map<String, ZikirDuzenlemesi> = emptyMap(),
     /** Düz hedef listesi. */
     val hedefler: List<Hedef> = emptyList(),
     /** Eski biçim; yalnızca okunup düz listeye taşınır. */
@@ -99,6 +119,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     var favoriler by mutableStateOf(emptySet<String>()); private set
     var seciliZikirID by mutableStateOf("temel-subhanallah"); private set
     var ozelHedefler by mutableStateOf(emptyMap<String, Int>()); private set
+    var ozelDuzenlemeler by mutableStateOf(emptyMap<String, ZikirDuzenlemesi>()); private set
     var hedefler by mutableStateOf(emptyList<Hedef>()); private set
     var hatirlaticilar by mutableStateOf(emptyList<Hatirlatici>()); private set
     var virdDurumu by mutableStateOf(VirdDurumu()); private set
@@ -114,7 +135,15 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
     /** Yerleşik + kullanıcı zikirleri, kullanıcının hedef düzenlemeleri uygulanmış hâlde. */
     val tumZikirler: List<Zikir>
         get() = (icerik.hepsi + kullaniciZikirleri).map { z ->
-            ozelHedefler[z.id]?.let { z.copy(hedef = it) } ?: z
+            var kopya = ozelHedefler[z.id]?.let { z.copy(hedef = it) } ?: z
+            ozelDuzenlemeler[z.id]?.let { d ->
+                kopya = kopya.copy(
+                    arapca = d.arapca, okunus = d.okunus, anlam = d.anlam,
+                    kaynak = d.kaynak, etiket = d.etiket, icsellestirme = d.icsellestirme,
+                    okunusTam = d.okunusTam, meal = d.meal
+                )
+            }
+            kopya
         }
 
     fun zikir(id: String): Zikir? = tumZikirler.firstOrNull { it.id == id }
@@ -288,8 +317,29 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
 
     fun ekle(z: Zikir) { kullaniciZikirleri = kullaniciZikirleri + z; kaydetGecikmeli() }
 
+    /**
+     * Var olan bir zikri günceller. Kullanıcının kendi zikriyse doğrudan
+     * listede değişir; yerleşik bir zikirse [ozelDuzenlemeler]'e bir
+     * düzenleme olarak yazılır — kaynak koddaki tanım hiç değişmez.
+     */
     fun guncelle(z: Zikir) {
-        kullaniciZikirleri = kullaniciZikirleri.map { if (it.id == z.id) z else it }
+        if (z.kullaniciZikri) {
+            kullaniciZikirleri = kullaniciZikirleri.map { if (it.id == z.id) z else it }
+        } else {
+            ozelHedefler = ozelHedefler + (z.id to z.hedef)
+            ozelDuzenlemeler = ozelDuzenlemeler + (z.id to ZikirDuzenlemesi(
+                arapca = z.arapca, okunus = z.okunus, anlam = z.anlam,
+                kaynak = z.kaynak, etiket = z.etiket, icsellestirme = z.icsellestirme,
+                okunusTam = z.okunusTam, meal = z.meal
+            ))
+        }
+        kaydetGecikmeli()
+    }
+
+    /** Yerleşik bir zikrin metin ve hedef düzenlemesini siler; orijinal tanımına döner. */
+    fun zikirDuzenlemesiniSil(z: Zikir) {
+        ozelDuzenlemeler = ozelDuzenlemeler - z.id
+        ozelHedefler = ozelHedefler - z.id
         kaydetGecikmeli()
     }
 
@@ -593,6 +643,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         favoriler = disk.favoriler.toSet()
         seciliZikirID = disk.seciliZikirID
         ozelHedefler = disk.ozelHedefler
+        ozelDuzenlemeler = disk.ozelDuzenlemeler
         // Eski klasörlü kayıtlar düz listeye taşınır; klasör katmanı kaldırıldı.
         hedefler = disk.hedefler + disk.hedefKlasorleri.flatMap { it.hedefler }
         hatirlaticilar = disk.hatirlaticilar
@@ -610,6 +661,7 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         favoriler = favoriler.toList(),
         seciliZikirID = seciliZikirID,
         ozelHedefler = ozelHedefler,
+        ozelDuzenlemeler = ozelDuzenlemeler,
         hedefler = hedefler,
         hatirlaticilar = hatirlaticilar,
         virdDurumu = virdDurumu,

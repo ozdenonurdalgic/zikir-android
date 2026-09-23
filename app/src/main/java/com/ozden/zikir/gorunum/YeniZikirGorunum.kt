@@ -40,6 +40,10 @@ fun YeniZikirSayfasi(
     var okunus by remember { mutableStateOf(duzenlenen?.okunus ?: "") }
     var anlam by remember { mutableStateOf(duzenlenen?.anlam ?: "") }
     var kaynak by remember { mutableStateOf(duzenlenen?.kaynak ?: "") }
+    var etiket by remember { mutableStateOf(duzenlenen?.etiket ?: "") }
+    var icsellestirme by remember { mutableStateOf(duzenlenen?.icsellestirme ?: "") }
+    var okunusTam by remember { mutableStateOf(duzenlenen?.okunusTam ?: "") }
+    var meal by remember { mutableStateOf(duzenlenen?.meal ?: "") }
     var hedefMetni by remember {
         mutableStateOf(
             when {
@@ -76,7 +80,9 @@ fun YeniZikirSayfasi(
                                     depo.guncelle(
                                         duzenlenen.copy(
                                             arapca = arapca.trim(), okunus = okunus.trim(),
-                                            anlam = anlam.trim(), kaynak = kaynak.trim(), hedef = hedef
+                                            anlam = anlam.trim(), kaynak = kaynak.trim(), hedef = hedef,
+                                            etiket = etiket.trim(), icsellestirme = icsellestirme.trim(),
+                                            okunusTam = okunusTam.trim(), meal = meal.trim()
                                         )
                                     )
                                 } else {
@@ -99,6 +105,14 @@ fun YeniZikirSayfasi(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                if (duzenlenen != null && !duzenlenen.kullaniciZikri) {
+                    Text(
+                        "Bu yerleşik bir zikir. Değişikliklerin yalnızca bu cihazda geçerli olur; " +
+                            "istersen sonradan aslına döndürebilirsin.",
+                        fontSize = 12.sp, color = palet.ikincilMetin
+                    )
+                }
+
                 OutlinedTextField(
                     value = okunus, onValueChange = { okunus = it },
                     label = { Text("Okunuş (ör. Yâ Latîf)") },
@@ -121,6 +135,34 @@ fun YeniZikirSayfasi(
                     value = kaynak, onValueChange = { kaynak = it },
                     label = { Text("Kaynak (isteğe bağlı)") },
                     singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = etiket, onValueChange = { etiket = it },
+                    label = { Text("Etiket (isteğe bağlı)") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = icsellestirme, onValueChange = { icsellestirme = it },
+                    label = { Text("İçselleştirme önerisi (isteğe bağlı)") },
+                    minLines = 1, maxLines = 4, modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Zen ekranında ampul düğmesiyle açılan öneri. Boşsa düğme çıkmaz.",
+                    fontSize = 12.sp, color = palet.ikincilMetin
+                )
+                OutlinedTextField(
+                    value = okunusTam, onValueChange = { okunusTam = it },
+                    label = { Text("Tam okunuş (isteğe bağlı)") },
+                    minLines = 1, maxLines = 4, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = meal, onValueChange = { meal = it },
+                    label = { Text("Tam meal (isteğe bağlı)") },
+                    minLines = 1, maxLines = 4, modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Doluysa ekranlarda kısa okunuş/anlam yerine bu gösterilir (uzun âyet/sûre metinleri gibi).",
+                    fontSize = 12.sp, color = palet.ikincilMetin
                 )
 
                 HorizontalDivider()

@@ -336,12 +336,22 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
                 Text("Tesbihte aç")
             }
 
-            if (zikir.kullaniciZikri) {
-                OutlinedButton(onClick = { duzenleAcik = true }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Edit, null, Modifier.size(18.dp))
+            OutlinedButton(onClick = { duzenleAcik = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Edit, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Düzenle")
+            }
+            if (!zikir.kullaniciZikri && zikir.id in depo.ozelDuzenlemeler) {
+                OutlinedButton(
+                    onClick = { depo.zikirDuzenlemesiniSil(zikir) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.Undo, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Düzenle")
+                    Text("Aslına dön")
                 }
+            }
+            if (zikir.kullaniciZikri) {
                 OutlinedButton(
                     onClick = { silSorusu = true },
                     modifier = Modifier.fillMaxWidth(),
