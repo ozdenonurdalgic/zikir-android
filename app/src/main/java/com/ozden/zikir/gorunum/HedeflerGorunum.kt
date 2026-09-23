@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -228,7 +230,8 @@ private fun HedefEkleSayfasi(
     var seciliZikir by remember { mutableStateOf(duzenlenen?.let { depo.zikir(it.zikirID) }) }
     var zikirSeciciAcik by remember { mutableStateOf(false) }
     var duzen by remember { mutableStateOf(duzenlenen?.duzen ?: HedefDuzeni.GUN) }
-    var adet by remember { mutableIntStateOf(duzenlenen?.adet ?: 33) }
+    var adetMetni by remember { mutableStateOf("${duzenlenen?.adet ?: 33}") }
+    val adet = adetMetni.toIntOrNull() ?: 0
 
     ModalBottomSheet(onDismissRequest = onKapat, containerColor = palet.zemin) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
@@ -293,14 +296,27 @@ private fun HedefEkleSayfasi(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                IconButton(onClick = { adet = (adet - 1).coerceAtLeast(1) }) {
+                IconButton(onClick = { adetMetni = "${(adet - 1).coerceAtLeast(1)}" }) {
                     Icon(Icons.Filled.Remove, "Azalt", tint = palet.metin)
                 }
-                Text(
-                    "$adet", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = palet.metin,
-                    textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 48.dp)
+                TextField(
+                    value = adetMetni,
+                    onValueChange = { adetMetni = it.filter(Char::isDigit).take(6) },
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = palet.metin,
+                        textAlign = TextAlign.Center
+                    ),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedIndicatorColor = palet.vurgu
+                    ),
+                    modifier = Modifier.widthIn(min = 72.dp)
                 )
-                IconButton(onClick = { adet += 1 }) {
+                IconButton(onClick = { adetMetni = "${adet + 1}" }) {
                     Icon(Icons.Filled.Add, "Artır", tint = palet.metin)
                 }
             }
@@ -310,7 +326,7 @@ private fun HedefEkleSayfasi(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(33, 99, 100, 300, 500, 1000).forEach { on ->
-                    FilterChip(selected = adet == on, onClick = { adet = on }, label = { Text("$on") })
+                    FilterChip(selected = adet == on, onClick = { adetMetni = "$on" }, label = { Text("$on") })
                 }
             }
 

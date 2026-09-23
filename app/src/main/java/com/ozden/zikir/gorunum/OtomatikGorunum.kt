@@ -207,50 +207,56 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
 
     // ------------------------------------------------------------------- gövde
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(palet.zemin)
-            .onSizeChanged { dalgalar.ekranBoyutu = Size(it.width.toFloat(), it.height.toFloat()) }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    val ilkDown = awaitFirstDown(requireUnconsumed = false)
-                    val baslangicZamani = System.nanoTime()
-                    val baslangicNoktasi = ilkDown.position
-                    basmaBaslangicNano = baslangicZamani
-                    basmaNoktasi = baslangicNoktasi
-                    var cikisTetiklendi = false
-                    var enBuyukHareket = 0f
+    Box(Modifier.fillMaxSize()) {
+        // **Dokunma alanı.** Yalnızca zemin + dalgalar buraya bağlı; kontrol
+        // paneli (özellikle tempo kaydırıcısı) bütün Box'a bağlı bir
+        // pointerInput'un altındayken sürüklemesi çakışıyordu — bkz.
+        // `ZenGorunum`'daki aynı gerekçe (iOS'ta da aynı hata vardı).
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(palet.zemin)
+                .onSizeChanged { dalgalar.ekranBoyutu = Size(it.width.toFloat(), it.height.toFloat()) }
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val ilkDown = awaitFirstDown(requireUnconsumed = false)
+                        val baslangicZamani = System.nanoTime()
+                        val baslangicNoktasi = ilkDown.position
+                        basmaBaslangicNano = baslangicZamani
+                        basmaNoktasi = baslangicNoktasi
+                        var cikisTetiklendi = false
+                        var enBuyukHareket = 0f
 
-                    while (true) {
-                        val olay = awaitPointerEvent()
-                        val degisim = olay.changes.firstOrNull { it.id == ilkDown.id } ?: break
+                        while (true) {
+                            val olay = awaitPointerEvent()
+                            val degisim = olay.changes.firstOrNull { it.id == ilkDown.id } ?: break
 
-                        if (!degisim.pressed) {
-                            val sureSn = (System.nanoTime() - baslangicZamani) / 1_000_000_000f
-                            basmaBaslangicNano = null
-                            if (!cikiliyor && !cikisTetiklendi && !degisim.isConsumed &&
-                                sureSn < CIKIS_SURESI_SN && enBuyukHareket < 28f
-                            ) {
-                                panelAcik = !panelAcik
+                            if (!degisim.pressed) {
+                                val sureSn = (System.nanoTime() - baslangicZamani) / 1_000_000_000f
+                                basmaBaslangicNano = null
+                                if (!cikiliyor && !cikisTetiklendi && !degisim.isConsumed &&
+                                    sureSn < CIKIS_SURESI_SN && enBuyukHareket < 28f
+                                ) {
+                                    panelAcik = !panelAcik
+                                }
+                                break
                             }
-                            break
-                        }
 
-                        val hareketMesafesi = mesafeOtomatik(degisim.position, baslangicNoktasi)
-                        enBuyukHareket = max(enBuyukHareket, hareketMesafesi)
+                            val hareketMesafesi = mesafeOtomatik(degisim.position, baslangicNoktasi)
+                            enBuyukHareket = max(enBuyukHareket, hareketMesafesi)
 
-                        val gecenSn = (System.nanoTime() - baslangicZamani) / 1_000_000_000f
-                        if (!cikisTetiklendi && gecenSn >= CIKIS_SURESI_SN && hareketMesafesi < 40f) {
-                            cikisTetiklendi = true
-                            cik()
+                            val gecenSn = (System.nanoTime() - baslangicZamani) / 1_000_000_000f
+                            if (!cikisTetiklendi && gecenSn >= CIKIS_SURESI_SN && hareketMesafesi < 40f) {
+                                cikisTetiklendi = true
+                                cik()
+                            }
+                            degisim.consume()
                         }
-                        degisim.consume()
                     }
                 }
-            }
-    ) {
-        DalgaAlani(motor = dalgalar, renk = palet.vurgu, modifier = Modifier.fillMaxSize())
+        ) {
+            DalgaAlani(motor = dalgalar, renk = palet.vurgu, modifier = Modifier.fillMaxSize())
+        }
 
         // ---------------------------------------------------------------- metin
         Column(
