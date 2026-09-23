@@ -90,6 +90,8 @@ fun KokGorunum(depo: ZikirDepo) {
             composable("hatirlaticilar") { HatirlaticilarGorunum(depo, nav) }
             composable("zen-zikir") { ZenGorunum(depo, nav, ZenKaynagi.ZIKIR) }
             composable("zen-vird") { ZenGorunum(depo, nav, ZenKaynagi.VIRD) }
+            composable("otomatik-zikir") { OtomatikGorunum(depo, nav, ZenKaynagi.ZIKIR) }
+            composable("otomatik-vird") { OtomatikGorunum(depo, nav, ZenKaynagi.VIRD) }
             composable("ayarlar") { AyarlarGorunum(depo, nav) }
             composable("hakkinda") { HakkindaGorunum(nav) }
             composable("detay/{id}") { girdi ->

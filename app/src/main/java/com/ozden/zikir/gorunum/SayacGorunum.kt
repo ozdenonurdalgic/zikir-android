@@ -124,6 +124,9 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { nav.navigate("otomatik-zikir") }) {
+                        Icon(Icons.Filled.Timer, "Otomatik zikir (metronom)", tint = palet.ikincilMetin)
+                    }
                     // Boş (metinsiz) sayaç. Listede "Serbest sayaç" olarak da
                     // duruyor ama orada aranması gerekiyordu; tek dokunuşla
                     // geçilebilsin diye buraya da kondu.

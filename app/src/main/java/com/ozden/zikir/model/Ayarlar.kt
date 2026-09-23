@@ -116,6 +116,23 @@ data class Ayarlar(
     val hedefteTitresim: Boolean = true,
     val geriSayimTitresimi: Boolean = true,
 
+    // Otomatik zikir (metronom)
+    /** Başlangıç temposu — vuruş/dakika. */
+    val otomatikTempo: Double = 60.0,
+    /** Tempo zamanla artsın mı (tekkede zikrin yavaştan açılması gibi). */
+    val otomatikHizlanma: Boolean = false,
+    /** Hızlanmanın ulaşacağı tempo. */
+    val otomatikVarisTempo: Double = 110.0,
+    /** Varış temposuna kaç dakikada çıkılacağı. */
+    val otomatikHizlanmaDakika: Double = 5.0,
+    /**
+     * Otomatik modda ses çalsın mı. Elle çekerken kullanılan [sesAcik]'tan
+     * ayrıdır: camide yalnız titreşim, araçta yalnız ses istenebilir.
+     */
+    val otomatikSes: Boolean = true,
+    /** Otomatik modda titreşim olsun mu. */
+    val otomatikTitresim: Boolean = true,
+
     // Sayaç ekranı
     val kalaniGoster: Boolean = false,
     val ekranAcikKalsin: Boolean = true,
