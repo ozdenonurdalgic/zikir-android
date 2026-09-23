@@ -143,6 +143,9 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                     IconButton(onClick = { nav.navigate("otomatik-vird") }) {
                         Icon(Icons.Filled.Timer, "Otomatik zikir (metronom)", tint = palet.ikincilMetin)
                     }
+                    IconButton(onClick = { nav.navigate("cark-vird") }) {
+                        Icon(Icons.Filled.Settings, "Çark modu", tint = palet.ikincilMetin)
+                    }
                     IconButton(onClick = { nav.navigate("zen-vird") }) {
                         Icon(Icons.Filled.WaterDrop, "Zen modu", tint = palet.ikincilMetin)
                     }
