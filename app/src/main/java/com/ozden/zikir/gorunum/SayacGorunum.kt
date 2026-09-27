@@ -26,7 +26,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,11 +60,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
     val nabiz by animateFloatAsState(nabizHedef, tween(90), label = "nabiz")
 
     // Zikir çekerken ekran kapanmasın.
-    val gorunum = LocalView.current
-    DisposableEffect(ayarlar.ekranAcikKalsin) {
-        gorunum.keepScreenOn = ayarlar.ekranAcikKalsin
-        onDispose { gorunum.keepScreenOn = false }
-    }
+    EkraniUyanikTut(ayarlar.ekranAcikKalsin)
 
     // Ses açıksa tamponu hazırda tut — ilk vuruşta gecikme olmasın diye.
     // Ayarlar ekranından ses parametreleri değişirse de burada yakalanır.

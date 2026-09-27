@@ -202,10 +202,10 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
 
     val gorunum = LocalView.current
     val baglam = LocalContext.current
+    EkraniUyanikTut()
     DisposableEffect(Unit) {
         if (kaynak == ZenKaynagi.VIRD) depo.virdiHazirla()
         StokSes.hazirla(baglam, ayarlar)
-        gorunum.keepScreenOn = true
 
         val pencere = (baglam as? Activity)?.window
         val denetleyici = pencere?.let { WindowInsetsControllerCompat(it, gorunum) }
@@ -216,7 +216,6 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
 
         onDispose {
             dalgalar.serbestBirak()
-            gorunum.keepScreenOn = ayarlar.ekranAcikKalsin
             denetleyici?.show(WindowInsetsCompat.Type.systemBars())
             depo.kaydetHemen()
         }

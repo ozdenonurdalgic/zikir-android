@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -77,11 +76,7 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
     val sonAdimMi = depo.virdDurumu.adimIndeksi >= vird.adimSayisi - 1
     val ilerlemeCanli by animateFloatAsState(depo.virdIlerlemeOrani, tween(180), label = "vird-ilerleme")
 
-    val gorunum = LocalView.current
-    DisposableEffect(ayarlar.ekranAcikKalsin) {
-        gorunum.keepScreenOn = ayarlar.ekranAcikKalsin
-        onDispose { gorunum.keepScreenOn = false }
-    }
+    EkraniUyanikTut(ayarlar.ekranAcikKalsin)
 
     LaunchedEffect(Unit) { depo.virdiHazirla() }
     DisposableEffect(Unit) { onDispose { depo.kaydetHemen() } }
