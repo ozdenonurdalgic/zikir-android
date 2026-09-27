@@ -133,6 +133,12 @@ data class Ayarlar(
     /** Otomatik modda titreşim olsun mu. */
     val otomatikTitresim: Boolean = true,
 
+    // Zen ve metronom zemini (bkz. gorunum/ZenOrtak.kt)
+    /** Işık dalgalarının şiddeti (0 kapalı … 2). */
+    val zenDalgaSiddeti: Float = 1f,
+    /** Işık dalgalarının akış hızı (0,25 çok yavaş … 2,5). */
+    val zenDalgaHizi: Float = 1f,
+
     // Sayaç ekranı
     val kalaniGoster: Boolean = false,
     val ekranAcikKalsin: Boolean = true,

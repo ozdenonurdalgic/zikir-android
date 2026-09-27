@@ -93,6 +93,7 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
     var basmaNoktasi by remember { mutableStateOf(Offset.Zero) }
     var cikiliyor by remember { mutableStateOf(false) }
     var ipucuGoster by remember { mutableStateOf(true) }
+    var dalgaAyarAcik by remember { mutableStateOf(false) }
 
     val nabizCanli by animateFloatAsState(nabiz, tween(90), label = "nabiz")
 
@@ -105,6 +106,8 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
         (adimZikri?.okunusTam?.ifEmpty { adim?.okunus ?: "" } ?: (adim?.okunus ?: ""))
     else zikir.gosterilecekOkunus
     val sayi = if (kaynak == ZenKaynagi.VIRD) depo.virdDurumu.adimSayaci else depo.sayac(zikir.id)
+    /** Bu zikri çekerken zihinde neye odaklanılabileceğine dair kısa öneri. */
+    val icsellestirme = if (kaynak == ZenKaynagi.VIRD) (adimZikri?.icsellestirme ?: "") else zikir.icsellestirme
     val hedef = if (kaynak == ZenKaynagi.VIRD) (adim?.adet ?: 0) else zikir.hedef
     val adimSirasi = if (kaynak == ZenKaynagi.VIRD)
         "adım ${depo.virdDurumu.adimIndeksi + 1}/${depo.aktifVird.adimSayisi}"
@@ -254,32 +257,35 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
                     }
                 }
         ) {
+            // Her vuruşta sayı artar; yüzey tempoyla birlikte nefes alır.
+            IsikDalgalari(
+                tetik = sayi, siddet = ayarlar.zenDalgaSiddeti, hiz = ayarlar.zenDalgaHizi,
+                modifier = Modifier.fillMaxSize()
+            )
             DalgaAlani(motor = dalgalar, renk = palet.vurgu, modifier = Modifier.fillMaxSize())
         }
+
+        // Zen'deki gibi: köşede soluk bir düğme, ekranın sadeliğini bozmadan.
+        DalgaAyarDugmesi(
+            onClick = { dalgaAyarAcik = true },
+            modifier = Modifier.align(Alignment.TopStart).padding(top = 6.dp, start = 4.dp)
+        )
 
         // ---------------------------------------------------------------- metin
         Column(
             Modifier.fillMaxSize().padding(top = 70.dp, bottom = 150.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.weight(1f, fill = false).heightIn(min = 12.dp))
+            Spacer(Modifier.height(12.dp))
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp)
-            ) {
-                if (arapca.isNotBlank()) {
-                    ArapcaMetin(arapca, boyut = zenArapcaBoyutu(arapca), modifier = Modifier.padding(horizontal = 26.dp))
-                }
-                if (okunus.isNotBlank()) {
-                    Text(
-                        okunus, fontSize = 20.sp, color = palet.metin.copy(alpha = 0.9f),
-                        textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 30.dp)
-                    )
-                }
-            }
+            // Zen'deki gibi: meal yok, uzun metin sığana kadar küçülür.
+            ZenMetni(
+                arapca = if (ayarlar.arapcaGoster) arapca else "",
+                okunus = okunus,
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
 
-            Spacer(Modifier.weight(1f, fill = false).heightIn(min = 20.dp))
+            Spacer(Modifier.height(20.dp))
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.scale(nabizCanli)) {
                 Text(
@@ -301,7 +307,9 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
                 }
             }
 
-            Spacer(Modifier.weight(1f, fill = false).heightIn(min = 40.dp))
+            IcsellestirmeSatiri(icsellestirme)
+
+            Spacer(Modifier.height(24.dp))
         }
 
         // -------------------------------------------------------------- ipucu
@@ -356,6 +364,10 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
                 }
             }
         }
+    }
+
+    if (dalgaAyarAcik) {
+        DalgaAyarSayfasi(depo, onKapat = { dalgaAyarAcik = false })
     }
 }
 
@@ -532,11 +544,3 @@ private fun vurusIsle(depo: ZikirDepo, dalgalar: DalgaMotoru, kaynak: ZenKaynagi
 
 private fun mesafeOtomatik(a: Offset, b: Offset): Float =
     hypot((a.x - b.x).toDouble(), (a.y - b.y).toDouble()).toFloat()
-
-/** Zen ekranındakiyle aynı ölçek — bkz. `ZenGorunum.kt`'deki dosya-özel karşılığı. */
-private fun zenArapcaBoyutu(metin: String): Int = when (metin.length) {
-    in 0..18 -> 44
-    in 19..45 -> 33
-    in 46..110 -> 25
-    else -> 20
-}

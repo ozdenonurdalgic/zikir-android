@@ -92,14 +92,11 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
     val adim: VirdAdimi? = depo.virdAdimi
 
     val arapca = if (kaynak == ZenKaynagi.VIRD) (adim?.arapca ?: "") else zikir.arapca
-    // Sûre adımlarında tam okunuş ve meal, adımın bağlı olduğu zikirden gelir.
+    // Sûre adımlarında tam okunuş, adımın bağlı olduğu zikirden gelir.
     val adimZikri = adim?.zikirID?.let { depo.zikir(it) }
     val okunus = if (kaynak == ZenKaynagi.VIRD)
         (adimZikri?.okunusTam?.ifEmpty { adim?.okunus ?: "" } ?: (adim?.okunus ?: ""))
     else zikir.gosterilecekOkunus
-    val anlam = if (kaynak == ZenKaynagi.VIRD)
-        (adimZikri?.meal?.ifEmpty { adim?.anlam ?: "" } ?: (adim?.anlam ?: ""))
-    else zikir.gosterilecekAnlam
     val sayi = if (kaynak == ZenKaynagi.VIRD) depo.virdDurumu.adimSayaci else depo.sayac(zikir.id)
     val hedef = if (kaynak == ZenKaynagi.VIRD) (adim?.adet ?: 0) else zikir.hedef
     val virdBitti = kaynak == ZenKaynagi.VIRD && depo.virdDurumu.tamamlandi
@@ -107,6 +104,7 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
     // neye odaklanılabileceğine dair. Boşsa üst çubukta düğme çıkmaz.
     val icsellestirme = if (kaynak == ZenKaynagi.VIRD) (adimZikri?.icsellestirme ?: "") else zikir.icsellestirme
     var icsellestirmeAcik by remember { mutableStateOf(false) }
+    var dalgaAyarAcik by remember { mutableStateOf(false) }
 
     fun zenCik() {
         if (cikiliyor) return
@@ -320,9 +318,17 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
                 }
             }
     ) {
+        IsikDalgalari(
+            tetik = sayi, siddet = ayarlar.zenDalgaSiddeti, hiz = ayarlar.zenDalgaHizi,
+            modifier = Modifier.fillMaxSize()
+        )
         DalgaAlani(motor = dalgalar, renk = palet.vurgu, modifier = Modifier.fillMaxSize())
 
         // ------------------------------------------------------------ üst çubuk
+        DalgaAyarDugmesi(
+            onClick = { dalgaAyarAcik = true },
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 4.dp)
+        )
         if (icsellestirme.isNotBlank()) {
             IconButton(
                 onClick = { icsellestirmeAcik = true },
@@ -345,30 +351,16 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
                 )
             }
 
-            Spacer(Modifier.weight(1f, fill = false).heightIn(min = 12.dp))
+            Spacer(Modifier.height(12.dp))
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp)
-            ) {
-                if (arapca.isNotBlank()) {
-                    ArapcaMetin(arapca, boyut = zenArapcaBoyutu(arapca), modifier = Modifier.padding(horizontal = 26.dp))
-                }
-                if (okunus.isNotBlank()) {
-                    Text(
-                        okunus, fontSize = 20.sp, color = palet.metin.copy(alpha = 0.9f),
-                        textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 30.dp)
-                    )
-                }
-                if (anlam.isNotBlank()) {
-                    Text(
-                        anlam, fontSize = 13.sp, color = palet.ikincilMetin,
-                        textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 36.dp)
-                    )
-                }
-            }
+            // Meal yok; uzun metin sığana kadar küçülür (bkz. ZenOrtak.kt).
+            ZenMetni(
+                arapca = if (ayarlar.arapcaGoster) arapca else "",
+                okunus = okunus,
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
 
-            Spacer(Modifier.weight(1f, fill = false).heightIn(min = 24.dp))
+            Spacer(Modifier.height(24.dp))
 
             if (virdBitti) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -391,7 +383,9 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
                 }
             }
 
-            Spacer(Modifier.weight(1f, fill = false).heightIn(min = 30.dp))
+            IcsellestirmeSatiri(icsellestirme)
+
+            Spacer(Modifier.height(16.dp))
         }
 
         // -------------------------------------------------------------- ipucu
@@ -419,6 +413,10 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
         }
     }
 
+    if (dalgaAyarAcik) {
+        DalgaAyarSayfasi(depo, onKapat = { dalgaAyarAcik = false })
+    }
+
     if (icsellestirmeAcik) {
         AlertDialog(
             onDismissRequest = { icsellestirmeAcik = false },
@@ -433,11 +431,3 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
 
 private fun mesafe(a: Offset, b: Offset): Float =
     hypot((a.x - b.x).toDouble(), (a.y - b.y).toDouble()).toFloat()
-
-/** Zen ekranında biraz daha büyük Arapça yazı tipi — sayaç ekranından farklı ölçekte. */
-private fun zenArapcaBoyutu(metin: String): Int = when (metin.length) {
-    in 0..18 -> 44
-    in 19..45 -> 33
-    in 46..110 -> 25
-    else -> 20
-}
