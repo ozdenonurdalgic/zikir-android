@@ -1,11 +1,19 @@
 package com.ozden.zikir.gorunum
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.TextSnippet
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,7 +42,8 @@ import androidx.navigation.NavHostController
 import com.ozden.zikir.model.LocalPalet
 import com.ozden.zikir.model.Palet
 import com.ozden.zikir.model.TitresimSiddeti
-import com.ozden.zikir.ses.StokSes
+import com.ozden.zikir.model.VurusSesi
+import com.ozden.zikir.ses.CarkSesi
 import com.ozden.zikir.veri.VurusSonucu
 import com.ozden.zikir.veri.ZikirDepo
 import kotlinx.coroutines.delay
@@ -56,10 +65,9 @@ private const val CIKIS_SURESI_MS = 900L
  * kaburgalar yatay çizgiler hâlinde görünür ve çark döndükçe yukarı-aşağı
  * akar.
  *
- * Fizik [CarkMotoru]'nde; sürükleme ve basınç [BasincliAlan]'daki ham
- * `MotionEvent`den okunuyor. Sayım ayara bağlı: `suruklemeCoklu` açıkken
- * geçen her diş sayılır, kapalıyken her hamle (savuruş ya da sürükleme) bir
- * sayar.
+ * Çark ağır bir taş: 11 kalın diş, her diş bir zikir, her hamlede en fazla
+ * bir diş. Fizik [CarkMotoru]'nde; sürükleme [BasincliAlan]'daki ham
+ * `MotionEvent`den okunuyor. Dişten dişe geçerken [CarkSesi] çalar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,7 +84,7 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
     var ipucuGoster by remember { mutableStateOf(true) }
     var zikirSeciciAcik by remember { mutableStateOf(false) }
     var metinSayfasiAcik by remember { mutableStateOf(false) }
-    var hamleSayildi by remember { mutableStateOf(false) }
+    var tasAyarAcik by remember { mutableStateOf(false) }
     var sonTitresimNano by remember { mutableStateOf(0L) }
     var sonSesNano by remember { mutableStateOf(0L) }
 
@@ -94,52 +102,23 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
         (adimZikri?.meal?.ifEmpty { adim?.anlam ?: "" } ?: (adim?.anlam ?: ""))
     else zikir.gosterilecekAnlam
 
-    /** Çarkın her dişi mi sayılsın, yoksa her hamle bir mi? Sayaç ve Zen
-     *  ekranlarıyla aynı ayar; ayrı bir anahtar eklenmedi. */
-    val herDisSayar = ayarlar.suruklemeCoklu
-
     val metinUzun = (if (ayarlar.arapcaGoster) arapca.length else 0) +
         okunus.length + (if (ayarlar.anlamGoster) anlam.length else 0) > 320
 
+    /** Taşın dişine basılan titreşim. Dişler kalın ve taş ağır: kademe hep
+     *  üst tarafta. Titreşim ayarı kapalıysa hiç çalınmaz; açıksa kademeyi
+     *  taşın hızı belirler — burada aranan şey ağırlığı hissettirmek. */
     fun disSiddeti(): TitresimSiddeti {
         if (ayarlar.vurusTitresimi == TitresimSiddeti.KAPALI) return TitresimSiddeti.KAPALI
-        val h = abs(cark.hiz)
-        return when {
-            h < 1.5 -> TitresimSiddeti.SARSICI
-            h < 3.0 -> TitresimSiddeti.AGIR
-            h < 5.5 -> TitresimSiddeti.GUCLU
-            h < 9.0 -> TitresimSiddeti.ORTA
-            h < 14.0 -> TitresimSiddeti.HAFIF
-            else -> TitresimSiddeti.COK_HAFIF
-        }
-    }
-
-    fun titresimAraligiNano(): Long {
-        val h = abs(cark.hiz)
-        val sn = when {
-            h < 3.0 -> 0.010
-            h < 7.0 -> 0.022
-            h < 12.0 -> 0.038
-            else -> 0.055
-        }
-        return (sn * 1_000_000_000L).toLong()
-    }
-
-    fun disTitresimi() {
-        val siddet = disSiddeti()
-        if (siddet == TitresimSiddeti.KAPALI) return
-        val simdi = System.nanoTime()
-        if (simdi - sonTitresimNano <= titresimAraligiNano()) return
-        sonTitresimNano = simdi
-        depo.haptik.vurus(siddet)
+        return if (abs(cark.hiz) < 3) TitresimSiddeti.SARSICI else TitresimSiddeti.AGIR
     }
 
     fun geriBildirim(sonuc: VurusSonucu?, ileri: Boolean) {
         val simdi = System.nanoTime()
-        val hizli = abs(cark.hiz) > 6
+        val hizli = abs(cark.hiz) > 5
         val siddet = disSiddeti()
 
-        if (siddet != TitresimSiddeti.KAPALI && simdi - sonTitresimNano > titresimAraligiNano()) {
+        if (siddet != TitresimSiddeti.KAPALI && simdi - sonTitresimNano > 30_000_000L) {
             sonTitresimNano = simdi
             if (sonuc != null && sonuc !is VurusSonucu.Normal && !hizli) {
                 when (sonuc) {
@@ -154,10 +133,12 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
             }
         }
 
-        val sesEsikNano = if (hizli) 55_000_000L else 20_000_000L
-        if (simdi - sonSesNano > sesEsikNano) {
+        // Taş sesi: dişten dişe kayarken çıkan sürtünme. Yavaş itişte kısık,
+        // hızlandıkça dolgun.
+        if (simdi - sonSesNano > 60_000_000L) {
             sonSesNano = simdi
-            StokSes.cal(ayarlar)
+            val guc = 0.55f + 0.45f * minOf(abs(cark.hiz).toFloat() / 3f, 1f)
+            CarkSesi.cal(ayarlar.carkSesi, ayarlar.sesSeviyesi * guc)
         }
     }
 
@@ -184,35 +165,6 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
         geriBildirim(sonuc, yon > 0)
     }
 
-    /** Çarkın dişi geçti. Diş her zaman hissettirilir (çarkın dokusu budur)
-     *  ama sayıya ancak çoklu sayım açıkken işlenir. */
-    fun disGecti(yon: Int) {
-        if (herDisSayar) say(yon) else disTitresimi()
-    }
-
-    /** Parmak ekranda: çark parmağı birebir takip eder. */
-    fun surukleHareket(fark: Float, toplam: Float, basinc: Float) {
-        cark.surukle(-fark.toDouble() / surukleYaricapiPx.toDouble())
-        if (herDisSayar) return
-        if (hamleSayildi) return
-        val esik = max(12f, ayarlar.suruklemeEsigi)
-        if (toplam <= -esik) {
-            hamleSayildi = true
-            say(1)
-        } else if (toplam >= esik) {
-            hamleSayildi = true
-            say(-1)
-        }
-    }
-
-    /** Parmak kalktı. Hızı savuruşun hızı ve gücü birlikte belirler. */
-    fun birakHareket(hizPt: Float, basinc: Float) {
-        val temel = -hizPt.toDouble() / surukleYaricapiPx.toDouble()
-        val guc = 0.65 + 0.85 * basinc.toDouble()
-        cark.birak(temel * guc)
-        hamleSayildi = false
-    }
-
     fun cik() {
         if (cikiliyor) return
         cikiliyor = true
@@ -228,13 +180,15 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
     EkraniUyanikTut()
     DisposableEffect(Unit) {
         if (kaynak == ZenKaynagi.VIRD) depo.virdiHazirla()
-        StokSes.hazirla(baglam, ayarlar)
-        cark.disGecti = { yon -> disGecti(yon) }
+        CarkSesi.hazirla(baglam, ayarlar.carkSesi)
+        cark.disGecti = { yon -> say(yon) }
         cark.baslangicDisiniHizala()
         onDispose {
             depo.kaydetHemen()
         }
     }
+
+    LaunchedEffect(ayarlar.carkAgirligi) { cark.agirlik = ayarlar.carkAgirligi.toDouble() }
 
     // Fizik döngüsü: iOS'taki 90 Hz zamanlayıcı yerine Compose'un kare
     // döngüsüne bağlı — ekran 60 ya da 120 Hz olsun, fizik ikisinde de akıcı.
@@ -273,9 +227,9 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
 
         BasincliAlan(
             modifier = Modifier.fillMaxSize(),
-            basti = { cark.kavra(); hamleSayildi = false; basmaBaslangicNano = System.nanoTime() },
-            hareket = { fark, toplam, basinc -> surukleHareket(fark, toplam, basinc) },
-            birakti = { hiz, basinc -> birakHareket(hiz, basinc) },
+            basti = { cark.kavra(); basmaBaslangicNano = System.nanoTime() },
+            hareket = { fark, _, _ -> cark.surukle(-fark.toDouble() / surukleYaricapiPx.toDouble()) },
+            birakti = { _, _ -> cark.birak() },
             uzunBasti = { cik() },
             basmaDurumu = { acik -> basiliTutuluyor = acik; if (!acik) basmaBaslangicNano = null },
             uzunBasmaSuresiMs = CIKIS_SURESI_MS
@@ -313,6 +267,12 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
         }
 
         // ------------------------------------------------------------ üst çubuk
+        IconButton(
+            onClick = { tasAyarAcik = true },
+            modifier = Modifier.align(Alignment.TopStart).padding(top = 6.dp, start = 4.dp)
+        ) {
+            Icon(Icons.Filled.Scale, "Taşın ağırlığı ve sesi", tint = palet.ikincilMetin)
+        }
         Row(
             Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 4.dp)
         ) {
@@ -354,7 +314,7 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
         // -------------------------------------------------------------- ipucu
         if (ipucuGoster) {
             Text(
-                "savur ve bırak · bastırdıkça hızlanır · çıkmak için basılı tut",
+                "ağır ağır çevir · her diş bir zikir · çıkmak için basılı tut",
                 fontSize = 11.sp, color = palet.ucuncuMetin,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)
             )
@@ -367,6 +327,10 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
             depo.haptik.secim()
             zikirSeciciAcik = false
         }
+    }
+
+    if (tasAyarAcik) {
+        TasAyarSayfasi(depo, onKapat = { tasAyarAcik = false })
     }
 
     if (metinSayfasiAcik) {
@@ -505,7 +469,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.carkCizimi(cark: Ca
     val ilk = floor((cark.aci - PI / 2) / adimAci).toInt() - 1
     val son = ceil((cark.aci + PI / 2) / adimAci).toInt() + 1
     // Dişin kapladığı pay: kalanı boşluktur.
-    val disPayi = 0.56
+    // Taş çarkta dişler kalın, aralar dar — 11 iri blok, ağırlığı gözle de hissettirsin.
+    val disPayi = 0.70
 
     for (i in ilk..son) {
         val orta = i * adimAci - cark.aci
@@ -640,6 +605,70 @@ private fun CarkMetinSayfasi(
                 Text(anlam, fontSize = 14.sp, color = palet.ikincilMetin, textAlign = TextAlign.Center)
             }
             TextButton(onClick = onKapat) { Text("Kapat") }
+        }
+    }
+}
+
+/** Taş çarkın ağırlığı ve sesi. Köşedeki soluk düğmeden açılır; sayfa alçak,
+ *  yarı saydam ve arkayı karartmıyor, taş görünür kalır. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TasAyarSayfasi(depo: ZikirDepo, onKapat: () -> Unit) {
+    val palet = LocalPalet.current
+    val baglam = LocalContext.current
+    val ayarlar = depo.ayarlar
+    val sesler: List<VurusSesi?> = listOf(
+        VurusSesi.KAYIT_TAS_KAYMA, VurusSesi.KAYIT_TAS_KAYMA2, VurusSesi.KAYIT_TAS, VurusSesi.KAYIT_TAS2, null
+    )
+    ModalBottomSheet(
+        onDismissRequest = onKapat,
+        containerColor = palet.kart.copy(alpha = 0.82f),
+        scrimColor = Color.Transparent
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Taş", fontSize = 17.sp, color = palet.metin)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onKapat) { Text("Kapat", color = palet.vurgu) }
+            }
+            Column {
+                Text("Ağırlık", fontSize = 14.sp, color = palet.ikincilMetin)
+                Slider(
+                    value = ayarlar.carkAgirligi,
+                    onValueChange = { v -> depo.ayarlariGuncelle { it.copy(carkAgirligi = v) } },
+                    valueRange = 0f..1f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = palet.vurgu, activeTrackColor = palet.vurgu,
+                        inactiveTrackColor = palet.dolgu
+                    )
+                )
+            }
+            Text("Ses", fontSize = 14.sp, color = palet.ikincilMetin)
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                sesler.forEach { ses ->
+                    val secili = ayarlar.carkSesi == ses
+                    Text(
+                        ses?.baslik ?: "Kapalı",
+                        fontSize = 13.sp,
+                        color = if (secili) palet.zemin else palet.metin,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (secili) palet.vurgu else palet.dolgu)
+                            .clickable {
+                                depo.ayarlariGuncelle { it.copy(carkSesi = ses) }
+                                CarkSesi.onizle(baglam, ses, ayarlar.sesSeviyesi)
+                                depo.haptik.secim()
+                            }
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                    )
+                }
+            }
         }
     }
 }

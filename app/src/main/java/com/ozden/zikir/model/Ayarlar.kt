@@ -139,6 +139,12 @@ data class Ayarlar(
     /** Işık dalgalarının akış hızı (0,25 çok yavaş … 2,5). */
     val zenDalgaHizi: Float = 1f,
 
+    // Taş çark (bkz. gorunum/CarkMotoru.kt)
+    /** Taşın ağırlığı (0 hafif … 1 ağır). */
+    val carkAgirligi: Float = 0.6f,
+    /** Dişten dişe geçerken çalan ses; `null` kapalı. Genel ses anahtarından bağımsız. */
+    val carkSesi: VurusSesi? = VurusSesi.KAYIT_TAS_KAYMA,
+
     // Sayaç ekranı
     val kalaniGoster: Boolean = false,
     val ekranAcikKalsin: Boolean = true,

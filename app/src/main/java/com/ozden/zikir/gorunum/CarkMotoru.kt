@@ -7,49 +7,54 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
- * Serbest dönen çarkın fiziği — `Gorunum/CarkGorunum.swift`'teki `CarkMotoru`nun
- * Android karşılığı.
+ * Ağır taş çarkın fiziği — `Gorunum/CarkGorunum.swift`'teki `CarkMotoru`nun
+ * Android karşılığı; katsayılar ve adım birebir aynı.
  *
- * Model, ağırlığı olan bir volan: parmak bırakınca hemen durmaz, sürtünmeyle
- * yavaşlar. İki ayrı sürtünme var, çünkü tek başına ikisi de yanlış hissettirir:
+ * Çark hafif bir volan değil, **ağır bir taş**: döndürmek çaba istesin, zikir
+ * savurup geçilen bir şey değil, ağır ağır itilen bir hareket olsun. Çevresi
+ * 11 kalın dişe bölünmüş; her diş bir zikir.
  *
- * * **Viskoz** (`viskoz · ω`) hıza orantılıdır; hızlıyken çok, yavaşken az
- *   frenler. Tek başına bırakılırsa çark matematiksel olarak hiç durmaz.
- * * **Kuru sürtünme** (`kuru · sign(ω)`) hızdan bağımsız sabit bir frendir;
- *   çarkı gerçekten durduran budur.
+ * * **Parmak taşı doğrudan sürüklemez.** Parmakla taş arasında görünmez bir
+ *   yay var: taş parmağı gecikerek izler. Parmak çok önüne geçerse kayar.
+ * * **Kalkış direnci.** Duran taş yay belli bir gerilmeyi aşana kadar
+ *   kıpırdamaz, sonra yerinden kopar.
+ * * **Yüksek sürtünme.** Parmak kalkınca savrulma yok.
+ * * **Diş kuyuları.** Taş her zaman bir dişin ortasına oturur.
+ * * **Bir hamle, bir diş.** Parmak değdiği andan itibaren taş en fazla bir
+ *   diş ilerleyebilir; diş geçildiği anda o dişin ortasına kilitlenir.
+ *   İkinci diş için parmağın kalkıp yeniden değmesi gerekir.
  *
- * Yavaşlayınca **diş oturması** devreye girer: çark en yakın dişin ortasına
- * bir yay gibi çekilir ve orada durur. Parmak değdiği anda çark **kavranır**:
- * hız bir anda kırılır — dönen bir çarkı avuçla tutmak gibi.
+ * Katsayılar kullanıcının seçtiği [agirlik]tan (0 hafif … 1 ağır) türetiliyor;
+ * iOS deposundaki `arac/tas_sim.py` aynı adımı çalıştırıp ölçer.
  *
  * Fizik `ilerle(dt)` ile dışarıdan (Compose'un `withFrameNanos` kare
- * döngüsünden) beslenir; iOS'taki gibi kendi zamanlayıcısını tutmaz — bkz.
- * [CarkGorunum]'daki `LaunchedEffect`.
+ * döngüsünden) beslenir — bkz. [CarkGorunum]'daki `LaunchedEffect`.
  */
 class CarkMotoru {
 
     companion object {
-        /** Çevredeki diş (kaburga) sayısı. */
-        const val disSayisi = 33
+        /** Çevredeki diş sayısı — her diş bir zikir. */
+        const val disSayisi = 11
         val adim: Double get() = 2 * PI / disSayisi
-
-        /** Hıza orantılı sürtünme (1/sn) ve hızdan bağımsız kuru sürtünme (rad/sn²). */
-        const val viskoz = 0.7
-        const val kuru = 0.5
-
-        /** Diş kuyusunun derinliği. */
-        const val kuyuDerinligi = 9.0
-
-        /** Kuyuya düştükten sonra devreye giren sönüm ve hissedilmeye başladığı hız. */
-        const val oturmaSonumu = 20.0
-        const val oturmaEsigi = 1.25
-
-        /** Parmak değince hızın kaçta kaçı kalır. */
-        const val kavramaOrani = 0.18
-        const val enYuksekHiz = 20.0
+        const val enYuksekHiz = 9.0
+        private const val oturmaSonumu = 20.0
     }
+
+    /** 0 hafif … 1 ağır. */
+    var agirlik = 0.6
+
+    private val yay get() = 60 - 42 * agirlik
+    private val yaySonumu get() = (1.0 + 0.8 * agirlik) * sqrt(yay)
+    private val kopmaGerilmesi get() = 0.06 + 0.30 * agirlik
+    private val kaymaPayi get() = kopmaGerilmesi + 0.7
+    private val kuru get() = 1.2 + 2.8 * agirlik
+    private val viskoz get() = 1.0 + 2.0 * agirlik
+    private val kuyu get() = 5 + 3 * agirlik
+    /** Taşın bir kuyuya yakalandığı hız. */
+    private val yakalanmaHizi get() = 2 * sqrt(kuyu / disSayisi)
 
     var aci by mutableStateOf(0.0)
         private set
@@ -61,74 +66,104 @@ class CarkMotoru {
     /** Bir diş geçtiğinde çağrılır: `+1` ileri, `-1` geri. */
     var disGecti: ((Int) -> Unit)? = null
 
+    private var hedef = 0.0
+    private var durgunSure = 1.0
+    private var altSinir = Double.NEGATIVE_INFINITY
+    private var ustSinir = Double.POSITIVE_INFINITY
     private var sonDis = 0
+
+    /** Sayım sınırları kuyuların **arasında**: taş bir kuyunun dibinde
+     *  sallanarak otururken aynı dişi ileri-geri saymasın. */
+    private val disIndeksi get() = floor(aci / adim + 0.5).toInt()
 
     // MARK: Parmak
 
+    /** Parmak değdi. Dönen taşı durdurmaz; yay onu parmağa doğru frenler.
+     *  Yeni hamle: bulunulan dişten bir ileri ya da bir geri gidilebilir. */
     fun kavra() {
         parmakta = true
-        hiz *= kavramaOrani
-        if (abs(hiz) < 0.35) hiz = 0.0
+        hedef = aci
+        val orta = disIndeksi * adim
+        altSinir = orta - adim
+        ustSinir = orta + adim
     }
 
     /** Parmak sürüklendi. `deltaAci` radyan, ileri yönü pozitif. */
     fun surukle(deltaAci: Double) {
-        aci += deltaAci
-        disleriIsle()
+        hedef = (hedef + deltaAci).coerceIn(aci - kaymaPayi, aci + kaymaPayi)
     }
 
-    /** Parmak kalktı; çark bu hızla serbest kalır. */
-    fun birak(yeniHiz: Double) {
+    /** Parmak kalktı; taş kendi hızıyla devam edip sürtünmeyle durur. */
+    fun birak() {
         parmakta = false
-        hiz = yeniHiz.coerceIn(-enYuksekHiz, enYuksekHiz)
     }
 
     fun sifirla() {
         hiz = 0.0
         parmakta = false
+        hedef = aci
     }
 
     /** Fizik döngüsü başlarken çağrılır: mevcut açıya göre diş sayacını hizalar. */
     fun baslangicDisiniHizala() {
-        sonDis = floor(aci / adim).toInt()
+        sonDis = disIndeksi
+        hedef = aci
     }
 
     // MARK: Adım
 
     /** Bir kare ilerlet. `dt` saniye cinsindendir ve çağıran tarafından kırpılmalıdır. */
     fun ilerle(dt: Double) {
-        if (dt <= 0 || parmakta) return
+        if (dt <= 0) return
 
-        hiz -= viskoz * hiz * dt
-        val kuruAzalma = kuru * dt
-        hiz = if (abs(hiz) <= kuruAzalma) 0.0 else hiz - kuruAzalma * (if (hiz > 0) 1.0 else -1.0)
+        var ivme = 0.0
+        if (parmakta) {
+            val gerilme = hedef - aci
+            // Duran taş yerinden kopmadı: hiçbir şey kıpırdamaz.
+            if (durgunSure > 0.15 && abs(gerilme) < kopmaGerilmesi) return
+            ivme += yay * gerilme - yaySonumu * hiz
+        }
+        ivme -= kuyu * sin(disSayisi * aci)
+        ivme -= viskoz * hiz
+        var h = hiz + ivme * dt
 
-        // Diş kuyusu: her zaman iter. Hızlıyken tümsek aşılır (ortalama etkisi
-        // sıfırdır, yalnızca dişten dişe hafif bir nabız verir), yavaşlayınca
-        // çark bir kuyuya düşer.
-        hiz -= kuyuDerinligi * sin(disSayisi * aci) * dt
+        // Kuru sürtünme. Parmaksızken yavaşladıkça söner ki taş bir tümseğin
+        // üstünde asılı kalmasın, kuyusuna kadar yuvarlansın.
+        val kuruAzalma = kuru * dt * (if (parmakta) 1.0 else minOf(1.0, abs(h) / 0.6))
+        h = if (abs(h) <= kuruAzalma) 0.0 else h - kuruAzalma * (if (h > 0) 1.0 else -1.0)
 
-        // Gres: yalnızca çark kuyuya yakalandıktan sonra. Eşik, yakalanma
-        // hızının hemen üstünde olduğu için serbest dönüşe karışmaz.
-        if (abs(hiz) < oturmaEsigi) {
-            val oran = 1 - abs(hiz) / oturmaEsigi
-            hiz -= oturmaSonumu * oran * hiz * dt
+        // Gres: kuyuya yakalandıktan sonra salınımı bir iki sallanışta oturtur.
+        val esik = 1.2 * yakalanmaHizi
+        if (!parmakta && abs(h) < esik) {
+            h -= oturmaSonumu * (1 - abs(h) / esik) * h * dt
         }
 
-        if (hiz == 0.0) return
-        aci += hiz * dt
+        h = h.coerceIn(-enYuksekHiz, enYuksekHiz)
+        durgunSure = if (abs(h) < 0.05) durgunSure + dt else 0.0
+        hiz = h
+        if (h == 0.0) return
+
+        var yeniAci = aci + h * dt
+        // Hamle sınırına dayanan taş orada durur.
+        if (yeniAci > ustSinir) { yeniAci = ustSinir; if (hiz > 0) hiz = 0.0 }
+        if (yeniAci < altSinir) { yeniAci = altSinir; if (hiz < 0) hiz = 0.0 }
+        aci = yeniAci
         disleriIsle()
     }
 
-    /** Geçilen her dişi tek tek haber verir. Hızlı dönüşte bir karede birden
-     *  çok diş geçebilir; döngü hepsini sayar, hiçbiri atlanmaz. */
+    /** Geçilen dişi haber verir; sonra taşı o dişin ortasına kilitler
+     *  (bir sonraki [kavra]ya kadar geri dönemez, ileri de gidemez). */
     private fun disleriIsle() {
-        val yeniDis = floor(aci / adim).toInt()
+        val yeniDis = disIndeksi
         if (yeniDis == sonDis) return
         val yon = if (yeniDis > sonDis) 1 else -1
         while (sonDis != yeniDis) {
             sonDis += yon
             disGecti?.invoke(yon)
         }
+        val orta = yeniDis * adim
+        val ara = orta - yon * adim / 2 + yon * 0.001
+        altSinir = minOf(orta, ara)
+        ustSinir = maxOf(orta, ara)
     }
 }

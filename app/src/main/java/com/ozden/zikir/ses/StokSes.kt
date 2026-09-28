@@ -105,7 +105,7 @@ object StokSes {
         hazir = false
     }
 
-    private fun kaynak(ses: VurusSesi): Int = when (ses) {
+    internal fun kaynak(ses: VurusSesi): Int = when (ses) {
         VurusSesi.KAYIT_TESPIH     -> R.raw.kayit_tespih
         VurusSesi.KAYIT_TESPIH2    -> R.raw.kayit_tespih2
         VurusSesi.KAYIT_ZIPPO      -> R.raw.kayit_zippo
