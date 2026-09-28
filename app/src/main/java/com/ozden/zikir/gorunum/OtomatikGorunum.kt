@@ -52,6 +52,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavHostController
+import com.ozden.zikir.bildirim.MetronomHizmeti
 import com.ozden.zikir.model.LocalPalet
 import com.ozden.zikir.model.VirdAdimi
 import com.ozden.zikir.model.devirSatiri
@@ -121,6 +122,11 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
         "adım ${depo.virdDurumu.adimIndeksi + 1}/${depo.aktifVird.adimSayisi}"
     else null
 
+    val hizmetBaglami = LocalContext.current
+
+    /** Bildirimde ve arka planda görünen başlık ile alt satır. */
+    fun bildirimMetni(): Pair<String, String> = bildirimMetniOlustur(depo, kaynak)
+
     fun cik() {
         if (cikiliyor) return
         cikiliyor = true
@@ -142,6 +148,11 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
             varis = if (hizlanma) ayarlar.otomatikVarisTempo else null,
             hizlanmaSuresi = if (hizlanma) ayarlar.otomatikHizlanmaDakika * 60 else 0.0
         )
+        // Ses ya da titreşim açıksa metronom arka planda da sürsün.
+        if (ayarlar.otomatikSes || ayarlar.otomatikTitresim) {
+            val (b, a) = bildirimMetni()
+            MetronomHizmeti.baslat(hizmetBaglami, b, a)
+        }
         panelAcik = false
     }
 
@@ -183,9 +194,14 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
         }
 
         ritim.vurus = { vurusIsle(depo, dalgalar, kaynak) }
+        // Ritim durunca (ekrandan, bildirimden, hedefte, süre dolunca) hizmet de kapanır.
+        ritim.durdu = { MetronomHizmeti.durdur(baglam) }
+        MetronomHizmeti.durdurIstegi = { ritim.durdur() }
 
         onDispose {
             ritim.durdur()
+            MetronomHizmeti.durdurIstegi = null
+            MetronomHizmeti.durdur(baglam)
             dalgalar.serbestBirak()
             denetleyici?.show(WindowInsetsCompat.Type.systemBars())
             depo.acikOturumlariKapat()
@@ -193,11 +209,15 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
         }
     }
 
-    // Arka planda titreşim zaten çalmaz; sessizce kaymak yerine dur.
+    // Ses ya da titreşim açıksa ritim arka planda sürer (MetronomHizmeti).
+    // İkisi de kapalıysa arka planda duyulacak ya da hissedilecek bir şey
+    // kalmıyor; sessizce saymak yerine dur.
     val yasamDongusu = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(yasamDongusu) {
         val gozlemci = LifecycleEventObserver { _, olay ->
-            if (olay == Lifecycle.Event.ON_STOP) ritim.durdur()
+            if (olay == Lifecycle.Event.ON_STOP &&
+                !depo.ayarlar.otomatikSes && !depo.ayarlar.otomatikTitresim
+            ) ritim.durdur()
         }
         yasamDongusu.addObserver(gozlemci)
         onDispose { yasamDongusu.removeObserver(gozlemci) }
@@ -533,6 +553,9 @@ private fun vurusIsle(depo: ZikirDepo, dalgalar: DalgaMotoru, kaynak: ZenKaynagi
         }
     }
 
+    val (baslik, altSatir) = bildirimMetniOlustur(depo, kaynak)
+    MetronomHizmeti.guncelle(baslik, altSatir)
+
     when (sonuc) {
         is VurusSonucu.Normal -> dalgalar.merkezdenEkle(0.9)
         is VurusSonucu.Doruk -> dalgalar.merkezdenEkle(1.7)
@@ -549,6 +572,22 @@ private fun vurusIsle(depo: ZikirDepo, dalgalar: DalgaMotoru, kaynak: ZenKaynagi
         }
     }
 }
+
+/** Bildirim çubuğunda: zikrin adı, altında sayı ve (açıksa) devir. */
+private fun bildirimMetniOlustur(depo: ZikirDepo, kaynak: ZenKaynagi): Pair<String, String> =
+    when (kaynak) {
+        ZenKaynagi.VIRD -> {
+            val adim = depo.virdAdimi
+            val s = depo.virdDurumu.adimSayaci
+            val adet = adim?.adet ?: 0
+            (adim?.okunus ?: depo.aktifVird.baslik) to (if (adet > 0) "$s / $adet" else "$s")
+        }
+        ZenKaynagi.ZIKIR -> {
+            val z = depo.seciliZikir
+            val s = depo.sayac(z.id)
+            z.baslik to (if (z.hedef > 0 && depo.ayarlar.devirGoster) "$s · ${z.devirSatiri(s)}" else "$s")
+        }
+    }
 
 private fun mesafeOtomatik(a: Offset, b: Offset): Float =
     hypot((a.x - b.x).toDouble(), (a.y - b.y).toDouble()).toFloat()

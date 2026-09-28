@@ -25,10 +25,11 @@ import kotlin.math.min
  * çapa, nanosaniye cinsinden): tek tek vuruşlarda birkaç milisaniyelik
  * sapma olsa bile toplamda kayma olmaz.
  *
- * ## Sınır
+ * ## Arka plan
  *
- * Motor yalnızca uygulama önplandayken çalışır; ekranı yakalayan görünüm
- * arka plana geçince durdurmalıdır (titreşim zaten arka planda çalmaz).
+ * Kendi eşyordam kapsamında çalıştığı için ekran görünmezken de vurur;
+ * sürecin ölmemesini ve işlemcinin uyumamasını `bildirim/MetronomHizmeti`
+ * sağlıyor. Durduğunda [durdu] haber verir ki hizmet de kapansın.
  */
 class Ritim {
 
@@ -53,6 +54,9 @@ class Ritim {
 
     /** Her vuruşta çağrılır. `false` dönerse ritim durur (hedefe varmak gibi). */
     var vurus: (() -> Boolean)? = null
+
+    /** Ritim durunca çağrılır (kullanıcı, hedef, güvenlik süresi — hangisi olursa). */
+    var durdu: (() -> Unit)? = null
 
     private val kapsam = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private var gorev: Job? = null
@@ -94,7 +98,9 @@ class Ritim {
     fun durdur() {
         gorev?.cancel()
         gorev = null
+        val calisiyordu = calisiyor
         calisiyor = false
+        if (calisiyordu) durdu?.invoke()
     }
 
     /** Tempoyu çalışırken değiştirir; ritim kesilmez, sıradaki vuruştan itibaren yeni aralık geçerli olur. */

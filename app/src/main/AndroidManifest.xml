@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Cihaz yeniden başladığında hatırlatıcı alarmlarını yeniden kurabilmek için. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Metronom arka planda sürebilsin diye: ön plan hizmeti (medya çalma
+         türü) ve ekran kapalıyken işlemcinin uyumaması. Bkz. bildirim/MetronomHizmeti.kt. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:allowBackup="true"
@@ -48,6 +53,12 @@
         <receiver
             android:name=".bildirim.HatirlaticiAlici"
             android:exported="false" />
+
+        <!-- Metronom arka planda çalışırken bildirimle birlikte süren hizmet. -->
+        <service
+            android:name=".bildirim.MetronomHizmeti"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Cihaz yeniden başladığında bütün alarmları yeniden kurar. -->
         <receiver
