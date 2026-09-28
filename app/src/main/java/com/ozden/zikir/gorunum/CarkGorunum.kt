@@ -43,6 +43,7 @@ import com.ozden.zikir.model.LocalPalet
 import com.ozden.zikir.model.Palet
 import com.ozden.zikir.model.TitresimSiddeti
 import com.ozden.zikir.model.VurusSesi
+import com.ozden.zikir.model.devirSatiri
 import com.ozden.zikir.ses.CarkSesi
 import com.ozden.zikir.veri.VurusSonucu
 import com.ozden.zikir.veri.ZikirDepo
@@ -94,6 +95,13 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
 
     val sayi = if (kaynak == ZenKaynagi.VIRD) depo.virdDurumu.adimSayaci else depo.sayac(zikir.id)
     val hedef = if (kaynak == ZenKaynagi.VIRD) (adim?.adet ?: 0) else zikir.hedef
+    /** Sayının altındaki satır: zikirde devir (ayardan kapatılabilir), virdde adımın adedi. */
+    val devirSatiri = when {
+        hedef <= 0 -> null
+        kaynak == ZenKaynagi.VIRD -> "/ $hedef"
+        ayarlar.devirGoster -> zikir.devirSatiri(sayi)
+        else -> null
+    }
     val arapca = if (kaynak == ZenKaynagi.VIRD) (adim?.arapca ?: "") else zikir.arapca
     val okunus = if (kaynak == ZenKaynagi.VIRD)
         (adimZikri?.okunusTam?.ifEmpty { adim?.okunus ?: "" } ?: (adim?.okunus ?: ""))
@@ -260,9 +268,7 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
                     "$sayi", fontSize = 58.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
                     color = palet.metin, maxLines = 1
                 )
-                if (hedef > 0) {
-                    Text("hedef $hedef", fontSize = 11.sp, color = palet.ikincilMetin)
-                }
+                devirSatiri?.let { Text(it, fontSize = 11.sp, color = palet.ikincilMetin) }
             }
         }
 

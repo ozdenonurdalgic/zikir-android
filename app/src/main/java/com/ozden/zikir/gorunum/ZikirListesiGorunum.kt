@@ -111,8 +111,8 @@ fun ZikirListesiGorunum(depo: ZikirDepo, nav: NavHostController) {
                         if (kat == ZikirKategori.ESMA) {
                             item {
                                 Text(
-                                    "Hedef sayılar, her ismin harf-i tarifsiz ebced-i kebîr değeridir. " +
-                                        "Sayaç ekranından 33 / 100 / serbest hedefe geçebilirsin.",
+                                    "Devir sayıları, her ismin harf-i tarifsiz ebced-i kebîr değeridir. " +
+                                        "Sayaç ekranından 33 / 100 / serbest devre geçebilirsin.",
                                     fontSize = 12.sp, color = palet.ucuncuMetin,
                                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
                                 )
@@ -312,7 +312,7 @@ fun ZikirDetayGorunum(depo: ZikirDepo, nav: NavHostController, zikirID: String) 
             }
 
             DetayBolumu("Zikir") {
-                DetaySatiri("Hedef", if (zikir.hedef > 0) "${zikir.hedef}" else "Serbest")
+                DetaySatiri("Devir", if (zikir.hedef > 0) "${zikir.hedef}" else "Serbest")
                 DetaySatiri("Sayaç", "${depo.sayac(zikir.id)}")
                 DetaySatiri("Bugün", "${depo.bugunToplami(zikir.id)}")
                 if (zikir.etiket.isNotBlank()) DetaySatiri("Etiket", zikir.etiket)

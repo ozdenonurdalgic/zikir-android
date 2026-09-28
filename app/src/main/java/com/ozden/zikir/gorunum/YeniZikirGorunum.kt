@@ -172,7 +172,7 @@ fun YeniZikirSayfasi(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Hedef = ebced değeri", color = palet.metin)
+                        Text("Devir = ebced değeri", color = palet.metin)
                         Text(
                             if (Ebced.gecerliMi(arapca)) "Ebced-i kebîr: $ebcedDegeri"
                             else "Arapça yazımı gir ki ebced hesaplanabilsin.",
@@ -190,7 +190,7 @@ fun YeniZikirSayfasi(
                     OutlinedTextField(
                         value = hedefMetni,
                         onValueChange = { yeni -> hedefMetni = yeni.filter { it.isDigit() }.take(6) },
-                        label = { Text("Hedef") },
+                        label = { Text("Devir") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true, modifier = Modifier.fillMaxWidth()
                     )
@@ -205,8 +205,8 @@ fun YeniZikirSayfasi(
                 }
 
                 Text(
-                    if (hedef > 0) "Hedef: $hedef. 0 girersen hedefsiz (serbest) sayar."
-                    else "Hedefsiz — sayaç sınırsız artar.",
+                    if (hedef > 0) "Bir devir $hedef zikir; her devir sonunda halka baştan dolar. 0 girersen devirsiz (serbest) sayar."
+                    else "Devirsiz — sayaç sınırsız artar.",
                     fontSize = 12.sp, color = palet.ikincilMetin
                 )
                 Spacer(Modifier.height(24.dp))

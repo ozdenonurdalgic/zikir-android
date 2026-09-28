@@ -39,7 +39,11 @@ data class Zikir(
     val arapca: String = "",
     val okunus: String,
     val anlam: String = "",
-    /** Hedef sayı. 0 ise serbest (hedefsiz) zikir. */
+    /**
+     * Devir: bir turun kaç zikir olduğu (tespihin 33'ü, 100'ü gibi). 0 ise
+     * serbest. Alan adı eski kayıtlarla uyum için `hedef` kaldı; ekranda
+     * "devir" diye geçer. Sayaç devri geçince halka baştan dolar.
+     */
     val hedef: Int = 0,
     val kategori: ZikirKategori = ZikirKategori.TEMEL,
     /** Âyet / hadis referansı. Boşsa gösterilmez. */
@@ -151,4 +155,36 @@ data class Icerik(
     val hepsi: List<Zikir> get() = temel + esma + vakit + sure + virdZikirleri
 
     fun esmaBilgisi(sira: Int): EsmaBilgisi? = esmaBilgi.firstOrNull { it.sira == sira }
+}
+
+// MARK: - Devir (iOS: Model/Zikir.swift'teki aynı yardımcılar)
+
+/** İçinde bulunulan devrin doluluğu (0…1). Devir tam bittiği anda 1,
+ *  bir sonraki çekişte baştan başlar. */
+fun Zikir.devirIlerlemesi(sayi: Int): Float {
+    if (hedef <= 0 || sayi <= 0) return 0f
+    val kalan = sayi % hedef
+    return if (kalan == 0) 1f else kalan.toFloat() / hedef
+}
+
+/** Kaç devir tamamlandı. */
+fun Zikir.tamamlananDevir(sayi: Int): Int = if (hedef > 0) sayi / hedef else 0
+
+/** İçinde bulunulan devrin bitmesine kalan. */
+fun Zikir.devirKalani(sayi: Int): Int {
+    if (hedef <= 0) return 0
+    val icinde = sayi % hedef
+    return if (sayi > 0 && icinde == 0) 0 else hedef - icinde
+}
+
+/** Devir tam bu sayıda mı bitti. */
+fun Zikir.devirBitti(sayi: Int): Boolean = hedef > 0 && sayi > 0 && sayi % hedef == 0
+
+/** Sayaç, metronom ve taş ekranlarında sayının altındaki satır:
+ *  "devir 100" ya da ilk devir bittiyse "devir 100 · 12. devir". */
+fun Zikir.devirSatiri(sayi: Int): String {
+    val bitenler = tamamlananDevir(sayi)
+    if (bitenler == 0) return "devir $hedef"
+    val sira = if (devirBitti(sayi)) bitenler else bitenler + 1
+    return "devir $hedef · $sira. devir"
 }

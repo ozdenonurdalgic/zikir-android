@@ -152,10 +152,13 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                 AnahtarSatiri("Listelerde ebced değerini göster", ayarlar.ebcedGoster) { v ->
                     depo.ayarlariGuncelle { it.copy(ebcedGoster = v) }
                 }
-                AnahtarSatiri("Çekilen yerine kalanı göster", ayarlar.kalaniGoster) { v ->
+                AnahtarSatiri("Devri göster", ayarlar.devirGoster) { v ->
+                    depo.ayarlariGuncelle { it.copy(devirGoster = v) }
+                }
+                AnahtarSatiri("Çekilen yerine devrin kalanını göster", ayarlar.kalaniGoster) { v ->
                     depo.ayarlariGuncelle { it.copy(kalaniGoster = v) }
                 }
-                AnahtarSatiri("Hedefte sayacı sıfırla", ayarlar.hedefteOtomatikSifirla) { v ->
+                AnahtarSatiri("Devir bitince sayacı sıfırla", ayarlar.hedefteOtomatikSifirla) { v ->
                     depo.ayarlariGuncelle { it.copy(hedefteOtomatikSifirla = v) }
                 }
                 AnahtarSatiri("Zikir çekerken ekran kapanmasın", ayarlar.ekranAcikKalsin) { v ->
@@ -255,7 +258,7 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                 }
 
                 HorizontalDivider(color = palet.dolgu)
-                AnahtarSatiri("Hedefte özel titreşim", ayarlar.hedefteTitresim) { v ->
+                AnahtarSatiri("Devir sonunda özel titreşim", ayarlar.hedefteTitresim) { v ->
                     depo.ayarlariGuncelle { it.copy(hedefteTitresim = v) }
                 }
                 AnahtarSatiri("Geri sayarken titreşim", ayarlar.geriSayimTitresimi) { v ->
@@ -266,7 +269,7 @@ fun AyarlarGorunum(depo: ZikirDepo, nav: NavHostController) {
                 DugmeSatiri("Vuruş titreşimini dene", Icons.Filled.TouchApp) {
                     depo.haptik.vurus(ayarlar.vurusTitresimi)
                 }
-                DugmeSatiri("Hedef titreşimini dene", Icons.Filled.GraphicEq) {
+                DugmeSatiri("Devir titreşimini dene", Icons.Filled.GraphicEq) {
                     depo.haptik.hedefTamamlandi()
                 }
 

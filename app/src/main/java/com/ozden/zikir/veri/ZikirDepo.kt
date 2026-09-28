@@ -185,7 +185,8 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         gunlugeEkle(z.id, 1)
         kaydetGecikmeli()
 
-        if (z.hedef > 0 && yeni == z.hedef) {
+        // Her devir sonunda (100, 200, 300…) — halka baştan dolar.
+        if (z.devirBitti(yeni)) {
             oturumuKapat(z)
             if (ayarlar.hedefteOtomatikSifirla) sayaclar = sayaclar + (z.id to 0)
             return VurusSonucu.Hedef

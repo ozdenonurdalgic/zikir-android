@@ -126,7 +126,7 @@ fun EbcedGorunum(depo: ZikirDepo, nav: NavHostController) {
                     Button(onClick = { yeniZikirAcik = true }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Bu sayıyı hedef alan zikir oluştur")
+                        Text("Bu sayıyı devir alan zikir oluştur")
                     }
                 }
 

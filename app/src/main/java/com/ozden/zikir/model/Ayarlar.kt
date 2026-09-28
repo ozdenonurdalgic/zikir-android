@@ -147,6 +147,8 @@ data class Ayarlar(
 
     // Sayaç ekranı
     val kalaniGoster: Boolean = false,
+    /** Sayının altında devir satırı ("devir 100 · 12. devir") görünsün mü. */
+    val devirGoster: Boolean = true,
     val ekranAcikKalsin: Boolean = true,
     val hedefteOtomatikSifirla: Boolean = false,
     val arapcaGoster: Boolean = true,

@@ -54,6 +54,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavHostController
 import com.ozden.zikir.model.LocalPalet
 import com.ozden.zikir.model.VirdAdimi
+import com.ozden.zikir.model.devirSatiri
 import com.ozden.zikir.ses.StokSes
 import com.ozden.zikir.veri.VurusSonucu
 import com.ozden.zikir.veri.ZikirDepo
@@ -109,6 +110,13 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
     /** Bu zikri çekerken zihinde neye odaklanılabileceğine dair kısa öneri. */
     val icsellestirme = if (kaynak == ZenKaynagi.VIRD) (adimZikri?.icsellestirme ?: "") else zikir.icsellestirme
     val hedef = if (kaynak == ZenKaynagi.VIRD) (adim?.adet ?: 0) else zikir.hedef
+    /** Sayının altındaki satır: zikirde devir (ayardan kapatılabilir), virdde adımın adedi. */
+    val devirSatiri = when {
+        hedef <= 0 -> null
+        kaynak == ZenKaynagi.VIRD -> "/ $hedef"
+        ayarlar.devirGoster -> zikir.devirSatiri(sayi)
+        else -> null
+    }
     val adimSirasi = if (kaynak == ZenKaynagi.VIRD)
         "adım ${depo.virdDurumu.adimIndeksi + 1}/${depo.aktifVird.adimSayisi}"
     else null
@@ -292,9 +300,7 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
                     "$sayi", fontSize = 88.sp, fontWeight = FontWeight.Light,
                     color = palet.metin.copy(alpha = 0.9f), maxLines = 1
                 )
-                if (hedef > 0) {
-                    Text("hedef $hedef", fontSize = 13.sp, color = palet.ikincilMetin)
-                }
+                devirSatiri?.let { Text(it, fontSize = 13.sp, color = palet.ikincilMetin) }
                 if (adimSirasi != null) {
                     Text(adimSirasi, fontSize = 11.sp, color = palet.ucuncuMetin)
                 }
@@ -497,10 +503,12 @@ private fun Anahtar(
 }
 
 /** Bir vuruş: sayacı artırır, sesi ve titreşimi verir, ortadan bir dalga başlatır.
- *  Hedefe varıldıysa `false` döner ve ritim durur.
+ *  `false` dönerse ritim durur.
  *
- *  Vird kaynağında adım dolunca **durmaz**: bir sonraki adıma geçip devam eder.
- *  Yalnızca virdin tamamı bitince durur. Zikir kaynağında ise hedefe varınca durur. */
+ *  Zikir kaynağında devir bitince **durmaz**: özel titreşim ve dalga devri
+ *  belli eder, bir sonraki devre akar (binlerce çekerken her 100'de durması
+ *  istenmez). Vird kaynağında adım dolunca bir sonraki adıma geçip devam eder;
+ *  yalnızca virdin tamamı bitince durur. */
 private fun vurusIsle(depo: ZikirDepo, dalgalar: DalgaMotoru, kaynak: ZenKaynagi): Boolean {
     val sonuc: VurusSonucu = when (kaynak) {
         ZenKaynagi.ZIKIR -> depo.artir(depo.seciliZikir)
@@ -534,7 +542,7 @@ private fun vurusIsle(depo: ZikirDepo, dalgalar: DalgaMotoru, kaynak: ZenKaynagi
     if (sonuc !is VurusSonucu.Hedef) return true
 
     return when (kaynak) {
-        ZenKaynagi.ZIKIR -> false
+        ZenKaynagi.ZIKIR -> true
         ZenKaynagi.VIRD -> {
             depo.virdSonraki()
             !depo.virdDurumu.tamamlandi

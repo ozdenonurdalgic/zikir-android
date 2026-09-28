@@ -66,10 +66,12 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
     // Ayarlar ekranından ses parametreleri değişirse de burada yakalanır.
     LaunchedEffect(ayarlar) { StokSes.hazirla(baglam, ayarlar) }
 
-    val hedefTamam = zikir.hedef > 0 && sayi >= zikir.hedef
-    val ilerleme = if (zikir.hedef > 0) (sayi.toFloat() / zikir.hedef).coerceIn(0f, 1f) else 0f
+    // Halka her devirde baştan dolar (tespih çeker gibi); "devir tamam" yalnızca
+    // devrin tam bittiği çekişte.
+    val hedefTamam = zikir.devirBitti(sayi)
+    val ilerleme = zikir.devirIlerlemesi(sayi)
     val ilerlemeCanli by animateFloatAsState(ilerleme, tween(180), label = "ilerleme")
-    val gosterilenSayi = if (ayarlar.kalaniGoster && zikir.hedef > 0) (zikir.hedef - sayi).coerceAtLeast(0) else sayi
+    val gosterilenSayi = if (ayarlar.kalaniGoster && zikir.hedef > 0) zikir.devirKalani(sayi) else sayi
 
     fun nabizAt(kucult: Boolean = false) {
         nabizHedef = if (kucult) 0.975f else 1.03f
@@ -274,9 +276,9 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                             color = palet.metin,
                             maxLines = 1
                         )
-                        if (zikir.hedef > 0) {
+                        if (zikir.hedef > 0 && ayarlar.devirGoster) {
                             Text(
-                                if (ayarlar.kalaniGoster) "kalan · hedef ${zikir.hedef}" else "hedef ${zikir.hedef}",
+                                if (ayarlar.kalaniGoster) "kalan · ${zikir.devirSatiri(sayi)}" else zikir.devirSatiri(sayi),
                                 fontSize = 12.sp, color = palet.ikincilMetin
                             )
                         }
@@ -306,7 +308,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
 
                 if (hedefTamam) {
                     Text(
-                        "hedef tamam",
+                        "devir tamam",
                         fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color(0xFF4CAF50),
                         modifier = Modifier.align(Alignment.Center).offset(y = 152.dp)
                     )
@@ -354,7 +356,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
 
                 Box(Modifier.weight(1f)) {
                     OutlinedButton(onClick = { hedefMenusu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.TrackChanges, null, Modifier.size(16.dp))
+                        Icon(Icons.Filled.Loop, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(if (zikir.hedef > 0) "${zikir.hedef}" else "∞", maxLines = 1)
                     }
@@ -389,7 +391,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                         )
                         if (!zikir.kullaniciZikri) {
                             DropdownMenuItem(
-                                text = { Text("Varsayılan hedefe dön") },
+                                text = { Text("Varsayılan devre dön") },
                                 onClick = { depo.hedefiVarsayilanaDondur(zikir); hedefMenusu = false }
                             )
                         }
@@ -422,7 +424,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
     if (manuelHedefAcik) {
         AlertDialog(
             onDismissRequest = { manuelHedefAcik = false },
-            title = { Text("Hedef gir") },
+            title = { Text("Devir gir") },
             text = {
                 Column {
                     OutlinedTextField(
@@ -432,7 +434,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                         singleLine = true
                     )
                     Text(
-                        "0 girersen hedefsiz (serbest) sayar.",
+                        "Bir devrin kaç zikir olduğu. 0 girersen devirsiz (serbest) sayar.",
                         fontSize = 12.sp, color = palet.ikincilMetin,
                         modifier = Modifier.padding(top = 6.dp)
                     )
