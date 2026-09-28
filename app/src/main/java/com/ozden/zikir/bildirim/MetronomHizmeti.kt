@@ -48,6 +48,9 @@ class MetronomHizmeti : Service() {
         var durdurIstegi: (() -> Unit)? = null
 
         private var ornek: MetronomHizmeti? = null
+
+        /** Metronom şu an arka planda sürüyor mu — fon sesi o zaman susmasın. */
+        val calisiyor: Boolean get() = ornek != null
         private var baslik = "Tesbih"
         private var altSatir = ""
         private var sonGuncellemeMs = 0L

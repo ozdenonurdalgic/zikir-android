@@ -301,7 +301,11 @@ private fun HedefEkleSayfasi(
                 }
                 TextField(
                     value = adetMetni,
-                    onValueChange = { adetMetni = it.filter(Char::isDigit).take(6) },
+                    // En fazla bir milyar.
+                    onValueChange = { yeni ->
+                        val rakamlar = yeni.filter(Char::isDigit).take(10)
+                        adetMetni = if ((rakamlar.toLongOrNull() ?: 0L) > 1_000_000_000L) "1000000000" else rakamlar
+                    },
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = palet.metin,
                         textAlign = TextAlign.Center
@@ -316,7 +320,7 @@ private fun HedefEkleSayfasi(
                     ),
                     modifier = Modifier.widthIn(min = 72.dp)
                 )
-                IconButton(onClick = { adetMetni = "${adet + 1}" }) {
+                IconButton(onClick = { adetMetni = "${(adet + 1).coerceAtMost(1_000_000_000)}" }) {
                     Icon(Icons.Filled.Add, "Artır", tint = palet.metin)
                 }
             }

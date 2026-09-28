@@ -201,6 +201,7 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
     val gorunum = LocalView.current
     val baglam = LocalContext.current
     EkraniUyanikTut()
+    FonSesiIstegi(depo)
     DisposableEffect(Unit) {
         if (kaynak == ZenKaynagi.VIRD) depo.virdiHazirla()
         StokSes.hazirla(baglam, ayarlar)
@@ -325,10 +326,10 @@ fun ZenGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Zen
         DalgaAlani(motor = dalgalar, renk = palet.vurgu, modifier = Modifier.fillMaxSize())
 
         // ------------------------------------------------------------ üst çubuk
-        DalgaAyarDugmesi(
-            onClick = { dalgaAyarAcik = true },
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 4.dp)
-        )
+        Row(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 4.dp)) {
+            FonSesiDugmesi(depo, soluk = true)
+            DalgaAyarDugmesi(onClick = { dalgaAyarAcik = true })
+        }
         if (icsellestirme.isNotBlank()) {
             IconButton(
                 onClick = { icsellestirmeAcik = true },

@@ -182,6 +182,7 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
     val gorunum = LocalView.current
     val baglam = LocalContext.current
     EkraniUyanikTut()
+    FonSesiIstegi(depo)
     DisposableEffect(Unit) {
         if (kaynak == ZenKaynagi.VIRD) depo.virdiHazirla()
         StokSes.hazirla(baglam, if (ayarlar.otomatikSes) ayarlar.copy(sesAcik = true) else ayarlar)
@@ -294,10 +295,10 @@ fun OtomatikGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi 
         }
 
         // Zen'deki gibi: köşede soluk bir düğme, ekranın sadeliğini bozmadan.
-        DalgaAyarDugmesi(
-            onClick = { dalgaAyarAcik = true },
-            modifier = Modifier.align(Alignment.TopStart).padding(top = 6.dp, start = 4.dp)
-        )
+        Row(Modifier.align(Alignment.TopStart).padding(top = 6.dp, start = 4.dp)) {
+            FonSesiDugmesi(depo, soluk = true)
+            DalgaAyarDugmesi(onClick = { dalgaAyarAcik = true })
+        }
 
         // ---------------------------------------------------------------- metin
         Column(

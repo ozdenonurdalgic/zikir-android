@@ -117,11 +117,16 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
      *  üst tarafta. Titreşim ayarı kapalıysa hiç çalınmaz; açıksa kademeyi
      *  taşın hızı belirler — burada aranan şey ağırlığı hissettirmek. */
     fun disSiddeti(): TitresimSiddeti {
+        // Güncel ayar: bu fonksiyon taşın geri çağrısından çalışıyor ve o geri
+        // çağrı ekran ilk açıldığında bir kez bağlanıyor; dışarıdaki `ayarlar`
+        // o anki hâlde donup kalırdı (sonradan seçilen taş sesi çalmıyordu).
+        val ayarlar = depo.ayarlar
         if (ayarlar.vurusTitresimi == TitresimSiddeti.KAPALI) return TitresimSiddeti.KAPALI
         return if (abs(cark.hiz) < 3) TitresimSiddeti.SARSICI else TitresimSiddeti.AGIR
     }
 
     fun geriBildirim(sonuc: VurusSonucu?, ileri: Boolean) {
+        val ayarlar = depo.ayarlar   // bkz. disSiddeti — donmuş değil, güncel ayar
         val simdi = System.nanoTime()
         val hizli = abs(cark.hiz) > 5
         val siddet = disSiddeti()
@@ -186,6 +191,7 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
 
     val baglam = LocalContext.current
     EkraniUyanikTut()
+    FonSesiIstegi(depo)
     DisposableEffect(Unit) {
         if (kaynak == ZenKaynagi.VIRD) depo.virdiHazirla()
         CarkSesi.hazirla(baglam, ayarlar.carkSesi)
@@ -273,11 +279,11 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
         }
 
         // ------------------------------------------------------------ üst çubuk
-        IconButton(
-            onClick = { tasAyarAcik = true },
-            modifier = Modifier.align(Alignment.TopStart).padding(top = 6.dp, start = 4.dp)
-        ) {
-            Icon(Icons.Filled.Scale, "Taşın ağırlığı ve sesi", tint = palet.ikincilMetin)
+        Row(Modifier.align(Alignment.TopStart).padding(top = 6.dp, start = 4.dp)) {
+            IconButton(onClick = { tasAyarAcik = true }) {
+                Icon(Icons.Filled.Scale, "Taşın ağırlığı ve sesi", tint = palet.ikincilMetin)
+            }
+            FonSesiDugmesi(depo)
         }
         Row(
             Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 4.dp)

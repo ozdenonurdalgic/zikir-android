@@ -123,6 +123,8 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
         depo.virdSonraki()
     }
 
+    FonSesiIstegi(depo)
+
     Scaffold(
         containerColor = palet.zemin,
         topBar = {
@@ -135,6 +137,7 @@ fun VirdGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    FonSesiDugmesi(depo)
                     IconButton(onClick = { nav.navigate("otomatik-vird") }) {
                         Icon(Icons.Filled.Timer, "Otomatik zikir (metronom)", tint = palet.ikincilMetin)
                     }

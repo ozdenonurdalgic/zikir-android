@@ -136,6 +136,10 @@ data class Ayarlar(
     // Zen ve metronom zemini (bkz. gorunum/ZenOrtak.kt)
     /** Işık dalgalarının şiddeti (0 kapalı … 2). */
     val zenDalgaSiddeti: Float = 1f,
+    /** Bütün modlarda fonda dönen ses (bkz. gorunum/FonSesi.kt). */
+    val fonSesi: ArkaSes = ArkaSes.KAPALI,
+    /** Fon sesinin seviyesi (0…1). */
+    val fonSeviyesi: Float = 0.35f,
     /** Işık dalgalarının akış hızı (0,25 çok yavaş … 2,5). */
     val zenDalgaHizi: Float = 1f,
 

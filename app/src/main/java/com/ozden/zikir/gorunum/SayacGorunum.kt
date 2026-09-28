@@ -106,6 +106,8 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
         if (ayarlar.suruklemeTersCevir) ileri() else geri()
     }
 
+    FonSesiIstegi(depo)
+
     Scaffold(
         containerColor = palet.zemin,
         topBar = {
@@ -122,6 +124,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    FonSesiDugmesi(depo)
                     // Sonradan ekleme: istatistikteki "+" ile aynı sayfa;
                     // kapanınca bu ekrana dönülür.
                     IconButton(onClick = { sonradanEkleAcik = true; depo.haptik.secim() }) {
