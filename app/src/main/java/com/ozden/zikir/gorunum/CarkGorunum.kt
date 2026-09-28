@@ -87,6 +87,8 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
     var metinSayfasiAcik by remember { mutableStateOf(false) }
     var tasAyarAcik by remember { mutableStateOf(false) }
     var sonTitresimNano by remember { mutableStateOf(0L) }
+    /** Geçilen dişin sonucu; titreşimi taş yerine oturunca çalınır. */
+    var bekleyenVurus by remember { mutableStateOf<Pair<VurusSonucu?, Boolean>?>(null) }
     var sonSesNano by remember { mutableStateOf(0L) }
 
     val zikir = depo.seciliZikir
@@ -113,38 +115,49 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
     val metinUzun = (if (ayarlar.arapcaGoster) arapca.length else 0) +
         okunus.length + (if (ayarlar.anlamGoster) anlam.length else 0) > 320
 
-    /** Taşın dişine basılan titreşim. Dişler kalın ve taş ağır: kademe hep
-     *  üst tarafta. Titreşim ayarı kapalıysa hiç çalınmaz; açıksa kademeyi
-     *  taşın hızı belirler — burada aranan şey ağırlığı hissettirmek. */
-    fun disSiddeti(): TitresimSiddeti {
-        // Güncel ayar: bu fonksiyon taşın geri çağrısından çalışıyor ve o geri
-        // çağrı ekran ilk açıldığında bir kez bağlanıyor; dışarıdaki `ayarlar`
-        // o anki hâlde donup kalırdı (sonradan seçilen taş sesi çalmıyordu).
-        val ayarlar = depo.ayarlar
-        if (ayarlar.vurusTitresimi == TitresimSiddeti.KAPALI) return TitresimSiddeti.KAPALI
-        return if (abs(cark.hiz) < 3) TitresimSiddeti.SARSICI else TitresimSiddeti.AGIR
+    // Titreşim üç anda gelir (iOS ile aynı):
+    // 1. İtmeye başlandığı an (taş yerinden koptu) — orta bir vuruş.
+    // 2. Taş dönerken — hafif, sık darbeler; dönme hızına göre sıklaşıp
+    //    güçlenir. (iOS'ta sürekli bir uğultu; Android'in titreşim API'sinde
+    //    çalarken şiddeti değişen sürekli titreşim olmadığı için kısa
+    //    darbelerle aynı his veriliyor.)
+    // 3. Taş yeni dişin yerine oturduğu an — en güçlü vuruş (ya da doruk /
+    //    devir sonu deseni). Sayı dişin ortasını geçerken artar, ağırlığı
+    //    veren darbe taş yerine oturunca gelir.
+    // Bu fonksiyonlar taşın geri çağrılarından çalışıyor; ayarlar her seferinde
+    // depo'dan güncel okunuyor (ekran açılırken donmuş kopya değil).
+    fun titresimAcik() = depo.ayarlar.vurusTitresimi != TitresimSiddeti.KAPALI
+
+    fun kalkisTitresimi() {
+        if (!titresimAcik()) return
+        sonTitresimNano = System.nanoTime()
+        depo.haptik.vurus(TitresimSiddeti.ORTA)
     }
 
-    fun geriBildirim(sonuc: VurusSonucu?, ileri: Boolean) {
-        val ayarlar = depo.ayarlar   // bkz. disSiddeti — donmuş değil, güncel ayar
-        val simdi = System.nanoTime()
-        val hizli = abs(cark.hiz) > 5
-        val siddet = disSiddeti()
+    fun surtunmeTitresimi(hiz: Double) {
+        if (!titresimAcik()) return
+        depo.haptik.dalgaCarpmasi((0.15f + 0.2f * hiz.toFloat()).coerceAtMost(0.6f))
+    }
 
-        if (siddet != TitresimSiddeti.KAPALI && simdi - sonTitresimNano > 30_000_000L) {
-            sonTitresimNano = simdi
-            if (sonuc != null && sonuc !is VurusSonucu.Normal && !hizli) {
-                when (sonuc) {
-                    is VurusSonucu.Doruk -> depo.haptik.doruk(ayarlar.dorukDeseni)
-                    is VurusSonucu.Hedef -> depo.haptik.hedefTamamlandi()
-                    else -> {}
-                }
-            } else if (ileri) {
-                depo.haptik.vurus(siddet)
-            } else {
-                depo.haptik.geriVurus(siddet)
-            }
+    fun oturmaTitresimi() {
+        val bekleyen = bekleyenVurus ?: return
+        bekleyenVurus = null
+        if (!titresimAcik()) return
+        sonTitresimNano = System.nanoTime()
+        when (bekleyen.first) {
+            is VurusSonucu.Doruk -> depo.haptik.doruk(depo.ayarlar.dorukDeseni)
+            is VurusSonucu.Hedef -> depo.haptik.hedefTamamlandi()
+            else -> if (bekleyen.second) depo.haptik.vurus(TitresimSiddeti.SARSICI)
+                    else depo.haptik.geriVurus(TitresimSiddeti.SARSICI)
         }
+    }
+
+    /** Sayılan dişin geri bildirimi: titreşim taş yerine oturunca
+     *  ([oturmaTitresimi]), ses hemen — dişten dişe kayarken çıkan sürtünme. */
+    fun geriBildirim(sonuc: VurusSonucu?, ileri: Boolean) {
+        val ayarlar = depo.ayarlar
+        val simdi = System.nanoTime()
+        bekleyenVurus = sonuc to ileri
 
         // Taş sesi: dişten dişe kayarken çıkan sürtünme. Yavaş itişte kısık,
         // hızlandıkça dolgun.
@@ -196,6 +209,9 @@ fun CarkGorunum(depo: ZikirDepo, nav: NavHostController, kaynak: ZenKaynagi = Ze
         if (kaynak == ZenKaynagi.VIRD) depo.virdiHazirla()
         CarkSesi.hazirla(baglam, ayarlar.carkSesi)
         cark.disGecti = { yon -> say(yon) }
+        cark.kalkti = { kalkisTitresimi() }
+        cark.surtundu = { hiz -> surtunmeTitresimi(hiz) }
+        cark.oturdu = { oturmaTitresimi() }
         cark.baslangicDisiniHizala()
         onDispose {
             depo.kaydetHemen()

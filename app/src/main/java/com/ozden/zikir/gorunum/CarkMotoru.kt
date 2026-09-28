@@ -41,6 +41,7 @@ class CarkMotoru {
         val adim: Double get() = 2 * PI / disSayisi
         const val enYuksekHiz = 9.0
         private const val oturmaSonumu = 20.0
+        private const val SURTUNME_ADIMI = 0.05
     }
 
     /** 0 hafif … 1 ağır. */
@@ -65,6 +66,15 @@ class CarkMotoru {
 
     /** Bir diş geçtiğinde çağrılır: `+1` ileri, `-1` geri. */
     var disGecti: ((Int) -> Unit)? = null
+    /** Duran taş parmakla yerinden koptu — itmeye başlandığı an. */
+    var kalkti: (() -> Unit)? = null
+    /** Taş kayarken her [SURTUNME_ADIMI] radyanda bir: avuçta sürtünme dokusu. */
+    var surtundu: ((Double) -> Unit)? = null
+    /** Diş geçildikten sonra taş yeni dişin ortasına oturdu. */
+    var oturdu: (() -> Unit)? = null
+
+    private var surtunmeBirikimi = 0.0
+    private var oturmaBekleniyor = false
 
     private var hedef = 0.0
     private var durgunSure = 1.0
@@ -119,8 +129,11 @@ class CarkMotoru {
         var ivme = 0.0
         if (parmakta) {
             val gerilme = hedef - aci
-            // Duran taş yerinden kopmadı: hiçbir şey kıpırdamaz.
-            if (durgunSure > 0.15 && abs(gerilme) < kopmaGerilmesi) return
+            if (durgunSure > 0.15) {
+                // Duran taş yerinden kopmadı: hiçbir şey kıpırdamaz.
+                if (abs(gerilme) < kopmaGerilmesi) return
+                kalkti?.invoke()
+            }
             ivme += yay * gerilme - yaySonumu * hiz
         }
         ivme -= kuyu * sin(disSayisi * aci)
@@ -141,7 +154,13 @@ class CarkMotoru {
         h = h.coerceIn(-enYuksekHiz, enYuksekHiz)
         durgunSure = if (abs(h) < 0.05) durgunSure + dt else 0.0
         hiz = h
+        oturduMu()
         if (h == 0.0) return
+        surtunmeBirikimi += abs(h * dt)
+        if (surtunmeBirikimi >= SURTUNME_ADIMI) {
+            surtunmeBirikimi = 0.0
+            surtundu?.invoke(abs(h))
+        }
 
         var yeniAci = aci + h * dt
         // Hamle sınırına dayanan taş orada durur.
@@ -149,6 +168,13 @@ class CarkMotoru {
         if (yeniAci < altSinir) { yeniAci = altSinir; if (hiz < 0) hiz = 0.0 }
         aci = yeniAci
         disleriIsle()
+    }
+
+    /** Diş geçildikten sonra taş dişin ortasına vardı ve durdu mu. */
+    private fun oturduMu() {
+        if (!oturmaBekleniyor || abs(hiz) >= 0.3 || abs(aci - disIndeksi * adim) >= 0.03) return
+        oturmaBekleniyor = false
+        oturdu?.invoke()
     }
 
     /** Geçilen dişi haber verir; sonra taşı o dişin ortasına kilitler
@@ -161,6 +187,7 @@ class CarkMotoru {
             sonDis += yon
             disGecti?.invoke(yon)
         }
+        oturmaBekleniyor = true
         val orta = yeniDis * adim
         val ara = orta - yon * adim / 2 + yon * 0.001
         altSinir = minOf(orta, ara)
