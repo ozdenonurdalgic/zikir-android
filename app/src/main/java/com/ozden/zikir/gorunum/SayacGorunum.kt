@@ -52,6 +52,7 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
     var sifirlaSorusu by remember { mutableStateOf(false) }
     var hedefMenusu by remember { mutableStateOf(false) }
     var manuelHedefAcik by remember { mutableStateOf(false) }
+    var sonradanEkleAcik by remember { mutableStateOf(false) }
     var manuelHedefMetni by remember { mutableStateOf("") }
     var suruklemeAktif by remember { mutableStateOf(false) }
     var nabizHedef by remember { mutableFloatStateOf(1f) }
@@ -121,6 +122,11 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
                     }
                 },
                 actions = {
+                    // Sonradan ekleme: istatistikteki "+" ile aynı sayfa;
+                    // kapanınca bu ekrana dönülür.
+                    IconButton(onClick = { sonradanEkleAcik = true; depo.haptik.secim() }) {
+                        Icon(Icons.Filled.Add, "Sonradan ekle", tint = palet.ikincilMetin)
+                    }
                     IconButton(onClick = { nav.navigate("otomatik-zikir") }) {
                         Icon(Icons.Filled.Timer, "Otomatik zikir (metronom)", tint = palet.ikincilMetin)
                     }
@@ -419,6 +425,10 @@ fun SayacGorunum(depo: ZikirDepo, nav: NavHostController) {
             },
             dismissButton = { TextButton(onClick = { sifirlaSorusu = false }) { Text("Vazgeç") } }
         )
+    }
+
+    if (sonradanEkleAcik) {
+        SonradanEkleSayfasi(depo, zikir.id, onKapat = { sonradanEkleAcik = false })
     }
 
     if (manuelHedefAcik) {

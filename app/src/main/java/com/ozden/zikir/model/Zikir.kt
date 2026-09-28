@@ -107,7 +107,11 @@ data class Oturum(
     val hedef: Int,
     /** epoch milisaniye */
     val baslangic: Long,
-    val bitis: Long
+    val bitis: Long,
+    /** Uygulama dışında çekilip sonradan eklendi mi (bkz. `ZikirDepo.sonradanEkle`). */
+    val elle: Boolean = false,
+    /** Sonradan eklenirken sayaca da işlendi mi — silinince oradan da düşülsün diye. */
+    val sayacaEklendi: Boolean = false
 ) {
     val hedefeUlasti: Boolean get() = hedef > 0 && adet >= hedef
 }

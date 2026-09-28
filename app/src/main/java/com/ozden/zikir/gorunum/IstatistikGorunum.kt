@@ -1,5 +1,8 @@
 package com.ozden.zikir.gorunum
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -30,6 +33,7 @@ private enum class Aralik(val etiket: String, val gun: Int) {
 fun IstatistikGorunum(depo: ZikirDepo) {
     val palet = LocalPalet.current
     var aralik by remember { mutableStateOf(Aralik.OTUZ) }
+    var ekleAcik by remember { mutableStateOf(false) }
 
     val gunler = depo.sonGunler(aralik.gun)
     val dagilim = depo.dagilim(aralik.gun).take(8)
@@ -42,7 +46,12 @@ fun IstatistikGorunum(depo: ZikirDepo) {
         topBar = {
             TopAppBar(
                 title = { Text("İstatistik", color = palet.metin) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.listeZemini)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = palet.listeZemini),
+                actions = {
+                    IconButton(onClick = { ekleAcik = true }) {
+                        Icon(Icons.Filled.Add, "Kayıt ekle", tint = palet.vurgu)
+                    }
+                }
             )
         }
     ) { icBosluk ->
@@ -184,10 +193,19 @@ fun IstatistikGorunum(depo: ZikirDepo) {
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("${oturum.adet}", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = palet.metin)
-                            if (oturum.hedefeUlasti) {
+                            if (oturum.elle) {
+                                Text("✎ elle", fontSize = 11.sp, color = palet.ikincilMetin)
+                            } else if (oturum.hedefeUlasti) {
                                 Text("hedef", fontSize = 11.sp, color = palet.vurgu)
                             } else if (oturum.hedef > 0) {
                                 Text("/ ${oturum.hedef}", fontSize = 11.sp, color = palet.ucuncuMetin)
+                            }
+                        }
+                        // Sonradan eklenen kayıt geri alınabilir: o günün
+                        // toplamından (ve eklenirken işlendiyse sayaçtan) düşer.
+                        if (oturum.elle) {
+                            IconButton(onClick = { depo.elleKaydiSil(oturum) }) {
+                                Icon(Icons.Filled.DeleteOutline, "Sil", tint = palet.ucuncuMetin)
                             }
                         }
                     }
@@ -195,5 +213,9 @@ fun IstatistikGorunum(depo: ZikirDepo) {
             }
             item { Spacer(Modifier.height(16.dp)) }
         }
+    }
+
+    if (ekleAcik) {
+        SonradanEkleSayfasi(depo, depo.seciliZikirID, onKapat = { ekleAcik = false })
     }
 }

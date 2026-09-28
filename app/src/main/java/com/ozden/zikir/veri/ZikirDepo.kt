@@ -230,6 +230,50 @@ class ZikirDepo(uygulama: Application) : AndroidViewModel(uygulama) {
         oturumBaslangici.remove(z.id)
     }
 
+    // ---------------------------------------------------------------- sonradan ekleme
+
+    /**
+     * Uygulama dışında çekilenleri (tespihle, uygulamayı açmayı unutarak)
+     * sonradan kaydeder — iOS'taki `sonradanEkle` ile aynı. Adet seçilen günün
+     * kaydına yazılır; istatistik, seri ve Hedeflerim oradan hesaplandığı için
+     * kendiliğinden güncellenir. [sayacaEkle] açıksa sayaç da o kadar ilerler.
+     * Kayıt, istatistikte ayrı görünsün ve geri alınabilsin diye `elle`
+     * işaretli bir oturum olarak da tutulur.
+     */
+    fun sonradanEkle(z: Zikir, adet: Int, tarih: LocalDate, sayacaEkle: Boolean) {
+        if (adet <= 0) return
+        val a = anahtar(tarih)
+        val gun = gunlukler[a] ?: emptyMap()
+        gunlukler = gunlukler + (a to (gun + (z.id to ((gun[z.id] ?: 0) + adet))))
+        if (sayacaEkle) sayaclar = sayaclar + (z.id to (sayac(z.id) + adet))
+
+        val an = if (tarih == LocalDate.now()) System.currentTimeMillis()
+            else tarih.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val kayit = Oturum(
+            zikirID = z.id, zikirAdi = z.okunus, adet = adet, hedef = z.hedef,
+            baslangic = an, bitis = an, elle = true, sayacaEklendi = sayacaEkle
+        )
+        // Liste yeniden eskiye; geçmiş bir güne eklenen kayıt kendi yerine girer.
+        val yer = oturumlar.indexOfFirst { it.bitis < an }.let { if (it < 0) oturumlar.size else it }
+        oturumlar = (oturumlar.subList(0, yer) + kayit + oturumlar.subList(yer, oturumlar.size)).take(300)
+        kaydetGecikmeli()
+    }
+
+    /** Sonradan eklenmiş bir kaydı geri alır: o günün toplamından ve
+     *  (eklenirken işlendiyse) sayaçtan düşer. */
+    fun elleKaydiSil(kayit: Oturum) {
+        if (!kayit.elle || oturumlar.none { it.id == kayit.id }) return
+        val tarih = java.time.Instant.ofEpochMilli(kayit.bitis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        val a = anahtar(tarih)
+        val gun = gunlukler[a] ?: emptyMap()
+        gunlukler = gunlukler + (a to (gun + (kayit.zikirID to ((gun[kayit.zikirID] ?: 0) - kayit.adet).coerceAtLeast(0))))
+        if (kayit.sayacaEklendi) {
+            sayaclar = sayaclar + (kayit.zikirID to (sayac(kayit.zikirID) - kayit.adet).coerceAtLeast(0))
+        }
+        oturumlar = oturumlar.filterNot { it.id == kayit.id }
+        kaydetGecikmeli()
+    }
+
     fun acikOturumlariKapat() {
         oturumBaslangici.keys.toList().forEach { id -> zikir(id)?.let { oturumuKapat(it) } }
         kaydetHemen()
