@@ -1,3 +1,15 @@
+# Zikir (Android)
+
+The native Android version of the [Zikir iOS app](https://github.com/ozdenonurdalgic/zikir-uygulamasi), rebuilt in Kotlin and Jetpack Compose rather than with a cross-platform framework.
+
+- Offline, no network permission; amplitude-controlled vibration and reminder notifications (rescheduled after reboot).
+- **One source of content:** a Python script generates the app's JSON content directly from the iOS Swift sources, so both apps always show the same text.
+
+**Tech:** Kotlin 2.1, Jetpack Compose, Gradle · Android 8.0+ (API 26), target API 35
+
+---
+*Türkçe açıklama aşağıda.*
+
 # Zikir — Android
 
 iOS sürümünün Kotlin + Jetpack Compose çevirisi. Çevrimdışı çalışır, ağ izni yoktur.
